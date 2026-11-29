@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "/pages/auth/login.html",
   "/styles/global.css",
   "/scripts/core/script.js",
+  "/scripts/core/guest-login.js",
   "/scripts/core/toast.js",
   "/scripts/core/supabase-config.js",
   "/manifest.json",

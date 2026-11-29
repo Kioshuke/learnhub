@@ -1790,11 +1790,13 @@ if (localStorage.getItem("darkMode") === "on") {
 }
 </script>
 
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
   import { supabase, getUserRow, canManageContent, logAppError } from "../../scripts/core/supabase-config.js";
 
   window.__fcHubReorder = async function(ranked) {
     try {
+      if (!(await window.lhGuestGate(supabase))) return false;
       const { data, error } = await supabase.rpc("reorder_flashcard_sets", { p_ranked: ranked });
       if (error) throw error;
       return !data || data.ok === true;
@@ -1823,13 +1825,14 @@ if (localStorage.getItem("darkMode") === "on") {
   (async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      if (!(await window.lhGuestGate(supabase, session))) return;
       const uid = session && session.user ? session.user.id : null;
       if (uid) {
         const u = await getUserRow(uid);
         if (canManageContent(u?.role)) window.__fcHubCanReorder = true;
       }
+      loadTeacherSets();
     } catch (e) {}
-    loadTeacherSets();
   })();
 </script>
 <script src="/scripts/core/auto-log.js"></script>

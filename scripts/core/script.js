@@ -288,7 +288,11 @@ window.addEventListener("message", function(ev){
     if(d.page === "profile"){ window.location.href = "/pages/user/profile.html"; return; }
     const openTab = String(d.tab || "");
     if(["phong-hoc","flash","forum","blog","tai-lieu"].indexOf(openTab) === -1) return;
-    if(window.__lhGuest && openTab !== "blog"){ window.location.href = "/pages/auth/login.html"; return; }
+    if(window.__lhGuest && openTab !== "blog"){
+      window.location.href = "/pages/auth/login.html?redirect=" +
+        encodeURIComponent("/index.html?open=" + encodeURIComponent(openTab));
+      return;
+    }
     if(typeof show === "function") show(openTab);
     return;
   }
@@ -768,34 +772,15 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 });
 
-/* === Popup yêu cầu đăng nhập cho khách mở deep link bài test/flashcard === */
+/* === Popup yêu cầu xác thực: dùng helper dùng chung (đã đổi nội dung) === */
 function showGuestDeepLinkModal(redirectUrl) {
-  if (document.getElementById("guestDeepLinkModal")) return;
-  var overlay = document.createElement("div");
-  overlay.id = "guestDeepLinkModal";
-  overlay.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);";
-  var card = document.createElement("div");
-  card.style.cssText = "background:#fff;border-radius:16px;padding:28px 24px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);";
-  card.innerHTML =
-    '<div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;"><i class="fa-solid fa-lock"></i></div>' +
-    '<h3 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0f172a;">Bạn cần đăng nhập</h3>' +
-    '<p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.5;">Vui lòng <b style="color:#2563eb;">đăng nhập</b> hoặc <b style="color:#2563eb;">đăng ký</b> để tiếp tục làm bài.</p>' +
-    '<div style="display:flex;gap:10px;justify-content:center;">' +
-      '<button type="button" id="guestBackBtn" style="padding:10px 18px;border:1px solid #cbd5e1;background:#f1f5f9;border-radius:10px;cursor:pointer;font-weight:600;color:#475569;"><i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i>Quay lại</button>' +
-      '<button type="button" id="guestLoginBtn" style="padding:10px 18px;border:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:0 6px 16px rgba(37,99,235,.28);"><i class="fa-solid fa-right-to-bracket" style="margin-right:6px;"></i>Đăng nhập / Đăng ký</button>' +
-    '</div>';
-  overlay.appendChild(card);
-  document.body.appendChild(overlay);
-  document.body.style.overflow = "hidden";
-  document.getElementById("guestBackBtn").addEventListener("click", function () {
-    overlay.remove();
-    document.body.style.overflow = "";
-    window.location.href = "/index.html";
-  });
-  document.getElementById("guestLoginBtn").addEventListener("click", function () {
-    var loginUrl = "/pages/auth/login.html?redirect=" + encodeURIComponent(redirectUrl || window.location.href);
-    window.location.href = loginUrl;
-  });
+  if (typeof window.showGuestLoginModal === "function") {
+    window.showGuestLoginModal(redirectUrl || window.location.href);
+    return;
+  }
+  /* Fallback nếu helper chưa load kịp: vẫn đẩy qua login kèm redirect. */
+  window.location.href = "/pages/auth/login.html?redirect=" +
+    encodeURIComponent(redirectUrl || window.location.href);
 }
 
 /* === PWA SHORTCUT DEEP LINK (?open=...) — mở tab nội bộ như bấm card tính năng === */

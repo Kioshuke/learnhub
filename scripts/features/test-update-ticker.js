@@ -1,6 +1,8 @@
 /* ============================================================
    Thanh ticker trang chủ: thay chữ chào mừng tĩnh bằng 5 đề thi
    mới nhất từ RPC public.list_published_test_sets có sẵn.
+   - Guest: chỉ hiện chữ cố định, KHÔNG gọi RPC / không tạo realtime.
+   - Đã đăng nhập: chạy như cũ.
    Không tạo bảng/cột mới trong Supabase.
    ============================================================ */
 
@@ -9,6 +11,9 @@ import { escapeHtml } from "../core/supabase-config.js";
 const MAX_ITEMS = 5;
 const REFRESH_MS = 30000;
 const PX_PER_SECOND = 130;   // chạy nhanh hơn một chút so với bản trước
+
+const GUEST_TEXT =
+  "Chào mừng bạn đến với Hệ sinh thái LearnHub Platform. Vui lòng đăng nhập/đăng ký để được trải nhiệm tối đa các tính năng!";
 
 const VN_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Ho_Chi_Minh",
@@ -20,6 +25,9 @@ const VN_FORMAT = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
   second: "2-digit"
 });
+
+let initSeq = 0;
+let activeDispose = null;
 
 function formatTimestamp(value) {
   const date = new Date(value);
@@ -52,80 +60,122 @@ export function formatLatestTestItems(rows) {
   }).join("");
 }
 
+function setDuration(el) {
+  const width = el.scrollWidth || el.offsetWidth || 1700;
+  const secs = Math.min(90, Math.max(15, Math.round(width / PX_PER_SECOND)));
+  el.style.animationDuration = secs + "s";
+  el.style.setProperty("--ticker-dur", secs + "s");
+}
+
 export function initTestUpdateTicker(supabaseClient) {
   const el = document.querySelector(".ticker-text");
   const container = el ? el.closest(".ticker-container") : null;
-  if (!el || !supabaseClient) return;
+  if (!el || !supabaseClient) return Promise.resolve();
 
-  /* Không có đề nào thì ẩn luôn thanh ticker (không hiện lại chữ chào mừng cũ). */
-  let requestId = 0;
-  let refreshTimer = null;
-  let resizeTimer = null;
-  let channel = null;
+  const seq = ++initSeq;
+  if (typeof activeDispose === "function") activeDispose();
+  activeDispose = null;
 
-  function setDuration() {
-    const width = el.scrollWidth || el.offsetWidth || 1700;
-    const secs = Math.min(90, Math.max(15, Math.round(width / PX_PER_SECOND)));
-    el.style.animationDuration = secs + "s";
-    el.style.setProperty("--ticker-dur", secs + "s");
-  }
+  return Promise.resolve()
+    .then(function () { return supabaseClient.auth.getSession(); })
+    .then(function (res) {
+      if (seq !== initSeq) return;
+      const session = res && res.data && res.data.session;
 
-  function apply(html) {
-    el.innerHTML = html || "";
-    if (container) container.style.display = html ? "" : "none";
-    if (html) requestAnimationFrame(setDuration);
-  }
+      /* ---------- KHÁCH: chữ cố định, không đụng DB ---------- */
+      if (!session || !session.user) {
+        if (container) container.style.display = "";
+        el.textContent = GUEST_TEXT;
+        setDuration(el);
+        return;
+      }
 
-  async function refresh() {
-    if (document.hidden) return;
-    const id = ++requestId;
-    try {
-      const { data, error } = await supabaseClient.rpc("list_published_test_sets");
-      if (error) throw error;
-      if (id !== requestId) return;
-      const latest = (data || [])
-        .filter(function (row) { return row && row.is_complete === true; })
-        .sort(function (a, b) {
-          return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
-        })
-        .slice(0, MAX_ITEMS);
-      apply(formatLatestTestItems(latest));
-    } catch (e) {
-      console.warn("[test-update-ticker]", e && e.message ? e.message : e);
-    }
-  }
+      /* ---------- ĐÃ ĐĂNG NHẬP: chạy như cũ ---------- */
+      let disposed = false;
+      let requestId = 0;
+      let refreshTimer = null;
+      let resizeTimer = null;
+      let channel = null;
 
-  window.addEventListener("resize", function () {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(setDuration, 250);
-  });
+      function setDurationSafe() {
+        if (!disposed) setDuration(el);
+      }
 
-  /* Realtime: nhận INSERT/UPDATE/DELETE khi bảng có trong publication.
-     RLS có thể chặn event → vẫn giữ focus + polling dự phòng. */
-  if (typeof supabaseClient.channel === "function") {
-    try {
-      channel = supabaseClient
-        .channel("home-test-update-ticker")
-        .on("postgres_changes", { event: "*", schema: "public", table: "test_sets" }, refresh)
-        .subscribe();
-    } catch (e) {
-      channel = null;
-    }
-  }
+      function apply(html) {
+        el.innerHTML = html || "";
+        if (container) container.style.display = html ? "" : "none";
+        if (html) requestAnimationFrame(setDurationSafe);
+      }
 
-  window.addEventListener("focus", refresh);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) refresh();
-  });
-  refreshTimer = window.setInterval(refresh, REFRESH_MS);
-  window.addEventListener("pagehide", function () {
-    window.clearInterval(refreshTimer);
-    window.clearTimeout(resizeTimer);
-    if (channel) {
-      try { supabaseClient.removeChannel(channel); } catch (e) {}
-      channel = null;
-    }
-  });
+      async function refresh() {
+        if (disposed || document.hidden) return;
+        const id = ++requestId;
+        try {
+          const { data, error } = await supabaseClient.rpc("list_published_test_sets");
+          if (error) throw error;
+          if (disposed || id !== requestId) return;
+          const latest = (data || [])
+            .filter(function (row) { return row && row.is_complete === true; })
+            .sort(function (a, b) {
+              return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
+            })
+            .slice(0, MAX_ITEMS);
+          apply(formatLatestTestItems(latest));
+        } catch (e) {
+          console.warn("[test-update-ticker]", e && e.message ? e.message : e);
+        }
+      }
 
-  refresh();
+      function onResize() {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(setDurationSafe, 250);
+      }
+
+      function onFocus() { refresh(); }
+      function onVisibility() { if (!document.hidden) refresh(); }
+
+      function dispose() {
+        if (disposed) return;
+        disposed = true;
+        window.clearInterval(refreshTimer);
+        window.clearTimeout(resizeTimer);
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("focus", onFocus);
+        window.removeEventListener("pagehide", dispose);
+        document.removeEventListener("visibilitychange", onVisibility);
+        if (channel) {
+          try { supabaseClient.removeChannel(channel); } catch (e) {}
+          channel = null;
+        }
+      }
+      activeDispose = dispose;
+
+      window.addEventListener("resize", onResize);
+      window.addEventListener("pagehide", dispose, { once: true });
+
+      /* Realtime: nhận INSERT/UPDATE/DELETE khi bảng có trong publication.
+         RLS có thể chặn event → vẫn giữ focus + polling dự phòng. */
+      if (typeof supabaseClient.channel === "function") {
+        try {
+          channel = supabaseClient
+            .channel("home-test-update-ticker")
+            .on("postgres_changes", { event: "*", schema: "public", table: "test_sets" }, refresh)
+            .subscribe();
+        } catch (e) {
+          channel = null;
+        }
+      }
+
+      window.addEventListener("focus", onFocus);
+      document.addEventListener("visibilitychange", onVisibility);
+      refreshTimer = window.setInterval(refresh, REFRESH_MS);
+      refresh();
+    })
+    .catch(function (e) {
+      if (seq !== initSeq) return;
+      console.warn("[test-update-ticker] getSession lỗi:", e && e.message ? e.message : e);
+      if (container) container.style.display = "";
+      el.textContent = GUEST_TEXT;
+      setDuration(el);
+    });
 }

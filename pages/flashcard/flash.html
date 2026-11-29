@@ -805,6 +805,7 @@ if (localStorage.getItem("darkMode") === "on") {
 }
 </script>
 
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
   import { supabase } from "../../scripts/core/supabase-config.js";
 
@@ -812,6 +813,10 @@ if (localStorage.getItem("darkMode") === "on") {
   // Ai cũng đọc được (RPC cấp quyền anon, authenticated); sửa/thêm chỉ Giáo viên qua RPC.
   window.__fcLoadSet = async function(setId) {
     try {
+      if (!(await window.lhGuestGate(supabase))) {
+        if (typeof hideLoadPopup === "function") hideLoadPopup();
+        return;
+      }
       const { data, error } = await supabase.rpc("get_flashcard_set", { p_set_id: setId });
       if (error) throw error;
       if (!data || !data.length) throw new Error("Bộ thẻ này không tồn tại hoặc đã bị xoá.");

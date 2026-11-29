@@ -1919,6 +1919,7 @@ setTimeout(function() {
 }, 100);
 </script>
 
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
 import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
 window.logAppError = logAppError;
@@ -1940,7 +1941,17 @@ function applySubjectNotices(map) {
   if (typeof refreshNoticeBoxes === "function") refreshNoticeBoxes();
 }
 
+/* Chỉ check session 1 lần cho cả 4 khối dữ liệu bên dưới;
+   guest -> hiện popup dùng chung rồi dừng trước mọi RPC/realtime. */
+const phongHocSessionPromise = supabase.auth.getSession()
+  .then(function (r) { return r && r.data && r.data.session; })
+  .catch(function () { return null; });
+async function phongHocReady() {
+  return window.lhGuestGate(supabase, await phongHocSessionPromise);
+}
+
 (async function loadSubjectNotices() {
+  if (!(await phongHocReady())) return;
   try {
     const { data, error } = await supabase.rpc("load_subject_notices");
     if (error) throw error;
@@ -1956,7 +1967,9 @@ function applySubjectNotices(map) {
 // [FIX BUG #25] Giữ tham chiếu kênh và gỡ khi rời trang để tránh rò kênh realtime
 // (trước đây mỗi lần vào lại tạo thêm kênh mới nhưng không bao giờ removeChannel).
 var subjectNoticesChannel = null;
-if (typeof supabase.channel === "function") {
+(async function initSubjectNoticesChannel() {
+  if (!(await phongHocReady())) return;
+  if (typeof supabase.channel !== "function") return;
   subjectNoticesChannel = supabase
     .channel("phong-hoc-notices")
     .on("postgres_changes", { event: "*", schema: "public", table: "subject_notices" }, function () {
@@ -1973,9 +1986,10 @@ if (typeof supabase.channel === "function") {
   };
   window.addEventListener("pagehide", _removeSubjectNoticesChannel);
   window.addEventListener("beforeunload", _removeSubjectNoticesChannel);
-}
+})();
 
 (async function initVideoGv() {
+  if (!(await phongHocReady())) return;
   try {
     const { data: subjects, error } = await supabase.rpc("list_video_subjects");
     if (error) throw error;
@@ -1999,6 +2013,7 @@ if (typeof supabase.channel === "function") {
 })();
 
 (async function initTestCards() {
+  if (!(await phongHocReady())) return;
   try {
     const { data, error } = await supabase.rpc("list_published_test_sets");
     if (error) throw error;

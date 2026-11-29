@@ -609,8 +609,15 @@ window.logAppError = logAppError;
 window.supabaseClient = supabase;
 window.escapeHtml = escapeHtml;
 
-/* Ticker trang chủ: chạy 5 đề thi mới nhất thay cho chữ chào mừng tĩnh */
-initTestUpdateTicker(supabase);
+/* Ticker trang chủ: guest = chữ cố định, đã login = 5 đề mới nhất.
+   Gọi lại mỗi khi session đổi (đăng nhập / đăng xuất ngay trên tab). */
+let tickerInitChain = Promise.resolve();
+function refreshTickerForSession(){
+  tickerInitChain = tickerInitChain
+    .then(() => initTestUpdateTicker(supabase))
+    .catch(() => {});
+}
+refreshTickerForSession();
 
 const TRUSTED_ORIGIN = location.origin;
 
@@ -951,7 +958,27 @@ document.addEventListener("click", function(e){
 function lockGuestClick(e){
   e.preventDefault();
   try { e.stopImmediatePropagation(); } catch(err){ try { e.stopPropagation(); } catch(err2){} }
-  window.location.href = "pages/auth/login.html";
+
+  var target = window.location.href;
+  var t = e.target;
+  var el = t && t.closest ? t.closest("a[href]") : null;
+  if (el && el.href) target = el.href;
+
+  // Card tính năng trên trang chủ mở tab nội bộ -> quay lại đúng tab sau login.
+  var card = t && t.closest ? t.closest(".feature-card[data-open]") : null;
+  if (card) {
+    var open = card.getAttribute("data-open");
+    target = window.location.origin + window.location.pathname + "?open=" + encodeURIComponent(open);
+    try {
+      var params = new URLSearchParams(window.location.search);
+      ["de", "set", "id"].forEach(function (key) {
+        var val = params.get(key);
+        if (val) target += "&" + key + "=" + encodeURIComponent(val);
+      });
+    } catch (err) {}
+  }
+
+  window.location.href = "pages/auth/login.html?redirect=" + encodeURIComponent(target);
 }
 
 // ====== Reset lại cờ guest khi đăng nhập (gọi ở onAuthChange user branch) ======
@@ -1216,6 +1243,7 @@ if(user){
 
   showContent();
   if (typeof window.loadMailbox === 'function') window.loadMailbox();
+  refreshTickerForSession();
 
   // ✅ LẤY DỮ LIỆU USER TỪ SUPABASE (để có tên cho email/password user)
   let userData = {
@@ -1341,6 +1369,7 @@ if(user){
     redirectToMaintenance();
   } else {
     enterGuestMode();
+    refreshTickerForSession();
   }
 }
 });
@@ -2102,6 +2131,7 @@ window.addEventListener("message", async (event) => {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
 <script src="scripts/features/subjects-data.js"></script>
+<script src="scripts/core/guest-login.js" defer></script>
 <script src="scripts/core/script.js" defer></script>
 <script>
 /* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */

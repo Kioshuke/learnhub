@@ -778,9 +778,10 @@ function showSaveStatus(success){
 
 </script>
 
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
 import { renderQuizHtml, isEnglishTest, quizLabels } from "../../scripts/features/quiz-render.js";
-import { logAppError } from "../../scripts/core/supabase-config.js";
+import { logAppError, supabase } from "../../scripts/core/supabase-config.js";
 window.logAppError = logAppError;
 // Lắng nghe tín hiệu từ trang chính gửi tới
 window.addEventListener('message', (event) => {
@@ -908,10 +909,10 @@ function pickSubtestSections(sections, count) {
 // 4. Hàm tải câu hỏi linh hoạt
 async function loadQuestions() {
     try {
+        if (!(await window.lhGuestGate(supabase))) return;
         if (!/^t:[0-9a-f-]{8,}$/i.test(TEST_DE)) {
             throw new Error('Mã bài kiểm tra không hợp lệ. Vui lòng mở từ Phòng Học.');
         }
-        const supabase = await import('../../scripts/core/supabase-config.js').then(m => m.supabase);
         const { data: rpcData, error } = await supabase.rpc('get_test_content', { p_de: TEST_DE });
         if (error) throw error;
         if (!rpcData || rpcData.ok !== true || !Array.isArray(rpcData.content)) {

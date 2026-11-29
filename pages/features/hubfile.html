@@ -683,11 +683,14 @@ font-family: inherit;
 </div>
 
 <script src="../../scripts/features/subjects-data.js"></script>
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
 import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
 
 (async function () {
   "use strict";
+
+  if (!(await window.lhGuestGate(supabase))) return;
 
   var data = [];
   var loadError = null;

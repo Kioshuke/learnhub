@@ -1076,6 +1076,7 @@ body.cc-reduced [class*="skeleton"] {
 <audio id="soundLike" src="../../assets/sounds/like.mp3" preload="auto"></audio>
 <audio id="soundDislike" src="../../assets/sounds/dislike.mp3" preload="auto"></audio>
 
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
 /* ================= SUPABASE CONFIG ================= */
 import { supabase, beginOnlineSession, logAppError } from "../../scripts/core/supabase-config.js";
@@ -1981,27 +1982,26 @@ function subscribeEvents(){
     .subscribe();
 }
 
-/* ================= KHỞI ĐỘNG ================= */
-subscribePosts();
-subscribeEvents();
+/* ================= KHỞI ĐỘNG (guest bị chặn trước mọi request DB) ================= */
+(async function initForum() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!(await window.lhGuestGate(supabase, session))) return;
 
-supabase.auth.getSession().then(({ data: { session } }) => {
-  if (session && session.user) {
-    applyReceivedUser({
-      uid: session.user.id,
-      name: session.user.user_metadata?.name || session.user.email || "",
-      email: session.user.email,
-      displayName: session.user.user_metadata?.name || session.user.email || ""
-    }).catch(() => loadPosts());
-  } else {
-    loadPosts();
+  subscribePosts();
+  subscribeEvents();
+
+  applyReceivedUser({
+    uid: session.user.id,
+    name: session.user.user_metadata?.name || session.user.email || "",
+    email: session.user.email,
+    displayName: session.user.user_metadata?.name || session.user.email || ""
+  }).catch(() => loadPosts());
+
+  if (!sessionStorage.getItem("forum_cleanup_done")) {
+    sessionStorage.setItem("forum_cleanup_done", "1");
+    runCleanup();
   }
-});
-
-if (!sessionStorage.getItem("forum_cleanup_done")) {
-  sessionStorage.setItem("forum_cleanup_done", "1");
-  runCleanup();
-}
+})();
 
 /* Các hàm dùng trong onclick trực tiếp trên HTML */
 window.sendPost = sendPost;
