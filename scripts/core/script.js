@@ -1204,11 +1204,8 @@ function closeMainPopup(){
     const now = new Date();
     const todayStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
     localStorage.setItem("learnhub_welcome_popup_daily", todayStr);
-  } else {
-    if(window.lastWelcomePopupVersion){
-      localStorage.setItem("learnhub_welcome_popup_seen", window.lastWelcomePopupVersion);
-    }
   }
+  /* "Mỗi lần vào web" (every_time): không ghi flag — mỗi lần tải trang hiện lại. */
 }
 
 function safeHtml(html) {

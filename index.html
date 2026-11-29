@@ -999,6 +999,7 @@ let authGuardTriggered = false;
 let welcomePopupCache = null;
 let appLoadingComplete = false;
 let welcomeShown = false;
+let welcomeShownThisLoad = false; // chặn gọi trùng trong CÙNG 1 lần tải trang (auth event)
 
 const WELCOME_POPUP_DEFAULT = {
   title: "Thông báo",
@@ -1019,10 +1020,11 @@ function maybeShowWelcomePopup(data){
     const seenDate = localStorage.getItem("learnhub_welcome_popup_daily");
     if(seenDate === todayStr) return;
   } else {
-    const version = String(payload.updatedAt || "default");
-    const seenKey = "learnhub_welcome_popup_seen";
-    if(localStorage.getItem(seenKey) === version) return;
-    window.lastWelcomePopupVersion = version;
+    // "Mỗi lần vào web": KHÔNG dùng localStorage seen — tải lại trang là hiện lại.
+    // Chỉ chặn gọi trùng trong cùng 1 lần load (startAccessGuards + event có thể gọi lại).
+    if(welcomeShownThisLoad) return;
+    welcomeShownThisLoad = true;
+    try { localStorage.removeItem("learnhub_welcome_popup_seen"); } catch(e){} // dọn flag cũ
   }
 
   window.lastWelcomePopupShowMode = showMode;
