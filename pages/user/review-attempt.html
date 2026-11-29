@@ -44,6 +44,7 @@
     <div class="review-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải bài làm...</div>
   </main>
 </div>
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script type="module">
   import { supabase, escapeHtml, getUserRow, canManageContent } from "../../scripts/core/supabase-config.js";
   import { loadTestAttempt } from "../../scripts/features/learnhub-stats.js";
@@ -113,9 +114,20 @@
     if (event.target.closest("#attempt-back")) backToReport();
   });
 
+  /* Khách chưa đăng nhập: hiện popup xác thực, KHÔNG gọi RPC/select nào ở dưới. */
+  async function guestOk() {
+    if (typeof window.lhGuestGate !== "function") {
+      location.href = "/pages/auth/login.html?redirect=" + encodeURIComponent(location.href);
+      return false;
+    }
+    var ok = await window.lhGuestGate(supabase);
+    if (!ok) root.innerHTML = "";
+    return ok;
+  }
+
   if (!attemptId && !testDe) {
     showError("Thiếu thông tin bài làm.");
-  } else {
+  } else if (await guestOk()) {
     try {
       // [Xem chi tiết bài] — Mở theo UUID đề: ?de=t:<uuid> (giống cơ chế mở đề trong Phòng Học)
       if (testDe) {

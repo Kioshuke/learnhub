@@ -87,7 +87,7 @@ const pageTitles = {
   welcomePopup: ["Popup chào mừng", "Chỉnh popup hiển thị sau khi user đăng nhập."],
   maintenance: ["Bảo trì hệ thống", "Bật/tắt chế độ bảo trì toàn hệ thống."],
   registration: ["Đăng ký", "Bật/tắt chức năng đăng ký tài khoản mới."],
-  whitelist: ["Bật/Tắt Whitelist", "Bật = cần cấp quyền email; Tắt = đăng nhập Google không cần whitelist."],
+  whitelist: ["Ngoài Whitelist", "On = mọi email đều vào; Off = chỉ email được cấp quyền (whitelist) mới vào."],
   schedule: ["Lịch học & thi", "Chỉnh lịch học và lịch thi hiển thị trên trang Phòng Học."],
   docs: ["Quản lý Tài liệu", "Thêm, sửa, xóa tài liệu cho Thư viện."],
   blog: ["Quản lý Blog", "Soạn và đăng bài viết cho trang Blog."],
@@ -210,6 +210,12 @@ function updateStats() {
   disabledUsersEl.textContent = String(userDocs.filter(i => i.disabled).length);
 }
 
+/* Ngoài Whitelist On: mọi email đều vào được, nên user chưa có row access_list
+   vẫn hiện trạng thái hợp lệ trong Quản lý user (chỉ đổi cách HIỂN THỊ). */
+function outsideWhitelistOn() {
+  return Boolean(whitelistEnabledInput && whitelistEnabledInput.checked);
+}
+
 function buildDirectoryRows() {
   const aMap = new Map(allowDocs.map(i => [normalizeEmail(i.email), i]));
   const uMap = new Map(); userDocs.forEach(i => { if (i.email) uMap.set(normalizeEmail(i.email), i); });
@@ -248,7 +254,13 @@ function renderDirectory() {
   if (!paged.length) { directoryTableBody.innerHTML = `<tr><td colspan="5"><div class="empty">${total ? "Trang này không có user." : "Chưa có người dùng nào khớp bộ lọc."}</div></td></tr>`; renderPagination(total, totalPages); return; }
   directoryTableBody.innerHTML = paged.map(i => {
     const su = escapeHtml(i.uid), se = escapeHtml(i.email||""), sn = escapeHtml(i.name||i.email||"Chưa đặt tên"), sp = escapeHtml(imageUrl(i.photo)||"https://i.imgur.com/6VBx3io.png");
-    const chips = [`<span class="dot-indicator ${i.whitelisted?'dot-green':'dot-red'}"></span>`, i.disabled?`<span class="chip red">Đã khóa</span>`:``, i.online?`<span class="chip green">Online</span>`:``].filter(Boolean).join("");
+    const allowedNow = i.whitelisted || outsideWhitelistOn();
+    const chips = [
+      `<span class="dot-indicator ${allowedNow?'dot-green':'dot-red'}"></span>`,
+      (!i.whitelisted && outsideWhitelistOn()) ? `<span class="chip green">Ngoài whitelist</span>` : ``,
+      i.disabled?`<span class="chip red">Đã khóa</span>`:``,
+      i.online?`<span class="chip green">Online</span>`:``
+    ].filter(Boolean).join("");
     const cr = i.role || "Thành viên";
     return `<tr>
       <td><div class="identity-cell"><img class="mini-avatar" src="${sp}" alt=""><div><div class="identity-name">${sn}</div><div class="identity-email">${se||"Chưa có email"}</div><div class="mini-meta">UID: ${su||"Chưa có"}${i.hasUserDoc?"":"<br>Chưa tạo hồ sơ"}</div></div></div></td>
@@ -737,15 +749,15 @@ document.getElementById("saveRegistrationBtn").addEventListener("click", () => {
 
 document.getElementById("refreshRegistrationBtn").addEventListener("click", loadRegistrationForm);
 
-// ---------- WHITELIST TOGGLE (mở/đóng web toàn cục) ----------
+// ---------- NGOÀI WHITELIST TOGGLE (giữ nguyên whitelist_settings.enabled) ----------
 function renderWhitelistBanner(d) {
   if (!whitelistStatusBanner) return;
   const on = d && d.enabled === true; // true = web On
   whitelistStatusBanner.style.background = on ? "rgba(34,197,94,.12)" : "rgba(239,68,68,.10)";
   whitelistStatusBanner.style.color = on ? "#16a34a" : "#dc2626";
   whitelistStatusBanner.innerHTML = on
-    ? '<i class="fa-solid fa-earth-asia"></i> Whitelist đang On — mọi email đều được truy cập.'
-    : '<i class="fa-solid fa-lock"></i> Whitelist đang Off — chỉ email được cấp quyền (whitelist) mới vào; ai bị gỡ quyền sẽ bị đăng xuất ngay.';
+    ? '<i class="fa-solid fa-earth-asia"></i> Ngoài Whitelist đang On — mọi email đều được truy cập.'
+    : '<i class="fa-solid fa-lock"></i> Ngoài Whitelist đang Off — chỉ email được cấp quyền (whitelist) mới vào; ai bị gỡ quyền sẽ bị đăng xuất ngay.';
 }
 
 function updateWhitelistBadge(enabled) {
@@ -764,7 +776,13 @@ async function loadWhitelistForm() {
     renderWhitelistBanner(d || {});
     whitelistMeta.textContent = d && d.updated_at ? `Cập nhật: ${formatDate(d.updated_at)}${d.updated_by ? ` · bởi ${d.updated_by}` : ""}` : "Chưa từng chỉnh sửa.";
     updateWhitelistBadge(d ? d.enabled === true : false);
-  } catch (e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Không tải được trạng thái whitelist.", "error"); }
+    renderDirectory(); // cập nhật chấm xanh/đỏ theo trạng thái mới
+  } catch (e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Không tải được trạng thái Ngoài Whitelist.", "error"); }
+}
+
+/* Số user có hồ sơ nhưng chưa có row access_list — sẽ bị đá khi tắt Ngoài Whitelist. */
+function countUnapprovedUsers() {
+  return buildDirectoryRows().filter(i => i.hasUserDoc && !i.whitelisted).length;
 }
 
 document.getElementById("saveWhitelistBtn").addEventListener("click", () => {
@@ -775,13 +793,17 @@ document.getElementById("saveWhitelistBtn").addEventListener("click", () => {
       await supabase.from("whitelist_settings").upsert({ id: true, enabled, updated_at: now, updated_by: adminEmail }, { onConflict: "id" });
       renderWhitelistBanner({ enabled }); whitelistMeta.textContent = `Cập nhật: ${formatDate(now)} · bởi ${adminEmail}`;
       updateWhitelistBadge(enabled);
-      showNotice(enabled ? "Đã MỞ web — mọi email được truy cập." : "Đã ĐÓNG web — chỉ email trong whitelist mới vào.", "success", enabled ? "fa-earth-asia" : "fa-lock"); await loadWhitelistForm();
-    } catch (e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Cập nhật whitelist thất bại.", "error"); }
+      showNotice(enabled ? "Đã bật Ngoài Whitelist — mọi email được truy cập." : "Đã tắt Ngoài Whitelist — chỉ email trong whitelist mới vào.", "success", enabled ? "fa-earth-asia" : "fa-lock"); await loadWhitelistForm();
+    } catch (e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Cập nhật Ngoài Whitelist thất bại.", "error"); }
   };
   if (enabled) {
-    openConfirmDialog("Mở web cho mọi email?", "Tất cả email đều có thể đăng nhập/đăng ký mà không cần cấp quyền. Tiếp tục?", apply);
+    openConfirmDialog("Bật Ngoài Whitelist?", "Tất cả email đều có thể đăng nhập/đăng ký mà không cần cấp quyền. Tiếp tục?", apply);
   } else {
-    openConfirmDialog("Đóng web?", "Chỉ email được cấp quyền (whitelist) mới đăng nhập/đăng ký. User đang online không nằm trong whitelist sẽ bị đăng xuất ngay. Tiếp tục?", apply);
+    const n = countUnapprovedUsers();
+    const detail = n
+      ? `Đang có ${n} người dùng chưa được cấp quyền whitelist. Khi tắt Ngoài Whitelist họ sẽ bị đăng xuất ngay. Tiếp tục?`
+      : "Chỉ email được cấp quyền (whitelist) mới đăng nhập/đăng ký. Tiếp tục?";
+    openConfirmDialog("Tắt Ngoài Whitelist?", detail, apply);
   }
 });
 

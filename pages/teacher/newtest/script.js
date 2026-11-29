@@ -2004,9 +2004,25 @@ function renderReview() {
   if (pub) pub.disabled = !testMeta.name || subtestInvalid || tfUnset > 0;
 }
 
+/* Khách chưa đăng nhập: hiện popup dùng chung TRƯỚC mọi RPC của trang này. */
+async function lhRequireLogin() {
+  try {
+    if (typeof window.lhGuestGate !== "function") {
+      window.location.href = "/pages/auth/login.html?redirect=" + encodeURIComponent(window.location.href);
+      return false;
+    }
+    var mod = await import("../../../scripts/core/supabase-config.js");
+    return await window.lhGuestGate(mod.supabase);
+  } catch (e) {
+    console.error("[newtest] Kiểm tra đăng nhập lỗi:", e);
+    return false;
+  }
+}
+
 async function publishTest() {
   var b = $("btnPublish");
   if (!b || b.disabled || b.dataset.done === "1" || !testData || !testData.length) return;
+  if (!(await lhRequireLogin())) return;
   if (!testMeta.name) { renderReview(); return; }
   var isEdit = Boolean(currentEditId);
   var isNewTest = !isEdit;
@@ -2753,6 +2769,7 @@ showStage(1);
   var bodyLoaded = function () {
     (async function () {
       try {
+        if (!(await lhRequireLogin())) return;
         var mod = await import("../../../scripts/core/supabase-config.js");
         var res = await mod.supabase.rpc("get_test_content", { p_de: "t:" + id });
         if (res.error) throw res.error;
