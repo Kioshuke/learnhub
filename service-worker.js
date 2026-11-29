@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "/styles/global.css",
   "/scripts/core/script.js",
   "/scripts/core/guest-login.js",
+  "/scripts/core/announcement-popup.js",
   "/scripts/core/toast.js",
   "/scripts/core/supabase-config.js",
   "/manifest.json",

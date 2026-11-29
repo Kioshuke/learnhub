@@ -59,6 +59,8 @@ window.addEventListener("beforeinstallprompt", function (e) {
 </script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://www.googleapis.com">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -74,20 +76,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <audio id="openpopup" src="assets/sounds/discord-notification.mp3" preload="auto" hidden></audio>
 <audio id="thongbaoSound" src="assets/sounds/thongbao.mp3" preload="auto" hidden></audio>
 <audio id="realtimeSound" src="assets/sounds/realtimesound.mp3" preload="auto" hidden></audio>
-<div id="popup">
-<div class="popup-box">
-  <button class="popup-close-btn" onclick="closeMainPopup()" title="Đóng">&times;</button>
-  <div class="popup-header">
-    <h3 id="mainPopupTitle">Thông báo</h3>
-  </div>
-  <div class="popup-body">
-    <p id="mainPopupMessage"><b>CẢM ƠN CÁC BẠN ĐÃ TIN TƯỞNG VÀ SỬ DỤNG HỆ SINH THÁI LEARNHUB PLATFORM</b></p>
-  </div>
-  <div class="popup-footer">
-    <button class="popup-confirm-btn" onclick="closeMainPopup()">Đã hiểu</button>
-  </div>
-</div>
-</div>
+<!-- Popup thông báo (/scripts/core/announcement-popup.js) tự inject markup vào đây -->
 <!-- loginBox đã được tách sang login.html -->
 
 
@@ -996,54 +985,44 @@ let accessGuardInterval = null;
 let userGuardChannel = null;
 let broadcastGuardChannel = null;
 let authGuardTriggered = false;
-let welcomePopupCache = null;
+let welcomeItemsCache = [];
+let welcomeChannel = null;
 let appLoadingComplete = false;
 let welcomeShown = false;
-let welcomeShownThisLoad = false; // chặn gọi trùng trong CÙNG 1 lần tải trang (auth event)
 
-const WELCOME_POPUP_DEFAULT = {
-  title: "Thông báo",
-  message: "<b>CẢM ƠN CÁC BẠN ĐÃ TIN TƯỞNG VÀ SỬ DỤNG HỆ SINH THÁI LEARNHUB PLATFORM</b>",
-  active: true
-};
-
-function maybeShowWelcomePopup(data){
-  const payload = data || welcomePopupCache;
-  if(!payload || payload.active === false) return;
-  if(!appLoadingComplete) return;
-
-  const showMode = payload.showMode === "daily" ? "daily" : "every_time";
-  const now = new Date();
-  const todayStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
-
-  if(showMode === "daily"){
-    const seenDate = localStorage.getItem("learnhub_welcome_popup_daily");
-    if(seenDate === todayStr) return;
-  } else {
-    // "Mỗi lần vào web": KHÔNG dùng localStorage seen — tải lại trang là hiện lại.
-    // Chỉ chặn gọi trùng trong cùng 1 lần load (startAccessGuards + event có thể gọi lại).
-    if(welcomeShownThisLoad) return;
-    welcomeShownThisLoad = true;
-    try { localStorage.removeItem("learnhub_welcome_popup_seen"); } catch(e){} // dọn flag cũ
+/* broadcast_welcome.items = mảng nhiều thông báo. Row cũ 1 popup vẫn đọc được. */
+function normalizeWelcomeRow(d){
+  if(!d) return [];
+  if(Array.isArray(d.items)){
+    return d.items.filter(Boolean).map((it, i) => ({
+      id: String(it.id || ("item-" + i)),
+      title: String(it.title || ""),
+      message: String(it.message || ""),
+      imageUrl: String(it.imageUrl || it.image || ""),
+      active: it.active !== false,
+      createdAt: it.createdAt || it.created_at || d.updated_at || null,
+      updatedAt: it.updatedAt || it.updated_at || d.updated_at || null
+    }));
   }
-
-  window.lastWelcomePopupShowMode = showMode;
-  if(typeof window.showMainPopup === "function"){
-    window.showMainPopup(
-      payload.title || WELCOME_POPUP_DEFAULT.title,
-      payload.message || WELCOME_POPUP_DEFAULT.message
-    );
+  if(d.title || d.message){
+    return [{
+      id: "welcome-legacy",
+      title: String(d.title || "Thông báo"),
+      message: String(d.message || ""),
+      imageUrl: "",
+      active: d.active !== false,
+      createdAt: d.updated_at || null,
+      updatedAt: d.updated_at || null
+    }];
   }
+  return [];
 }
 
-window.markAppLoadingComplete = function(){
-  appLoadingComplete = true;
-  maybeShowWelcomePopup(welcomePopupCache);
-};
-
-window.resetAppLoadingComplete = function(){
-  appLoadingComplete = false;
-};
+function showWelcomeFromCache(){
+  if(!appLoadingComplete) return;
+  if(typeof window.showAnnouncements !== "function") return;
+  window.showAnnouncements(welcomeItemsCache);
+}
 
 function stopAccessGuards(){
   if(accessGuardInterval){
@@ -1057,6 +1036,10 @@ function stopAccessGuards(){
   if(broadcastGuardChannel){
     supabase.removeChannel(broadcastGuardChannel);
     broadcastGuardChannel = null;
+  }
+  if(welcomeChannel){
+    supabase.removeChannel(welcomeChannel);
+    welcomeChannel = null;
   }
   authGuardTriggered = false;
 }
@@ -1185,25 +1168,24 @@ async function startAccessGuards(user){
 
   // (mailbox bell moved into header fetch callback above)
 
-  // Welcome popup: load 1 lần khi mở trang (thay vì realtime channel),
-  // đủ đáp ứng vì popup không cần cập nhật tức thời.
+  // Popup thông báo: mảng items (tương thích row cũ 1 popup) + realtime khi admin sửa.
   try {
     const { data: welcomeData } = await supabase
       .from("broadcast_welcome")
       .select("*")
       .eq("id", true)
       .maybeSingle();
-    if (welcomeData) {
-      welcomePopupCache = {
-        ...WELCOME_POPUP_DEFAULT,
-        title: welcomeData.title ?? welcomePopupCache?.title,
-        message: welcomeData.message ?? welcomePopupCache?.message,
-        active: welcomeData.active ?? welcomePopupCache?.active,
-        showMode: welcomeData.show_mode ?? welcomePopupCache?.showMode,
-        updatedAt: welcomeData.updated_at ?? welcomePopupCache?.updatedAt
-      };
-      maybeShowWelcomePopup(welcomePopupCache);
-    }
+    welcomeItemsCache = normalizeWelcomeRow(welcomeData);
+    showWelcomeFromCache();
+  } catch (e) {}
+
+  try {
+    welcomeChannel = supabase.channel("welcome-announcements")
+      .on("postgres_changes", { event: "*", schema: "public", table: "broadcast_welcome" }, (payload) => {
+        const row = payload.new && payload.new.id === true ? payload.new : null;
+        welcomeItemsCache = normalizeWelcomeRow(row);
+      })
+      .subscribe();
   } catch (e) {}
 }
 
@@ -2134,6 +2116,7 @@ window.addEventListener("message", async (event) => {
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
 <script src="scripts/features/subjects-data.js"></script>
 <script src="scripts/core/guest-login.js" defer></script>
+<script src="scripts/core/announcement-popup.js" defer></script>
 <script src="scripts/core/script.js" defer></script>
 <script>
 /* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */

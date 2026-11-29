@@ -35,10 +35,9 @@ const usersTabPanel = document.getElementById("usersTabPanel");
 const broadcastsTabPanel = document.getElementById("broadcastsTabPanel");
 const welcomePopupTabPanel = document.getElementById("welcomePopupTabPanel");
 const broadcastTargetEmailInput = document.getElementById("broadcastTargetEmailInput");
-const welcomePopupTitleInput = document.getElementById("welcomePopupTitleInput");
-const welcomePopupMessageInput = document.getElementById("welcomePopupMessageInput");
-const welcomePopupActiveInput = document.getElementById("welcomePopupActiveInput");
+const welcomeItemsList = document.getElementById("welcomeItemsList");
 const welcomePopupMeta = document.getElementById("welcomePopupMeta");
+let welcomeItems = [];
 const maintenanceTabPanel = document.getElementById("maintenanceTabPanel");
 const maintenanceEnabledInput = document.getElementById("maintenanceEnabledInput");
 const maintenanceMessageInput = document.getElementById("maintenanceMessageInput");
@@ -84,7 +83,7 @@ const pageTitles = {
   users: ["Quản lý user", "Quản lý whitelist, khóa/mở khóa user."],
   rename: ["Tên hiển thị", "Đổi tên hiển thị cho từng user đã có tài khoản."],
   broadcasts: ["Thông báo & Hộp thư", "Gửi thông báo realtime hoặc thư lưu trữ đến user."],
-  welcomePopup: ["Popup chào mừng", "Chỉnh popup hiển thị sau khi user đăng nhập."],
+  welcomePopup: ["Popup chào mừng", "Hiển thị sau khi user đăng nhập, có thể nhiều thông báo. User có thể chọn 'Không hiển thị hôm nay'."],
   maintenance: ["Bảo trì hệ thống", "Bật/tắt chế độ bảo trì toàn hệ thống."],
   registration: ["Đăng ký", "Bật/tắt chức năng đăng ký tài khoản mới."],
   whitelist: ["Ngoài Whitelist", "On = mọi email đều vào; Off = chỉ email được cấp quyền (whitelist) mới vào."],
@@ -503,35 +502,196 @@ window.mailboxEditMsg = async function(id) {
   } catch(e) { showNotice("Không tải được thư: " + (e.message || e), "error"); }
 };
 
+/* ---------- POPUP CHÀO MỪNG: NHIỀU THÔNG BÁO ---------- */
+function welcomeNewId() {
+  return (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+    ? crypto.randomUUID()
+    : "w" + Date.now() + Math.random().toString(16).slice(2);
+}
+
+function welcomeBlankItem() {
+  const now = new Date().toISOString();
+  return { id: welcomeNewId(), title: "", message: "", imageUrl: "", active: true, createdAt: now, updatedAt: now };
+}
+
+/* Row cũ (1 popup: title/message/active/show_mode) -> 1 phần tử trong mảng. */
+function welcomeNormalizeRow(row) {
+  if (!row) return [];
+  if (Array.isArray(row.items)) {
+    return row.items.filter(Boolean).map((it, i) => ({
+      id: String(it.id || ("item-" + i)),
+      title: String(it.title || ""),
+      message: String(it.message || ""),
+      imageUrl: String(it.imageUrl || it.image || ""),
+      active: it.active !== false,
+      createdAt: it.createdAt || it.created_at || row.updated_at || null,
+      updatedAt: it.updatedAt || it.updated_at || row.updated_at || null
+    }));
+  }
+  if (row.title || row.message) {
+    return [{
+      id: "welcome-legacy",
+      title: String(row.title || "Thông báo"),
+      message: String(row.message || ""),
+      imageUrl: "",
+      active: row.active !== false,
+      createdAt: row.updated_at || null,
+      updatedAt: row.updated_at || null
+    }];
+  }
+  return [];
+}
+
+function welcomePreviewHtml(url) {
+  const u = String(url || "").trim();
+  return /^https?:\/\//i.test(u)
+    ? `<img src="${escapeHtml(u)}" alt="Xem trước ảnh thông báo">`
+    : '<i class="fa-regular fa-image"></i>';
+}
+
+function renderWelcomeItems() {
+  if (!welcomeItemsList) return;
+  if (!welcomeItems.length) {
+    welcomeItemsList.innerHTML = '<div class="panel-desc" style="margin-bottom:0">Chưa có thông báo. Bấm “Thêm thông báo” để tạo mới.</div>';
+    return;
+  }
+  welcomeItemsList.innerHTML = welcomeItems.map((it, i) => `
+    <div class="welcome-item" data-welcome-index="${i}">
+      <div class="welcome-item-head">
+        <span class="welcome-item-title">Thông báo ${i + 1}</span>
+        <label class="toggle-switch">
+          <input type="checkbox" class="welcome-item-active" data-i="${i}" ${it.active ? "checked" : ""}>
+          <span class="toggle-slider"></span>
+          <span style="font-size:13px;font-weight:600">Bật</span>
+        </label>
+      </div>
+      <div class="welcome-item-grid">
+        <div>
+          <div class="field-row" style="margin-top:0"><input class="input welcome-item-title-input" data-i="${i}" type="text" placeholder="Tiêu đề (VD: Thông báo)" value="${escapeHtml(it.title)}"></div>
+          <div class="field-row"><textarea class="input welcome-item-message" data-i="${i}" rows="5" style="min-height:120px" placeholder="Nội dung (hỗ trợ &lt;b&gt;, &lt;i&gt;, &lt;br&gt;)">${escapeHtml(it.message)}</textarea></div>
+          <div class="field-row"><input class="input welcome-item-image" data-i="${i}" type="url" placeholder="URL ảnh (tùy chọn, http(s)://)" value="${escapeHtml(it.imageUrl)}"></div>
+        </div>
+        <div class="welcome-preview" data-welcome-preview="${i}">${welcomePreviewHtml(it.imageUrl)}</div>
+      </div>
+      <div class="welcome-item-actions">
+        <button class="btn btn-danger welcome-item-delete" data-i="${i}" type="button"><i class="fa-solid fa-trash"></i> Xóa</button>
+      </div>
+    </div>`).join("");
+}
+
+function readWelcomeForm() {
+  welcomeItems.forEach((it, i) => {
+    const title = welcomeItemsList.querySelector(`.welcome-item-title-input[data-i="${i}"]`);
+    const message = welcomeItemsList.querySelector(`.welcome-item-message[data-i="${i}"]`);
+    const image = welcomeItemsList.querySelector(`.welcome-item-image[data-i="${i}"]`);
+    const active = welcomeItemsList.querySelector(`.welcome-item-active[data-i="${i}"]`);
+    if (title) it.title = title.value;
+    if (message) it.message = message.value;
+    if (image) it.imageUrl = String(image.value || "").trim();
+    if (active) it.active = active.checked;
+  });
+  return welcomeItems;
+}
+
 async function loadWelcomePopupForm() {
   try {
     const { data: d } = await supabase.from("broadcast_welcome").select("*").eq("id", true).maybeSingle();
-    if (!d) { welcomePopupTitleInput.value="Thông báo"; welcomePopupMessageInput.value="CẢM ƠN CÁC BẠN ĐÃ TIN TƯỞNG VÀ SỬ DỤNG HỆ SINH THÁI LEARNHUB PLATFORM"; welcomePopupActiveInput.checked=true; document.querySelector('input[name="welcomePopupShowMode"][value="every_time"]').checked=true; welcomePopupMeta.textContent="Chưa có bản lưu. Lưu lần đầu để áp dụng."; return; }
-    welcomePopupTitleInput.value=d.title||"Thông báo"; welcomePopupMessageInput.value=d.message||""; welcomePopupActiveInput.checked=d.active!==false;
-    const mode=d.show_mode==="daily"?"daily":"every_time";
-    document.querySelector(`input[name="welcomePopupShowMode"][value="${mode}"]`).checked=true;
-    welcomePopupMeta.textContent=d.updated_at?`Cập nhật: ${formatDate(d.updated_at)}${d.updated_by?` · bởi ${d.updated_by}`:""}`:"";
+    welcomeItems = welcomeNormalizeRow(d);
+    renderWelcomeItems();
+    welcomePopupMeta.textContent = d && d.updated_at
+      ? `Cập nhật: ${formatDate(d.updated_at)}${d.updated_by ? ` · bởi ${d.updated_by}` : ""}`
+      : "Chưa có bản lưu. Thêm thông báo rồi bấm “Lưu tất cả”.";
   } catch(e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Không tải được popup.", "error"); }
 }
 
+document.getElementById("addWelcomeItemBtn").addEventListener("click", () => {
+  readWelcomeForm();
+  welcomeItems.push(welcomeBlankItem());
+  renderWelcomeItems();
+  const last = welcomeItemsList.querySelector(`[data-welcome-index="${welcomeItems.length - 1}"]`);
+  if (last) last.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+welcomeItemsList.addEventListener("input", (e) => {
+  const i = Number(e.target.dataset.i);
+  if (!Number.isInteger(i) || !welcomeItems[i]) return;
+  const field = e.target.classList.contains("welcome-item-title-input") ? "title"
+    : e.target.classList.contains("welcome-item-message") ? "message"
+    : e.target.classList.contains("welcome-item-image") ? "imageUrl" : null;
+  if (!field) return;
+  welcomeItems[i][field] = field === "imageUrl" ? String(e.target.value || "").trim() : e.target.value;
+  if (field === "imageUrl") {
+    const preview = welcomeItemsList.querySelector(`[data-welcome-preview="${i}"]`);
+    if (preview) preview.innerHTML = welcomePreviewHtml(welcomeItems[i].imageUrl);
+  }
+});
+
+welcomeItemsList.addEventListener("change", (e) => {
+  if (!e.target.classList.contains("welcome-item-active")) return;
+  const i = Number(e.target.dataset.i);
+  if (welcomeItems[i]) welcomeItems[i].active = e.target.checked;
+});
+
+welcomeItemsList.addEventListener("click", (e) => {
+  const btn = e.target.closest(".welcome-item-delete");
+  if (!btn) return;
+  const i = Number(btn.dataset.i);
+  if (!welcomeItems[i]) return;
+  openConfirmDialog("Xóa thông báo", "Bạn có chắc chắn muốn xóa thông báo này? Nhấn “Lưu tất cả” để áp dụng.", () => {
+    readWelcomeForm();
+    welcomeItems.splice(i, 1);
+    renderWelcomeItems();
+  });
+});
+
 document.getElementById("saveWelcomePopupBtn").addEventListener("click", async () => {
-  const title=String(welcomePopupTitleInput.value||"").trim(), message=String(welcomePopupMessageInput.value||"").trim(), active=welcomePopupActiveInput.checked;
-  const showModeRadio=document.querySelector('input[name="welcomePopupShowMode"]:checked');
-  const showMode=showModeRadio?showModeRadio.value:"every_time";
-  if (!message) { showNotice("Vui lòng nhập nội dung popup.", "error"); return; }
+  const source = readWelcomeForm().map((it, i) => ({
+    id: String(it.id || ("item-" + i)),
+    title: String(it.title || "").trim(),
+    message: String(it.message || ""),
+    imageUrl: String(it.imageUrl || "").trim(),
+    active: it.active !== false,
+    createdAt: it.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }));
+
+  for (let i = 0; i < source.length; i++) {
+    const it = source[i];
+    if (it.active && !it.title && !it.message) {
+      showNotice(`Thông báo ${i + 1} đang bật nhưng chưa có tiêu đề hoặc nội dung.`, "error");
+      return;
+    }
+    if (it.imageUrl && !/^https?:\/\//i.test(it.imageUrl)) {
+      showNotice(`URL ảnh thông báo ${i + 1} phải bắt đầu bằng http:// hoặc https://.`, "error");
+      return;
+    }
+  }
+
   try {
-    const now=new Date().toISOString();
-    await supabase.from("broadcast_welcome").upsert({ id: true, title: title||"Thông báo", message, active, show_mode: showMode, updated_at: now, updated_by: adminEmail }, { onConflict: "id" });
-    welcomePopupMeta.textContent=`Cập nhật: ${formatDate(now)} · bởi ${adminEmail}`; showNotice("Đã lưu popup cố định.", "success");
+    const now = new Date().toISOString();
+    const first = source[0] || {};
+    await supabase.from("broadcast_welcome").upsert({
+      id: true,
+      items: source,
+      title: first.title || null,
+      message: first.message || null,
+      active: source.some(it => it.active),
+      show_mode: null, // bỏ hoàn toàn "tần suất hiển thị" của bản cũ
+      updated_at: now,
+      updated_by: adminEmail
+    }, { onConflict: "id" });
+    welcomeItems = source;
+    renderWelcomeItems();
+    welcomePopupMeta.textContent = `Cập nhật: ${formatDate(now)} · bởi ${adminEmail}`;
+    showNotice(`Đã lưu ${source.length} thông báo.`, "success");
   } catch(e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Lưu popup thất bại.", "error"); }
 });
 
-document.getElementById("disableWelcomePopupBtn").addEventListener("click", async () => {
-  try {
-    const now=new Date().toISOString();
-    await supabase.from("broadcast_welcome").upsert({ id: true, active: false, updated_at: now, updated_by: adminEmail }, { onConflict: "id" });
-    welcomePopupActiveInput.checked=false; welcomePopupMeta.textContent=`Đã tắt popup · ${formatDate(now)}`; showNotice("Đã tắt popup cố định.", "success");
-  } catch(e) { console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") }); showNotice("Không tắt được popup.", "error"); }
+document.getElementById("previewWelcomePopupBtn").addEventListener("click", () => {
+  const items = readWelcomeForm();
+  if (!items.some(it => it.active)) { showNotice("Chưa có thông báo nào được bật để xem thử.", "warning"); return; }
+  if (typeof window.showAnnouncements !== "function") { showNotice("Chưa tải được popup xem thử.", "error"); return; }
+  window.showAnnouncements(items, { preview: true });
 });
 
 // ================= SCHEDULE (LỊCH HỌC & THI) =================

@@ -87,8 +87,11 @@ create table if not exists public.broadcast_welcome (
   active     boolean not null default false,
   show_mode  text,
   updated_at timestamptz,
-  updated_by text
+  updated_by text,
+  items      jsonb not null default '[]'::jsonb
 );
+-- DB cũ: thêm cột items, còn show_mode giữ lại để tương thích nhưng không dùng nữa.
+alter table public.broadcast_welcome add column if not exists items jsonb not null default '[]'::jsonb;
 
 -- Hộp thư: lưu永久 nhiều tin nhắn, tách biệt khỏi broadcast realtime.
 create table if not exists public.mailbox_messages (

@@ -1189,73 +1189,7 @@ attachFrameWheelHandoff("blogFrame");
 attachFrameWheelHandoff("taiLieuFrame");
 attachFrameWheelHandoff("phongHocFrame");
 
-const popup = document.getElementById("popup");
-const box = document.querySelector(".popup-box");
-const closeBtn = document.querySelector(".close");
-const mainPopupTitleEl = document.getElementById("mainPopupTitle");
-const mainPopupMessageEl = document.getElementById("mainPopupMessage");
-
-function closeMainPopup(){
-  if(popup){
-    popup.style.display = "none";
-  }
-  const mode = window.lastWelcomePopupShowMode;
-  if(mode === "daily"){
-    const now = new Date();
-    const todayStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
-    localStorage.setItem("learnhub_welcome_popup_daily", todayStr);
-  }
-  /* "Mỗi lần vào web" (every_time): không ghi flag — mỗi lần tải trang hiện lại. */
-}
-
-function safeHtml(html) {
-  if (window.DOMPurify && typeof window.DOMPurify.sanitize === "function") {
-    return window.DOMPurify.sanitize(html);
-  }
-  return String(html ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-
-function showMainPopup(title, message){
-  if(mainPopupTitleEl){
-    mainPopupTitleEl.textContent = title || "📢 Thông báo";
-  }
-  if(mainPopupMessageEl){
-    mainPopupMessageEl.innerHTML = safeHtml(message || "");
-  }
-  if(popup){
-    popup.style.display = "flex";
-  }
-  playNotificationSound();
-}
-
-window.showMainPopup = showMainPopup;
-window.closeMainPopup = closeMainPopup;
-
-if(closeBtn && popup){
-  closeBtn.addEventListener("click", closeMainPopup);
-}
-
-if(popup && box){
-  popup.addEventListener("click", (e) => {
-    if(e.target === popup){
-      closeMainPopup();
-    }
-  });
-}
-
-document.addEventListener("keydown", (e) => {
-  if(e.key === "Escape" && popup && getComputedStyle(popup).display !== "none"){
-    closeMainPopup();
-  }
-});
-
-if(box){
-  box.addEventListener("click", (e) => {
-    e.stopPropagation();
-  });
-}
+/* Popup thông báo đã tách sang scripts/core/announcement-popup.js */
 
 function playNotificationSound(soundId = "thongbaoSound"){
   const audio = document.getElementById(soundId);
