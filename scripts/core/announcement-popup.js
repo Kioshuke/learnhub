@@ -14,18 +14,30 @@
   var HIDE_KEY = "lhAnnHideV1";
   var overlay, titleEl, dateEl, contentEl, mediaEl, navEl, prevBtn, nextBtn, countEl, skipEl;
   var items = [], idx = 0, currentSignature = "", prevOverflow = "", previewMode = false;
+  var openTimer = null, openEndHandler = null, closeTimer = null, closeEndHandler = null;
 
   /* ---------- CSS: giữ nguyên thiết kế v3, chỉ scope để không ảnh hưởng trang ---------- */
   var css = [
     ".ann-overlay,.ann-overlay *{box-sizing:border-box}",
     ".ann-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);",
+      "-webkit-backdrop-filter:blur(4px);",
       "display:none;align-items:center;justify-content:center;padding:16px;z-index:9999;",
-      "font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0f172a}",
-    ".ann-overlay.show{display:flex;animation:annFade .2s ease}",
+      "font-family:'Inter',system-ui,sans-serif;color:#0f172a}",
+    /* Đồng bộ toggle "Hiệu ứng kính mờ" của web chính. */
+    "body.cc-glass-off .ann-overlay{backdrop-filter:none;-webkit-backdrop-filter:none}",
+    ".ann-overlay.show{display:flex}",
     ".ann-modal{width:920px;max-width:100%;max-height:94vh;overflow:auto;background:#fff;border:1px solid #e2e8f0;",
-      "border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.18);animation:annUp .25s ease}",
+      "border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.18)}",
+    /* Animation vào/ra chỉ gắn lúc mở/đóng; bật "Giảm chuyển động" là bỏ hẳn. */
+    "body:not(.cc-reduced) .ann-overlay.ann-anim-in{animation:annFade .2s ease}",
+    "body:not(.cc-reduced) .ann-overlay.ann-anim-in .ann-modal{animation:annUp .25s ease}",
+    "body:not(.cc-reduced) .ann-overlay.ann-closing{animation:annFadeOut .18s ease forwards}",
+    "body:not(.cc-reduced) .ann-overlay.ann-closing .ann-modal{animation:annDown .18s ease forwards}",
     "@keyframes annFade{from{opacity:0}to{opacity:1}}",
     "@keyframes annUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}",
+    "@keyframes annFadeOut{from{opacity:1}to{opacity:0}}",
+    "@keyframes annDown{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.98)}}",
+    "body.cc-reduced .ann-overlay,body.cc-reduced .ann-modal{animation:none!important}",
     ".ann-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e2e8f0}",
     ".ann-tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#2563eb;",
       "background:#eff6ff;padding:6px 12px;border-radius:999px}",
@@ -53,7 +65,7 @@
     ".ann-nav button:disabled{opacity:.4;cursor:default}",
     ".ann-skip{display:flex;align-items:center;gap:6px;font-size:13px;color:#64748b;cursor:pointer;user-select:none}",
     ".ann-ok{padding:10px 24px;border:none;border-radius:10px;background:#2563eb;color:#fff;",
-      "font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:.15s}",
+      "font:700 14px 'Inter',system-ui,sans-serif;cursor:pointer;transition:.15s}",
     ".ann-ok:hover{background:#1d4ed8}",
     "@media(max-width:760px){",
       ".ann-body{grid-template-columns:1fr;gap:16px}",
@@ -63,7 +75,7 @@
       ".ann-content{max-height:220px}",
       ".ann-foot{justify-content:center}",
       "}",
-    "@media(prefers-reduced-motion:reduce){.ann-overlay.show,.ann-modal{animation:none}}"
+    "@media(prefers-reduced-motion:reduce){.ann-overlay,.ann-modal{animation:none!important}}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -214,9 +226,30 @@
     render();
   }
 
-  function closeAnnouncements() {
-    if (!overlay.classList.contains("show")) return;
-    overlay.classList.remove("show");
+  function annReduced() {
+    return document.body.classList.contains("cc-reduced") ||
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function clearOpenAnim() {
+    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+    if (openEndHandler) { overlay.removeEventListener("animationend", openEndHandler); openEndHandler = null; }
+    overlay.classList.remove("ann-anim-in");
+  }
+
+  function beginOpenAnim() {
+    if (annReduced()) return;
+    overlay.classList.add("ann-anim-in");
+    openEndHandler = function (e) { if (e.target === overlay) clearOpenAnim(); };
+    overlay.addEventListener("animationend", openEndHandler);
+    openTimer = setTimeout(clearOpenAnim, 320); // fallback nếu animationend không bắn
+  }
+
+  function finishClose() {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    if (closeEndHandler) { overlay.removeEventListener("animationend", closeEndHandler); closeEndHandler = null; }
+    clearOpenAnim();
+    overlay.classList.remove("show", "ann-closing");
     document.body.style.overflow = prevOverflow || "";
     if (skipEl.checked && !previewMode && currentSignature) {
       try {
@@ -228,6 +261,15 @@
     }
     skipEl.checked = false;
     previewMode = false;
+  }
+
+  function closeAnnouncements() {
+    if (!overlay.classList.contains("show") || overlay.classList.contains("ann-closing")) return;
+    if (annReduced()) { finishClose(); return; } // toggle "Giảm chuyển động" -> đóng ngay
+    overlay.classList.add("ann-closing");
+    closeEndHandler = function (e) { if (e.target === overlay) finishClose(); };
+    overlay.addEventListener("animationend", closeEndHandler);
+    closeTimer = setTimeout(finishClose, 260); // fallback
   }
 
   /* items: mảng thông báo (đã lưu hoặc đang nhập ở admin). */
@@ -246,6 +288,7 @@
 
     var sig = signatureOf(active);
     if (!(opts && opts.preview) && hiddenToday(sig)) return false;
+    if (overlay.classList.contains("ann-closing")) finishClose();
     if (overlay.classList.contains("show")) return true;
 
     items = active;
@@ -257,6 +300,7 @@
     prevOverflow = document.body.style.overflow || "";
     document.body.style.overflow = "hidden";
     overlay.classList.add("show");
+    beginOpenAnim();
     return true;
   }
 
@@ -266,7 +310,7 @@
   nextBtn.addEventListener("click", function () { go(1); });
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeAnnouncements(); });
   document.addEventListener("keydown", function (e) {
-    if (!overlay.classList.contains("show")) return;
+    if (!overlay.classList.contains("show") || overlay.classList.contains("ann-closing")) return;
     if (e.key === "Escape") { closeAnnouncements(); return; }
     if (e.key === "ArrowLeft") { go(-1); return; }
     if (e.key === "ArrowRight") { go(1); }
