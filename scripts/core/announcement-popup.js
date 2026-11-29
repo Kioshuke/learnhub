@@ -13,8 +13,10 @@
 
   var HIDE_KEY = "lhAnnHideV1";
   var overlay, titleEl, dateEl, contentEl, mediaEl, navEl, prevBtn, nextBtn, countEl, skipEl;
+  var lightbox, lightboxImg, lightboxCloseBtn;
   var items = [], idx = 0, currentSignature = "", prevOverflow = "", previewMode = false;
   var openTimer = null, openEndHandler = null, closeTimer = null, closeEndHandler = null;
+  var lbOpenTimer = null, lbOpenEndHandler = null, lbCloseTimer = null, lbCloseEndHandler = null;
 
   /* ---------- CSS: giữ nguyên thiết kế v3, chỉ scope để không ảnh hưởng trang ---------- */
   var css = [
@@ -38,6 +40,23 @@
     "@keyframes annFadeOut{from{opacity:1}to{opacity:0}}",
     "@keyframes annDown{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.98)}}",
     "body.cc-reduced .ann-overlay,body.cc-reduced .ann-modal{animation:none!important}",
+    /* Lightbox ảnh: mở ngay trong trang, không sang tab mới. */
+    ".ann-lightbox,.ann-lightbox *{box-sizing:border-box}",
+    ".ann-lightbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;",
+      "background:rgba(15,23,42,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);",
+      "z-index:10000;font-family:'Inter',system-ui,sans-serif}",
+    "body.cc-glass-off .ann-lightbox{backdrop-filter:none;-webkit-backdrop-filter:none}",
+    ".ann-lightbox.show{display:flex}",
+    ".ann-lightbox img{max-width:min(92vw,1200px);max-height:88vh;object-fit:contain;border-radius:12px;",
+      "background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.45);cursor:default}",
+    ".ann-lightbox-close{position:absolute;top:18px;right:18px;width:40px;height:40px;border:none;border-radius:10px;",
+      "background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;transition:.15s}",
+    ".ann-lightbox-close:hover{background:rgba(255,255,255,.28)}",
+    "body:not(.cc-reduced) .ann-lightbox.ann-anim-in{animation:annFade .2s ease}",
+    "body:not(.cc-reduced) .ann-lightbox.ann-anim-in img{animation:annZoom .22s ease}",
+    "body:not(.cc-reduced) .ann-lightbox.ann-closing{animation:annFadeOut .18s ease forwards}",
+    "@keyframes annZoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}",
+    "body.cc-reduced .ann-lightbox,body.cc-reduced .ann-lightbox img{animation:none!important}",
     ".ann-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e2e8f0}",
     ".ann-tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#2563eb;",
       "background:#eff6ff;padding:6px 12px;border-radius:999px}",
@@ -75,7 +94,7 @@
       ".ann-content{max-height:220px}",
       ".ann-foot{justify-content:center}",
       "}",
-    "@media(prefers-reduced-motion:reduce){.ann-overlay,.ann-modal{animation:none!important}}"
+    "@media(prefers-reduced-motion:reduce){.ann-overlay,.ann-modal,.ann-lightbox,.ann-lightbox img{animation:none!important}}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -113,10 +132,20 @@
     '</div>';
   document.body.appendChild(root);
 
+  /* Lightbox ảnh — overlay riêng, nằm trên popup thông báo */
+  lightbox = document.createElement("div");
+  lightbox.className = "ann-lightbox";
+  lightbox.id = "annLightbox";
+  lightbox.innerHTML =
+    '<button type="button" class="ann-lightbox-close" id="annLightboxClose" aria-label="Đóng ảnh"><i class="fa-solid fa-xmark"></i></button>' +
+    '<img id="annLightboxImg" alt="Ảnh thông báo phóng to">';
+  document.body.appendChild(lightbox);
+
   function $(id) { return document.getElementById(id); }
   overlay = $("annOverlay");
   titleEl = $("annTitle"); dateEl = $("annDate"); contentEl = $("annContent"); mediaEl = $("annMedia");
   navEl = $("annNav"); prevBtn = $("annPrev"); nextBtn = $("annNext"); countEl = $("annCount"); skipEl = $("annSkip");
+  lightboxImg = $("annLightboxImg"); lightboxCloseBtn = $("annLightboxClose");
 
   /* ---------- utils ---------- */
   function esc(s) {
@@ -207,9 +236,7 @@
     if (a.imageUrl) {
       mediaEl.innerHTML = '<img src="' + esc(a.imageUrl) + '" alt="Hình ảnh thông báo">';
       var img = mediaEl.querySelector("img");
-      if (img) img.addEventListener("click", function () {
-        window.open(a.imageUrl, "_blank", "noopener,noreferrer");
-      });
+      if (img) img.addEventListener("click", function () { openLightbox(a.imageUrl); });
     } else {
       mediaEl.innerHTML = '<div class="ann-noimg"><i class="fa-regular fa-image"></i><span>Bài đăng này không có ảnh</span></div>';
     }
@@ -231,6 +258,48 @@
       (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
+  /* ---------- Lightbox ảnh ---------- */
+  function clearLbOpenAnim() {
+    if (lbOpenTimer) { clearTimeout(lbOpenTimer); lbOpenTimer = null; }
+    if (lbOpenEndHandler) { lightbox.removeEventListener("animationend", lbOpenEndHandler); lbOpenEndHandler = null; }
+    lightbox.classList.remove("ann-anim-in");
+  }
+
+  function beginLbOpenAnim() {
+    if (annReduced()) return;
+    lightbox.classList.add("ann-anim-in");
+    lbOpenEndHandler = function (e) { if (e.target === lightbox) clearLbOpenAnim(); };
+    lightbox.addEventListener("animationend", lbOpenEndHandler);
+    lbOpenTimer = setTimeout(clearLbOpenAnim, 300);
+  }
+
+  function finishLbClose() {
+    if (lbCloseTimer) { clearTimeout(lbCloseTimer); lbCloseTimer = null; }
+    if (lbCloseEndHandler) { lightbox.removeEventListener("animationend", lbCloseEndHandler); lbCloseEndHandler = null; }
+    clearLbOpenAnim();
+    lightbox.classList.remove("show", "ann-closing");
+    lightboxImg.removeAttribute("src");
+  }
+
+  function closeLightbox(immediate) {
+    if (!lightbox.classList.contains("show") || lightbox.classList.contains("ann-closing")) return;
+    if (immediate || annReduced()) { finishLbClose(); return; }
+    lightbox.classList.add("ann-closing");
+    lbCloseEndHandler = function (e) { if (e.target === lightbox) finishLbClose(); };
+    lightbox.addEventListener("animationend", lbCloseEndHandler);
+    lbCloseTimer = setTimeout(finishLbClose, 240);
+  }
+
+  function openLightbox(url) {
+    if (!isHttpUrl(url)) return;
+    if (lightbox.classList.contains("ann-closing")) finishLbClose();
+    lightboxImg.src = url;
+    lightboxImg.alt = "Ảnh thông báo phóng to";
+    lightbox.classList.remove("ann-closing");
+    lightbox.classList.add("show");
+    beginLbOpenAnim();
+  }
+
   function clearOpenAnim() {
     if (openTimer) { clearTimeout(openTimer); openTimer = null; }
     if (openEndHandler) { overlay.removeEventListener("animationend", openEndHandler); openEndHandler = null; }
@@ -248,6 +317,7 @@
   function finishClose() {
     if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
     if (closeEndHandler) { overlay.removeEventListener("animationend", closeEndHandler); closeEndHandler = null; }
+    closeLightbox(true);
     clearOpenAnim();
     overlay.classList.remove("show", "ann-closing");
     document.body.style.overflow = prevOverflow || "";
@@ -309,7 +379,14 @@
   prevBtn.addEventListener("click", function () { go(-1); });
   nextBtn.addEventListener("click", function () { go(1); });
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeAnnouncements(); });
+  lightboxCloseBtn.addEventListener("click", function () { closeLightbox(); });
+  lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener("keydown", function (e) {
+    // Lightbox đang mở: Esc đóng ảnh, mũi tên không điều khiển thông báo bên dưới.
+    if (lightbox.classList.contains("show")) {
+      if (e.key === "Escape") closeLightbox();
+      return;
+    }
     if (!overlay.classList.contains("show") || overlay.classList.contains("ann-closing")) return;
     if (e.key === "Escape") { closeAnnouncements(); return; }
     if (e.key === "ArrowLeft") { go(-1); return; }
