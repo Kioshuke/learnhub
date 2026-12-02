@@ -1584,9 +1584,6 @@ popup.style.display = "none";
       // [Lịch sử làm bài] lưu snapshot đề + bài làm (nếu iframe gửi kèm)
       if (event.data.attempt) {
         await insertTestAttempt(u.uid, { ...event.data.attempt, score });
-        logAppError({ source: "index", category: "test", level: "info", code: "TEST_ATTEMPT_SAVE_OK",
-          message: "Lưu lịch sử làm bài: " + (event.data.attempt.name || event.data.attempt.testId || "") + " — " + score,
-          detail: { de: event.data.attempt.testId || "", score: score } });
       }
     } catch (e) {
       console.log("Không thể lưu kết quả từ iframe:", e);

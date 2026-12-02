@@ -735,11 +735,6 @@ window.saveTestResult = async function(score, attempt){
         if (!event.data || event.data.type !== "LEARNHUB_TEST_RESULT_ACK" || event.data.requestId !== requestId) return;
         window.removeEventListener("message", onAck);
         clearTimeout(ackTimer);
-        if (window.lhLogEvent) window.lhLogEvent({
-            source: "filetest", category: "test", level: "info", code: "TEST_RESULT_SAVE_OK",
-            message: "Lưu kết quả bài làm thành công: " + (attempt && attempt.name ? attempt.name : (attempt && attempt.testId) || ""),
-            detail: { de: attempt && attempt.testId, score: score }
-        });
         showSaveStatus(true);
     };
     window.addEventListener("message", onAck);
@@ -1462,11 +1457,6 @@ resultFlags.push(isPerfect);
     //  - show_answers='perfect' → chỉ khi đạt ĐIỂM TỐI ĐA (full mark, chuẩn hoá 10/10)
     //  - show_answers='none'    → không cho phép
     const score = Number(((userScore / maxScore) * 10).toFixed(1));
-    if (window.lhLogEvent) window.lhLogEvent({
-        source: "filetest", category: "test", level: "info", code: "TEST_SUBMIT_OK",
-        message: "Nộp bài: " + (examMeta.name || TEST_DE) + " — " + score + "/10" + (autoSubmitted ? " (hết giờ tự nộp)" : ""),
-        detail: { de: TEST_DE, score: score, correct: correctCount, total: totalQuestions, auto: !!autoSubmitted }
-    });
     const fullMark = score >= 10;
     // [FIX BUG #10] Bỏ điều kiện `showAnswers !== 'none'` — nó luôn đúng nên phá vỡ
     // ràng buộc 'perfect' (chỉ cho xem khi đạt điểm tối đa).
