@@ -2019,6 +2019,8 @@ if (chatBtnEl) {
     index: 0,
     playing: false,
     player: null,
+    ready: false,
+    pending: null,
     apiError: false,
     sourceType: "yt",
     isCustom: false,
@@ -2026,6 +2028,13 @@ if (chatBtnEl) {
     audio: document.getElementById("ccCustomAudio"),
     volume: Number(localStorage.getItem(STORE_KEYS.volume)) || 70
   };
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return m + ":" + s;
+  }
 
   function loadYoutubeApi() {
     return new Promise(function (resolve, reject) {
@@ -2071,7 +2080,21 @@ if (chatBtnEl) {
         playerVars: { autoplay: 0, rel: 0, playsinline: 1 },
         events: {
           onReady: function (e) {
+            music.ready = true;
             e.target.setVolume(music.volume);
+            const pending = music.pending;
+            music.pending = null;
+            if (pending && pending.type === "custom") {
+              e.target.loadVideoById(pending.id, 0);
+              e.target.playVideo();
+              return;
+            }
+            if (pending && pending.type === "track") {
+              if (pending.autoPlay) e.target.loadVideoById(TRACKS[music.index].id);
+              else e.target.cueVideoById(TRACKS[music.index].id);
+              if (pending.autoPlay) e.target.playVideo();
+              return;
+            }
             if (music.playing) e.target.playVideo();
           },
           onStateChange: function (e) {
@@ -2086,7 +2109,9 @@ if (chatBtnEl) {
             if (e.data === YT.PlayerState.ENDED) nextTrack();
           },
           onError: function () {
+            music.ready = false;
             music.playing = false;
+            music.pending = null;
             updateMusicUI();
             const err = document.getElementById("ccYtError");
             if (err) err.textContent = "Video không khả dụng. Bạn có thể thử nguồn khác.";
@@ -2113,6 +2138,11 @@ if (chatBtnEl) {
       return;
     }
     if (music.player) {
+      if (!music.ready) {
+        music.playing = true;
+        updateMusicUI();
+        return;
+      }
       if (music.playing) {
         music.player.pauseVideo();
       } else {
@@ -2132,7 +2162,7 @@ if (chatBtnEl) {
         window.open("https://www.youtube.com/watch?v=" + TRACKS[music.index].id, "_blank");
       } else {
         music.playing = true;
-        if (music.player) music.player.playVideo();
+        if (music.player && music.ready) music.player.playVideo();
         updateMusicUI();
       }
     });
@@ -2151,11 +2181,17 @@ if (chatBtnEl) {
     if (err) err.textContent = "";
     updateMusicUI();
     if (music.player) {
+      if (!music.ready) {
+        music.pending = { type: "track", autoPlay: !!autoPlay };
+        music.playing = !!autoPlay;
+        updateMusicUI();
+        return;
+      }
       if (autoPlay) music.player.loadVideoById(TRACKS[i].id);
       else music.player.cueVideoById(TRACKS[i].id);
     } else if (autoPlay) {
       ensurePlayer().then(function (ok) {
-        if (ok && music.player && !music.isCustom && music.index === i) {
+        if (ok && music.player && music.ready && !music.isCustom && music.index === i) {
           music.player.loadVideoById(TRACKS[music.index].id);
           music.playing = true;
           music.player.playVideo();
@@ -2212,6 +2248,12 @@ if (chatBtnEl) {
       music.isCustom = true;
       music.customName = "";
       const run = function () {
+        if (music.player && !music.ready) {
+          music.pending = { type: "custom", id: id };
+          music.playing = true;
+          updateMusicUI();
+          return;
+        }
         if (music.player) {
           music.player.loadVideoById(id, 0);
           music.player.playVideo();
@@ -2249,7 +2291,7 @@ if (chatBtnEl) {
       return;
     }
     if (music.audio) {
-      if (music.player) music.player.pauseVideo();
+      if (music.player && music.ready) music.player.pauseVideo();
       music.sourceType = "audio";
       music.isCustom = true;
       music.customName = titleFromUrl(url);
@@ -2339,7 +2381,7 @@ if (chatBtnEl) {
       vol.addEventListener("input", function () {
         music.volume = Number(vol.value);
         localStorage.setItem(STORE_KEYS.volume, String(music.volume));
-        if (music.player) music.player.setVolume(music.volume);
+        if (music.player && music.ready) music.player.setVolume(music.volume);
         if (music.audio && music.audio.src) music.audio.volume = music.volume / 100;
         updateVolumeIcon(music.volume);
       });
@@ -2354,7 +2396,7 @@ if (chatBtnEl) {
           if (isFinite(dur) && dur > 0) music.audio.currentTime = ratio * dur;
           return;
         }
-        if (!music.player) return;
+        if (!music.player || !music.ready) return;
         const duration = music.player.getDuration();
         if (Number.isFinite(duration) && duration > 0) {
           music.player.seekTo(ratio * duration, true);
@@ -2363,24 +2405,26 @@ if (chatBtnEl) {
     }
 
     setInterval(function () {
-      let cur, dur;
-      if (music.sourceType === "audio" && music.audio && music.audio.src) {
-        if (music.audio.paused) return;
-        cur = music.audio.currentTime;
-        dur = isFinite(music.audio.duration) ? music.audio.duration : 0;
-      } else if (music.player && music.playing) {
-        cur = music.player.getCurrentTime();
-        dur = music.player.getDuration();
-      } else {
-        return;
-      }
-      if (!Number.isFinite(cur)) return;
-      const fill = document.getElementById("ccProgressFill");
-      const curEl = document.getElementById("ccCurTime");
-      const durEl = document.getElementById("ccDurTime");
-      if (fill) fill.style.width = (dur > 0 ? (cur / dur) * 100 : 0) + "%";
-      if (curEl) curEl.textContent = fmtTime(cur);
-      if (durEl) durEl.textContent = Number.isFinite(dur) && dur > 0 ? fmtTime(dur) : "--:--";
+      try {
+        let cur, dur;
+        if (music.sourceType === "audio" && music.audio && music.audio.src) {
+          if (music.audio.paused) return;
+          cur = music.audio.currentTime;
+          dur = isFinite(music.audio.duration) ? music.audio.duration : 0;
+        } else if (music.player && music.ready && music.playing) {
+          cur = music.player.getCurrentTime();
+          dur = music.player.getDuration();
+        } else {
+          return;
+        }
+        if (!Number.isFinite(cur)) return;
+        const fill = document.getElementById("ccProgressFill");
+        const curEl = document.getElementById("ccCurTime");
+        const durEl = document.getElementById("ccDurTime");
+        if (fill) fill.style.width = (dur > 0 ? (cur / dur) * 100 : 0) + "%";
+        if (curEl) curEl.textContent = fmtTime(cur);
+        if (durEl) durEl.textContent = Number.isFinite(dur) && dur > 0 ? fmtTime(dur) : "--:--";
+      } catch (e) {}
     }, 500);
 
     const customPlay = document.getElementById("ccCustomPlay");
