@@ -1,17 +1,18 @@
 /* ============================================================
    LearnHub HEADER LOCATION — vị trí hiện tại trên header
    ------------------------------------------------------------
-   Thứ tự lấy vị trí: GPS -> IP -> cache -> text mặc định trong HTML.
+   Thứ tự lấy vị trí: IP -> cache -> text mặc định trong HTML.
+   Không dùng GPS, nên không bao giờ hiện popup xin quyền vị trí.
 
-   - Chỉ GHI LOG KHI THẤT BẠI Ở CẢ 2 NGUỒN ĐẦU (GPS + IP):
+   - Chỉ GHI LOG KHI THẤT BẠI IP:
        + còn cache  -> warning LOCATION_USING_CACHE
        + hết cache  -> error   LOCATION_DEFAULT
-     Không log thành công, không log từng lần GPS denied.
+     Không log thành công.
    - Cache vẫn được sơn ngay lúc load để header khỏi giật, nhưng chỉ là
-     "hiện tạm"; GPS/IP thành công sẽ ghi đè.
-   - Nếu span vị trí đang bị ẩn (CSS <=700px) thì KHÔNG gọi GPS, không hỏi
-     quyền, không tốn request IP. Khi nào span hiện ra (xoay ngang, kéo rộng
-     cửa sổ, hoặc header fetch xong mới chèn vào) thì mới resolve 1 lần.
+     "hiện tạm"; IP thành công sẽ ghi đè.
+   - Nếu span vị trí đang bị ẩn (CSS <=700px) thì KHÔNG tốn request IP.
+     Khi nào span hiện ra (xoay ngang, kéo rộng cửa sổ, hoặc header fetch
+     xong mới chèn vào) thì mới resolve 1 lần.
    - Header được fetch bất đồng bộ ở 28 trang nên dùng MutationObserver:
      "chưa có span" khác với "có span nhưng đang ẩn".
    ============================================================ */
@@ -23,8 +24,6 @@
 
   var STORAGE_KEY = "lhHeaderLocationV1";
   var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
-  var GEO_TIMEOUT = 8000;
-  var GEO_MAX_AGE = 15 * 60 * 1000;
   var REVERSE_BASE = "https://api.bigdatacloud.net/data/reverse-geocode-client";
   var IP_ENDPOINT = "/api/location";
 
@@ -192,39 +191,9 @@
       });
   }
 
-  /* Nguồn 1: GPS. Không log deny ở đây, chỉ đẩy sang IP rồi log 1 lần ở cuối. */
+  /* Chỉ dùng IP (không GPS) để tránh popup xin quyền vị trí mỗi lần vào trang. */
   function resolveFresh() {
-    if (!navigator.geolocation || window.isSecureContext === false) {
-      ipFallback("geolocation-unavailable");
-      return;
-    }
-    try {
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        var lat = pos && pos.coords && pos.coords.latitude;
-        var lon = pos && pos.coords && pos.coords.longitude;
-        if (typeof lat !== "number" || typeof lon !== "number") {
-          ipFallback("bad-position");
-          return;
-        }
-        reverseGeocode(lat, lon)
-          .then(function (text) {
-            if (text) settle(text, true);
-            else ipFallback("empty-place");
-          })
-          .catch(function () {
-            ipFallback("reverse-geocode-fail");
-          });
-      }, function (err) {
-        var code = err && err.code === 1 ? "GEO_DENIED" : "GEO_UNAVAILABLE";
-        ipFallback(code);
-      }, {
-        enableHighAccuracy: false,
-        timeout: GEO_TIMEOUT,
-        maximumAge: GEO_MAX_AGE
-      });
-    } catch (e) {
-      ipFallback("geolocation-throw");
-    }
+    ipFallback("ip-only");
   }
 
   /* null = span chưa tồn tại (header đang fetch) -> chưa quyết định gì. */

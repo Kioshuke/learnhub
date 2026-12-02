@@ -1315,6 +1315,68 @@ window.deleteErrorLog = (id) => {
   });
 };
 
+let currentLogDetailText = "";
+
+function buildLogDetailText(l, lvl, fixed) {
+  const detail = (l.detail && typeof l.detail === "object") ? l.detail : {};
+  const lines = [
+    "[LearnHub] Chi tiết log",
+    "ID: " + (l.id || "—"),
+    "Thời gian: " + formatDate(l.created_at),
+    "Mức độ: " + lvl[0],
+    "Loại: " + (ERROR_LOG_CATS[l.category] || l.category || "—"),
+    "Nguồn: " + (l.source || "—"),
+    "User: " + (l.email || "—"),
+    "Mã lỗi: " + (l.code || "—"),
+    "Trạng thái: " + (fixed ? "Đã fix" : "Còn lỗi"),
+    "URL: " + (l.url || "—"),
+    "Nội dung: " + (l.message || "—")
+  ];
+  if (Object.keys(detail).length) {
+    lines.push("Detail:", JSON.stringify(detail, null, 2));
+  }
+  return lines.join("\n");
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+window.copyLogDetail = async function () {
+  if (!currentLogDetailText) return;
+  const btn = document.getElementById("logDetailCopyBtn");
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(currentLogDetailText);
+      ok = true;
+    } catch (e) {
+      ok = false;
+    }
+  }
+  if (!ok) ok = fallbackCopyText(currentLogDetailText);
+  if (ok) {
+    showNotice("Đã copy log.", "success");
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = "✓ Đã copy";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    }
+  } else {
+    showNotice("Không copy được, bạn thử chọn tay nha.", "error");
+  }
+};
+
 function viewErrorLogDetail(id) {
   const l = errorLogsData.find(x => x.id === id);
   if (!l) return;
@@ -1323,6 +1385,7 @@ function viewErrorLogDetail(id) {
   const levelColor = lvl[1];
   const fixed = l.status === "fixed";
   const statusColor = fixed ? "var(--green)" : "var(--red)";
+  currentLogDetailText = buildLogDetailText(l, lvl, fixed);
 
   const head = document.getElementById("logDetailHead");
   head.style.background = `linear-gradient(135deg, ${levelColor} 0%, color-mix(in srgb, ${levelColor} 65%, #0f172a) 100%)`;
