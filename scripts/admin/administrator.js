@@ -1368,9 +1368,9 @@ window.copyLogDetail = async function () {
   if (ok) {
     showNotice("Đã copy log.", "success");
     if (btn) {
-      const old = btn.textContent;
-      btn.textContent = "✓ Đã copy";
-      setTimeout(() => { btn.textContent = old; }, 1600);
+      const old = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã copy';
+      setTimeout(() => { btn.innerHTML = old; }, 1600);
     }
   } else {
     showNotice("Không copy được, bạn thử chọn tay nha.", "error");
