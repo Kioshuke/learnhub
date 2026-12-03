@@ -3,11 +3,8 @@
    ------------------------------------------------------------
    Thứ tự lấy vị trí: IP -> cache -> text mặc định trong HTML.
    Không dùng GPS, nên không bao giờ hiện popup xin quyền vị trí.
+   Không gửi log vị trí về web admin.
 
-   - Chỉ GHI LOG KHI THẤT BẠI IP:
-       + còn cache  -> warning LOCATION_USING_CACHE
-       + hết cache  -> error   LOCATION_DEFAULT
-     Không log thành công.
    - Cache vẫn được sơn ngay lúc load để header khỏi giật, nhưng chỉ là
      "hiện tạm"; IP thành công sẽ ghi đè.
    - Nếu span vị trí đang bị ẩn (CSS <=700px) thì KHÔNG tốn request IP.
@@ -32,20 +29,7 @@
   var resolved = false;   // mỗi lần load trang chỉ resolve một lần
   var resizeTimer = null;
 
-  function log(level, code, message, detail) {
-    try {
-      if (typeof window.lhLogEvent !== "function") return;
-      window.lhLogEvent({
-        source: "header-location",
-        category: "location",
-        level: level,
-        code: code,
-        message: message,
-        detail: detail || {},
-        url: location.href
-      });
-    } catch (e) {}
-  }
+
 
   function findSpan() {
     return document.getElementById("lhHeaderLocation") || document.querySelector(".header-location");
@@ -83,7 +67,7 @@
     } catch (e) {}
   }
 
-  /* persist = true chỉ khi text đến từ mạng (GPS/IP). Cache thì không ghi lại. */
+  /* persist = true chỉ khi text đến từ mạng (IP). Cache thì không ghi lại. */
   function settle(text, persist) {
     if (!text) return;
     currentText = text;
@@ -91,19 +75,10 @@
     if (persist) writeCache(text);
   }
 
-  /* Đây là ĐIỂM DUY NHẤT ghi log location — chỉ chạy khi GPS + IP đều hỏng. */
-  function finishWithFallback(reason) {
+  /* IP hỏng thì dùng cache (nếu có), không gửi log về admin. */
+  function finishWithFallback() {
     var cached = readCache() || currentText;
-    if (cached) {
-      settle(cached, false);
-      log("warning", "LOCATION_USING_CACHE",
-        "Không có vị trí hiện tại, đang lấy vị trí từ cache: " + cached,
-        { reason: reason || "" });
-    } else {
-      log("error", "LOCATION_DEFAULT",
-        "Không lấy được vị trí, đang hiện vị trí mặc định.",
-        { reason: reason || "" });
-    }
+    if (cached) settle(cached, false);
   }
 
   function fetchJson(url, timeoutMs) {
@@ -171,8 +146,8 @@
     return fetchJson(url, 8000).then(normalizePlace);
   }
 
-  /* Nguồn 2: IP. Hỏng thì mới nhường cho cache/text mặc định. */
-  function ipFallback(reason) {
+  /* Nguồn duy nhất: IP. Hỏng thì mới nhường cho cache/text mặc định. */
+  function ipFallback() {
     return fetchJson(IP_ENDPOINT + "?t=" + Date.now(), 6000)
       .then(function (geo) {
         var lat = Number(geo && geo.latitude);
@@ -186,14 +161,14 @@
         if (!text) throw new Error("không xác định được tên địa phương");
         settle(text, true);
       })
-      .catch(function (err) {
-        finishWithFallback(reason + " -> ip: " + String((err && err.message) || err));
+      .catch(function () {
+        finishWithFallback();
       });
   }
 
   /* Chỉ dùng IP (không GPS) để tránh popup xin quyền vị trí mỗi lần vào trang. */
   function resolveFresh() {
-    ipFallback("ip-only");
+    ipFallback();
   }
 
   /* null = span chưa tồn tại (header đang fetch) -> chưa quyết định gì. */
