@@ -28,10 +28,43 @@
 
     /* ===== CONTENT WRAPPER ===== */
     .teacher-app .tc-wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 32px 36px 64px;
+      max-width: none;
+      margin: 0;
+      padding: 20px 20px 40px;
       width: 100%;
+    }
+
+    /* ===== CÁC TRANG CON NHÚNG IFRAME: lấp đầy vùng nội dung, shell cha đứng yên ===== */
+    .teacher-app .teacher-canvas.tc-iframe-mode {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .teacher-app .tc-wrap.tc-iframe-mode {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+    #tcVideoView,
+    #tcFlashcardListView,
+    #tcFileManagerView {
+      height: 100%;
+      min-height: 0;
+    }
+    #tcVideoView iframe,
+    #tcFlashcardListView iframe,
+    #tcFileManagerView iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #f5f7fb;
+      /* global.css áp will-change: transform cho mọi iframe; compositing có thể làm chữ mờ. */
+      will-change: auto;
     }
 
     /* ===== HOME VIEW: 12-COL GRID ===== */
@@ -709,7 +742,7 @@
 
     /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
-      .teacher-app .tc-wrap { padding: 28px 24px; }
+      .teacher-app .tc-wrap { padding: 20px; }
     }
     @media (max-width: 860px) {
       .teacher-app #tcHomeView .tc-feature-grid {
@@ -717,7 +750,7 @@
       }
     }
     @media (max-width: 720px) {
-      .teacher-app .tc-wrap { padding: 22px 16px 52px; }
+      .teacher-app .tc-wrap { padding: 16px 16px 40px; }
       .teacher-app #tcHomeView { grid-template-columns: 1fr; }
       .teacher-app #tcHomeView .tc-hero {
         grid-column: auto;
@@ -1198,8 +1231,8 @@
                 <div class="tc-feature-cta">Mở <i class="fa-solid fa-arrow-right"></i></div>
               </div>
               <div class="tc-feature tint-cyan" onclick="tcOpenRoomVideos()" data-ready="1">
-                <div class="tc-feature-icon icon-cyan"><i class="fa-solid fa-door-open"></i></div>
-                <div class="tc-feature-title">Quản lý Phòng học</div>
+                <div class="tc-feature-icon icon-cyan"><i class="fa-solid fa-clapperboard"></i></div>
+                <div class="tc-feature-title">Quản lý Video</div>
                 <div class="tc-feature-desc">Thêm video bài giảng theo nhóm chủ đề cho từng Phòng Học.</div>
                 <div class="tc-feature-cta">Mở <i class="fa-solid fa-arrow-right"></i></div>
               </div>
@@ -1434,6 +1467,17 @@
           </section>
         </div>
 
+        <!-- ===== QUẢN LÝ VIDEO (iframe) ===== -->
+        <div id="tcVideoView" style="display:none">
+          <iframe id="tcVideoFrame" title="Quản lý Video"></iframe>
+        </div>
+        <div id="tcFlashcardListView" style="display:none">
+          <iframe id="tcFlashcardListFrame" title="Soạn Flashcard"></iframe>
+        </div>
+        <div id="tcFileManagerView" style="display:none">
+          <iframe id="tcFileManagerFrame" title="Quản lý Tài liệu"></iframe>
+        </div>
+
         <!-- Chart detail modal -->
         <div id="tcOverviewChartModal" class="tc-modal-overlay" aria-hidden="true" style="display:none" onclick="if(event.target===this)tcCloseOverviewChartModal()">
           <div class="tc-modal" role="dialog" aria-modal="true" style="max-width:900px;width:95%">
@@ -1553,6 +1597,13 @@
       const notice = document.getElementById("tcNoticeView");
       const quiz = document.getElementById("tcQuizView");
       const report = document.getElementById("tcReportView");
+      const videoView = document.getElementById("tcVideoView");
+      const flashcardListView = document.getElementById("tcFlashcardListView");
+      const fileManagerView = document.getElementById("tcFileManagerView");
+      const isVideo = view === "video" || view === "videos";
+      const isFlashcardList = view === "flashcardlist";
+      const isFileManager = view === "filemanager";
+      const isIframeView = isVideo || isFlashcardList || isFileManager;
       if (home) home.style.display = (view === "home" || view === "" || !view) ? "" : "none";
       if (manage) manage.style.display = view === "manage" ? "" : "none";
       if (detail) detail.style.display = view === "detail" ? "" : "none";
@@ -1560,35 +1611,77 @@
       if (notice) notice.style.display = view === "notice" ? "" : "none";
       if (quiz) quiz.style.display = view === "quiz" ? "" : "none";
       if (report) report.style.display = view === "report" ? "" : "none";
+      if (videoView) videoView.style.display = isVideo ? "" : "none";
+      if (flashcardListView) flashcardListView.style.display = isFlashcardList ? "" : "none";
+      if (fileManagerView) fileManagerView.style.display = isFileManager ? "" : "none";
+      const canvas = document.querySelector("#tcApp .teacher-canvas");
+      const wrap = document.querySelector("#tcApp .tc-wrap");
+      if (canvas) canvas.classList.toggle("tc-iframe-mode", isIframeView);
+      if (wrap) wrap.classList.toggle("tc-iframe-mode", isIframeView);
     }
 
+    function videoFrameUrl(step) {
+      const anchor = step ? String(step) : "overview";
+      return "./video-panel.html?view=" + encodeURIComponent(anchor);
+    }
+
+    function tcOpenVideoPanel(step) {
+      tcMarkReturnView("video");
+      setMainView("video");
+      if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("video");
+      const frame = document.getElementById("tcVideoFrame");
+      if (!frame) return;
+      const src = videoFrameUrl(step);
+      if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+    }
+    window.tcOpenVideoPanel = tcOpenVideoPanel;
+
+    window.tcOpenFlashcardList = function() {
+      tcMarkReturnView("flashcardlist");
+      setMainView("flashcardlist");
+      if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("fc");
+      const frame = document.getElementById("tcFlashcardListFrame");
+      if (frame && frame.getAttribute("src") !== "./newflashcard.html") frame.setAttribute("src", "./newflashcard.html");
+    };
+
+    window.tcOpenFileManager = function() {
+      tcMarkReturnView("filemanager");
+      setMainView("filemanager");
+      if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("docs");
+      const frame = document.getElementById("tcFileManagerFrame");
+      if (frame && frame.getAttribute("src") !== "./taileu.html") frame.setAttribute("src", "./taileu.html");
+    };
+
     window.onTeacherNav = function(key) {
-      if (key === "home") { setMainView("home"); tcLoadClasses(); }
-      else if (key === "manage") { setMainView("manage"); tcLoadClasses(); }
-      else if (key === "fc") window.location.href = "./newflashcard.html";
-      else if (key === "video") window.location.href = "./cardphonghoc.html";
-      else if (key === "docs") window.location.href = "./taileu.html";
+      if (key === "home") { tcMarkReturnView("home"); setMainView("home"); tcLoadClasses(); }
+      else if (key === "manage") { tcMarkReturnView("manage"); setMainView("manage"); tcLoadClasses(); }
+      else if (key === "fc") window.tcOpenFlashcardList();
+      else if (key === "video") tcOpenVideoPanel();
+      else if (key === "docs") window.tcOpenFileManager();
       else if (key === "notice") tcOpenNotices();
       else if (key === "quiz") tcOpenQuizzes();
       else if (key === "report") tcOpenReport();
     };
 
     window.tcOpenManage = function() {
+      tcMarkReturnView("manage");
       setMainView("manage");
       tcLoadClasses();
     };
 
     window.tcOpenRoomVideos = function() {
-      window.location.href = "./cardphonghoc.html";
+      tcOpenVideoPanel();
     };
 
     window.tcOpenSchedule = function() {
+      tcMarkReturnView("schedule");
       setMainView("schedule");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("schedule");
       if (typeof tcLoadSchedule === "function") tcLoadSchedule();
     };
 
     window.tcBackHome = function() {
+      tcMarkReturnView("home");
       setMainView("home");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("home");
       tcLoadClasses();
@@ -1650,13 +1743,20 @@
       tcUserBadge.innerHTML = `<div class="tc-topbar-user">${label}${avatarHtml}</div>`;
       show("app");
       accessChecked = true;
-      const view = new URLSearchParams(window.location.search).get("view");
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get("view");
       if (view === "manage") {
         if (window.TeacherShell && window.TeacherShell.setActive) TeacherShell.setActive("manage");
         setMainView("manage");
+      } else if (view === "video" || view === "videos") {
+        tcOpenVideoPanel(params.get("step") || "");
+      } else if (view === "flashcardlist") {
+        window.tcOpenFlashcardList();
+      } else if (view === "filemanager") {
+        window.tcOpenFileManager();
       } else if (view === "schedule") {
         tcOpenSchedule();
-      } else if (view === "notice") {
+      } else if (view === "notice" || view === "notification") {
         tcOpenNotices();
       } else if (view === "quiz") {
         tcOpenQuizzes();
@@ -1957,7 +2057,7 @@
     };
 
     window.tcOpenFc = function() {
-      window.location.href = "./newflashcard.html";
+      window.tcOpenFlashcardList();
     };
 
     // ================= LỊCH HỌC & LỊCH THI (THỜI KHÓA BIỂU) =================
@@ -2115,12 +2215,14 @@ const NOTICE_SUBJECTS = (window.LH_SUBJECTS || []).map(s => ({
     let tcWatchedNoticesMap = null;
 
     window.tcOpenNotices = function() {
+      tcMarkReturnView("notification");
       setMainView("notice");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("notice");
       tcLoadNotices();
     };
 
     window.tcOpenQuizzes = function() {
+      tcMarkReturnView("quiz");
       setMainView("quiz");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("quiz");
       tcLoadQuizzes();

@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý video | LearnHub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e8edf5;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-soft:#eaf1ff;
+  --orange:#f59e0b; --orange-soft:#fff4e0;
+  --green:#16a34a; --green-soft:#dcfce7;
+  --purple:#7c3aed; --purple-soft:#ede9fe;
+  --red:#dc2626; --red-soft:#fee2e2;
+  --radius:16px; --shadow:0 4px 18px rgba(30,64,175,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(#c9d3e6 1px,transparent 1px);background-size:26px 26px;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit}
+/* FULL WIDTH 2 BÊN */
+.page{width:100%;max-width:100%;margin:0;padding:16px 20px 44px}
+/* STEPPER */
+.steps{display:flex;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:14px;box-shadow:var(--shadow);overflow-x:auto}
+.step{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:9px;background:none;color:var(--muted);font-weight:700;font-size:13px;transition:.2s}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:11px;transition:.2s}
+.step:hover{color:var(--blue)}
+.step.on{background:var(--blue-soft);color:var(--blue)}
+.step.on .n{background:var(--blue);color:#fff}
+/* COMMON */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn{padding:9px 16px;border-radius:11px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn-soft{background:var(--blue-soft);color:var(--blue)}
+.btn-soft:hover{background:#d9e6ff}
+.btn-ghost{background:var(--bg);color:var(--text)}
+.btn-ghost:hover{background:var(--blue-soft);color:var(--blue)}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* OVERVIEW */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.stat{padding:12px 14px;display:flex;align-items:center;gap:10px}
+.stat .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex:none}
+.stat b{display:block;font-size:19px;font-weight:800;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+.c-blue{background:var(--blue-soft);color:var(--blue)}
+.c-orange{background:var(--orange-soft);color:var(--orange)}
+.c-green{background:var(--green-soft);color:var(--green)}
+.c-purple{background:var(--purple-soft);color:var(--purple)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search{position:relative;flex:1;min-width:220px}
+.search input{width:100%;padding:10px 12px 10px 38px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:13.5px;outline:none;color:var(--text)}
+.search input:focus{border-color:var(--blue)}
+.search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+/* accordion */
+.acc-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
+.acc-body>.acc-inner{overflow:hidden;min-height:0;transition:opacity .3s}
+.acc.closed>.acc-body{grid-template-rows:0fr}
+.acc.closed>.acc-body>.acc-inner{opacity:0}
+.acc-head{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.chev{color:var(--blue);font-size:13px;transition:transform .3s cubic-bezier(.4,0,.2,1);width:16px;text-align:center}
+.acc.closed>.acc-head .chev{transform:rotate(-90deg)}
+.meta{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.acts{display:flex;gap:5px;flex:none}
+.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;background:var(--bg);color:var(--muted);transition:.15s}
+.ib:hover{background:var(--blue-soft);color:var(--blue)}
+.ib.del:hover{background:var(--red-soft);color:var(--red)}
+.ib.add{background:var(--blue-soft);color:var(--blue)}
+.ib.add:hover{background:var(--blue);color:#fff}
+.subject{margin-bottom:10px;overflow:hidden;border-left:4px solid var(--subj,var(--blue))}
+.subject>.acc-head{padding:12px 16px;background:linear-gradient(90deg,var(--subj-soft,var(--blue-soft)),transparent);font-weight:800;font-size:15.5px}
+.subject>.acc-head .chev,.subject>.acc-head .sname{color:var(--subj,var(--blue))}
+.subject>.acc-head .tico{width:34px;height:34px;border-radius:10px;background:var(--subj,var(--blue));color:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 4px 12px var(--subj-soft,transparent)}
+.subject>.acc-body>.acc-inner{padding:0 14px}
+.subject .acc-pad{padding:4px 0 12px;display:flex;flex-direction:column;gap:9px}
+.course{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.course>.acc-head{padding:9px 13px;font-weight:700;font-size:14px;background:var(--bg)}
+.course .cico{width:30px;height:30px;border-radius:9px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-size:13px}
+.course>.acc-body>.acc-inner{padding:0 13px}
+.course .desc{font-size:13px;color:var(--muted);padding:9px 2px 3px;line-height:1.55}
+.course .acc-pad{padding:4px 0 12px;display:flex;flex-direction:column;gap:8px}
+.topic{border-left:3px solid var(--purple);border-radius:4px 11px 11px 4px;background:#faf9ff;overflow:hidden}
+.topic>.acc-head{padding:8px 12px;font-weight:700;font-size:13.5px}
+.topic .fico{color:var(--purple);font-size:14px}
+.topic>.acc-body>.acc-inner{padding:0 6px 6px}
+/* topics luôn mở */
+.topic.always-open>.acc-body{grid-template-rows:1fr!important}
+.topic.always-open>.acc-body>.acc-inner{opacity:1!important}
+.topic.always-open>.acc-head .chev{transform:rotate(-90deg)!important}
+.row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;transition:.15s}
+.row:hover{background:var(--card)}
+.row .thumb{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:13px;flex:none}
+.row .name{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4}
+.src{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.src.yt{background:var(--red-soft);color:var(--red)}
+.src.dr{background:var(--green-soft);color:var(--green)}
+.src.vm{background:var(--blue-soft);color:var(--blue)}
+.row .acts .btn{padding:5px 10px}
+/* FORMS */
+.form{max-width:1000px;margin:0 auto}
+.form-head{display:flex;align-items:center;gap:12px;padding:16px 20px 13px;border-bottom:1px solid var(--line)}
+.form-head .fi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:18px;flex:none}
+.form-head h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px}
+.form-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--orange-soft);color:var(--orange)}
+.form-head .btn{margin-left:auto}
+.form-body{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field label i.req{color:var(--red);font-style:normal;margin-left:3px}
+.field input[type=text],.field input[type=url],.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;color:var(--text);outline:none;transition:.15s}
+.field textarea{min-height:84px;resize:vertical;line-height:1.55}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.with-btn{display:flex;gap:8px}
+.with-btn select,.with-btn input{flex:1}
+.form-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form-foot .r{display:flex;gap:8px;margin-left:auto}
+.seg{display:inline-flex;background:var(--bg);padding:4px;border-radius:10px;gap:4px}
+.seg button{padding:7px 15px;border-radius:8px;background:none;font-weight:700;font-size:13px;color:var(--muted);display:inline-flex;gap:7px;align-items:center}
+.seg button.on{background:var(--card);box-shadow:0 2px 8px rgba(30,64,175,.12)}
+.seg button.on[data-type="video"]{color:var(--blue)}
+.seg button.on[data-type="doc"]{color:var(--green)}
+.detect{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detect div{border:1px dashed var(--line);border-radius:11px;padding:9px 12px;transition:.15s}
+.detect small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.detect b{font-size:13.5px}
+.detect .ok{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.detect .ok small,.detect .ok b{color:var(--green)}
+.detect .err{border-style:solid;border-color:var(--red);background:var(--red-soft)}
+.detect .err small,.detect .err b{color:var(--red)}
+.detect .k-video{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
+.detect .k-video small,.detect .k-video b{color:var(--blue)}
+.detect .k-doc{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.detect .k-doc small,.detect .k-doc b{color:var(--green)}
+.detect .src{display:inline-flex;align-items:center;gap:6px}
+.support{font-size:12.5px;color:var(--muted);line-height:1.7;background:var(--bg);border-radius:12px;padding:12px 14px}
+.support b{color:var(--text)}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--bg);padding:8px 14px;border-radius:99px;width:max-content}
+.chk input{accent-color:var(--blue)}
+.batch-box{display:none}
+.batch-on .batch-box{display:block}
+.batch-on .single-only{display:none}
+[data-mode=create] .only-edit{display:none!important}
+[data-mode=edit] .only-create{display:none!important}
+/* WIZARD */
+.wizard{display:flex;flex-direction:column;gap:14px}
+.wizard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);width:max-content;padding:4px 10px;border-radius:99px;margin-bottom:6px;display:inline-block}
+.wizard-head h2{font-size:20px;font-weight:800}
+.wizard-head p{font-size:13px;color:var(--muted);margin-top:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel-head h3{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.panel-head .tag{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:99px}
+.panel-body{padding:12px 16px}
+.pick-list{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 329px);overflow-y:auto;overscroll-behavior:contain}
+.pick-item{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:.15s}
+.pick-item:hover{border-color:#bcd2ff;background:#f8fbff;transform:translateY(-1px)}
+.pick-item .pick-ico{width:34px;height:34px;border-radius:10px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-size:14px;flex:none}
+.pick-item.topic .pick-ico{background:var(--purple-soft);color:var(--purple)}
+.pick-item .pick-main{flex:1;min-width:0}
+.pick-item .pick-main b{display:block;font-size:14px;font-weight:700}
+.pick-item .pick-main small{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-item .pick-check{color:var(--line);font-size:17px;transition:.15s}
+.pick-item.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.pick-item.on .pick-check{color:var(--blue)}
+.empty{padding:20px 16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+.wizard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 16px;box-shadow:var(--shadow)}
+.wizard-foot .r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.foot-hint{font-size:12.5px;color:var(--muted);font-weight:600}
+.form-stack{display:flex;flex-direction:column;gap:12px;padding:14px}
+.summary-card{border:1px dashed var(--line);border-radius:11px;padding:10px 12px;background:var(--bg)}
+.summary-row{display:flex;align-items:center;gap:9px;font-size:13px;padding:4px 0;flex-wrap:wrap}
+.summary-row i{width:16px;color:var(--blue)}
+.summary-row b{font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:999;box-shadow:0 12px 30px rgba(15,23,42,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* TOAST + CONFIRM dùng chung (toast.js / global.css) */
+.lh-toast-container{position:fixed;top:20px;right:20px;z-index:2147483400;display:flex;flex-direction:column;gap:12px;pointer-events:none;max-width:calc(100vw - 40px)}
+.lh-toast{position:relative;display:flex;align-items:center;background:#fff;border-radius:4px;box-shadow:0 4px 15px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.02);padding:16px 20px;width:100%;min-width:280px;max-width:400px;overflow:hidden;pointer-events:auto;transform:translateX(120%);opacity:0;transition:transform .3s ease,opacity .3s ease;font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+.lh-toast.lh-in{transform:translateX(0);opacity:1}
+.lh-toast.lh-out{transform:translateX(40%);opacity:0}
+.lh-toast::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.lh-toast-info::before{background-color:#3b82f6}
+.lh-toast-success::before{background-color:#22c55e}
+.lh-toast-warning::before{background-color:#eab308}
+.lh-toast-error::before{background-color:#ef4444}
+.lh-toast-icon{font-size:20px;margin-right:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lh-toast-info .lh-toast-icon{color:#3b82f6}
+.lh-toast-success .lh-toast-icon{color:#22c55e}
+.lh-toast-warning .lh-toast-icon{color:#eab308}
+.lh-toast-error .lh-toast-icon{color:#ef4444}
+.lh-toast-content{flex:1;min-width:0}
+.lh-toast-title{margin:0 0 2px 0;font-size:14px;font-weight:700;color:#1f2937}
+.lh-toast-message{margin:0;font-size:13px;color:#6b7280;word-wrap:break-word}
+.lh-toast-close{background:transparent;border:none;font-size:16px;color:#9ca3af;cursor:pointer;padding:4px;margin-left:12px;transition:color .2s;flex-shrink:0}
+.lh-toast-close:hover{color:#374151}
+.lh-toast-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;background-color:#3b82f6}
+.lh-toast:hover .lh-toast-progress{animation-play-state:paused!important}
+@keyframes lh-progress-shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.lh-confirm-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .2s ease}
+.lh-confirm-overlay.lh-in{opacity:1}
+.lh-confirm-card{position:relative;background:#fff;border-radius:8px;box-shadow:0 20px 60px rgba(15,23,42,.25);padding:24px 24px 20px;width:100%;max-width:380px;overflow:hidden;transform:scale(.95);transition:transform .2s ease;font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+.lh-confirm-overlay.lh-in .lh-confirm-card{transform:scale(1)}
+.lh-confirm-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background-color:#ef4444}
+.lh-confirm-title{margin:0 0 8px 0;font-size:16px;font-weight:700;color:#1f2937}
+.lh-confirm-message{margin:0 0 20px 0;font-size:14px;color:#6b7280;line-height:1.5;word-wrap:break-word}
+.lh-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
+.lh-btn-cancel{background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s}
+.lh-btn-cancel:hover{background:#e2e8f0}
+.lh-btn-danger{background:#ef4444;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s}
+.lh-btn-danger:hover{background:#dc2626}
+@media(max-width:768px){.lh-toast-container{top:92px;right:14px;left:auto}.lh-toast{min-width:240px;max-width:min(400px,calc(100vw - 28px))}}
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:980px){
+  .split{grid-template-columns:1fr}
+  .grid2,.detect{grid-template-columns:1fr}
+  .row{flex-wrap:wrap}
+  .row .acts{margin-left:auto}
+  .form-head,.form-body,.form-foot{padding-left:16px;padding-right:16px}
+  .page{padding:14px 14px 40px}
+  .pick-list{max-height:calc(100dvh - 329px);overflow-y:auto}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+/* GUARD */
+body:not(.ready) .page{display:none}
+#vdGuard{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px}
+#vdGuard .box{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.15);padding:32px 36px;text-align:center;max-width:430px;width:100%}
+#vdGuard .box > i{font-size:34px;color:var(--blue)}
+#vdGuard .box a i{font-size:13px}
+#vdGuard .box h2{font-size:18px;font-weight:800;margin:14px 0 6px}
+#vdGuard .box p{color:var(--muted);font-size:13.5px;line-height:1.65}
+#vdGuard .box a{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:9px 16px;border-radius:11px}
+</style>
+</head>
+<body>
+<div id="vdGuard">
+  <div class="box">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <h2>Đang kiểm tra quyền...</h2>
+    <p>Vui lòng chờ trong giây lát.</p>
+  </div>
+</div>
+<div class="page">
+
+  <nav class="steps">
+    <button class="step on" data-step="overview"><span class="n"><i class="fa-solid fa-table-cells-large"></i></span> Tổng quan</button>
+    <button class="step" data-step="1"><span class="n">1</span> Chọn card</button>
+    <button class="step" data-step="2"><span class="n">2</span> Chủ đề</button>
+    <button class="step" data-step="3"><span class="n">3</span> Video</button>
+  </nav>
+
+  <!-- ===================== VIEW: TỔNG QUAN ===================== -->
+  <section class="view active" id="view-overview">
+    <div class="stats">
+      <div class="card stat"><div class="ic c-blue"><i class="fa-solid fa-graduation-cap"></i></div><div><b id="stSubject">0</b><span>Môn học</span></div></div>
+      <div class="card stat"><div class="ic c-orange"><i class="fa-solid fa-layer-group"></i></div><div><b id="stCard">0</b><span>Card video</span></div></div>
+      <div class="card stat"><div class="ic c-purple"><i class="fa-solid fa-folder"></i></div><div><b id="stTopic">0</b><span>Chủ đề</span></div></div>
+      <div class="card stat"><div class="ic c-orange"><i class="fa-solid fa-circle-play"></i></div><div><b id="stVideo">0</b><span>Video</span></div></div>
+      <div class="card stat"><div class="ic c-green"><i class="fa-solid fa-file-lines"></i></div><div><b id="stDoc">0</b><span>Tài liệu</span></div></div>
+      <div class="card stat"><div class="ic c-blue"><i class="fa-solid fa-photo-film"></i></div><div><b id="stTotal">0</b><span>Tổng video &amp; tài liệu</span></div></div>
+    </div>
+
+    <div class="bar">
+      <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="ovSearch" placeholder="Tìm card, chủ đề, video..."></div>
+      <button class="btn btn-ghost btn-sm" id="expandAll"><i class="fa-solid fa-angles-down"></i> Mở hết</button>
+      <button class="btn btn-ghost btn-sm" id="collapseAll"><i class="fa-solid fa-angles-up"></i> Thu hết</button>
+      <button class="btn btn-primary" data-go="item" data-mode="create"><i class="fa-solid fa-plus"></i> Thêm video</button>
+    </div>
+
+    <div id="tree"></div>
+  </section>
+
+  <!-- ===================== BƯỚC 1: CHỌN CARD ===================== -->
+  <section class="view" id="view-step-card">
+    <div class="wizard">
+      <div class="wizard-foot">
+        <button class="btn btn-ghost" data-go="overview"><i class="fa-solid fa-xmark"></i> Huỷ</button>
+        <div class="r">
+          <span class="foot-hint" id="cardStepHint">Chọn hoặc tạo card để hiện nút tiếp theo</span>
+          <button class="btn btn-primary" id="cardNextBtn" style="display:none">Tiếp theo <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+      <div class="wizard-head">
+        <div>
+          <span class="eyebrow">Bước 1 / 3</span>
+          <h2>Chọn card video</h2>
+          <p>Chọn một card có sẵn ở bên trái, hoặc tạo card mới ở bên phải để tiếp tục.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-layer-group" style="color:var(--orange)"></i> Card có sẵn</h3>
+            <span class="tag" id="cardListCount">0 card</span>
+          </div>
+          <div class="pick-list" id="cardPickList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-circle-plus" style="color:var(--blue)"></i> Tạo card mới</h3>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label>Môn học <i class="req">*</i></label>
+              <select id="newCardSubject">
+                <option value="">— Chọn môn học —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tên card / khóa <i class="req">*</i></label>
+              <input type="text" id="newCardName" placeholder="vd: Toán ma trận">
+            </div>
+            <div class="field">
+              <label>Mô tả card</label>
+              <textarea id="newCardDesc" placeholder="Mô tả ngắn về card..."></textarea>
+            </div>
+            <button class="btn btn-primary" id="createCardBtn" style="justify-content:center"><i class="fa-solid fa-circle-plus"></i> Tạo card</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BƯỚC 2: CHỌN CHỦ ĐỀ ===================== -->
+  <section class="view" id="view-step-topic">
+    <div class="wizard">
+      <div class="wizard-foot">
+        <button class="btn btn-ghost" id="topicBackBtn"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+        <div class="r">
+          <span class="foot-hint" id="topicStepHint">Chọn hoặc tạo chủ đề để hiện nút tiếp theo</span>
+          <button class="btn btn-primary" id="topicNextBtn" style="display:none">Tiếp theo <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+      <div class="wizard-head">
+        <div>
+          <span class="eyebrow">Bước 2 / 3</span>
+          <h2>Chọn chủ đề</h2>
+          <p>Chọn chủ đề có sẵn hoặc tạo mới cho card <b id="topicCardLabel">—</b>.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-folder" style="color:var(--purple)"></i> Chủ đề có sẵn</h3>
+            <span class="tag" id="topicListCount">0 chủ đề</span>
+          </div>
+          <div class="pick-list" id="topicPickList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-folder-plus" style="color:var(--purple)"></i> Tạo chủ đề mới</h3>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label>Tên chủ đề <i class="req">*</i></label>
+              <input type="text" id="newTopicName" placeholder="vd: Ma trận">
+            </div>
+            <div class="field">
+              <label>Thứ tự hiển thị</label>
+              <input type="text" id="newTopicOrder" placeholder="vd: 1">
+              <div class="hint">Số nhỏ hiện trước. Bỏ trống nếu không cần.</div>
+            </div>
+            <button class="btn btn-primary" id="createTopicBtn" style="justify-content:center"><i class="fa-solid fa-circle-plus"></i> Tạo chủ đề</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BƯỚC 3: THÊM VIDEO ===================== -->
+  <section class="view" id="view-step-item">
+    <div class="wizard">
+      <div class="wizard-foot">
+        <button class="btn btn-ghost" id="itemBackBtn"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>
+        <div class="r">
+          <button class="btn btn-primary" id="saveItemBtn"><i class="fa-solid fa-floppy-disk"></i> Lưu video</button>
+        </div>
+      </div>
+      <div class="wizard-head">
+        <div>
+          <span class="eyebrow">Bước 3 / 3</span>
+          <h2>Thêm video / tài liệu</h2>
+          <p>Dán link, hệ thống tự nhận dạng nguồn.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-link" style="color:var(--blue)"></i> Thông tin nội dung</h3>
+          </div>
+          <div class="form-stack" id="itemLeftPanel">
+            <div class="field">
+              <label>Loại nội dung</label>
+              <div class="seg" id="typeSeg">
+                <button class="on" data-type="video"><i class="fa-solid fa-circle-play"></i> Video</button>
+                <button data-type="doc"><i class="fa-solid fa-file-lines"></i> Tài liệu</button>
+              </div>
+            </div>
+            <div class="field single-only">
+              <label>Tiêu đề <i class="req">*</i></label>
+              <input type="text" id="itemTitle" placeholder="vd: B1: Ma trận - Các phép toán">
+            </div>
+            <div class="field single-only">
+              <label>Link <i class="req">*</i></label>
+              <input type="url" id="itemUrl" placeholder="Dán link YouTube / Vimeo / Google Drive">
+            </div>
+            <label class="chk"><input type="checkbox" id="batchToggle"> <i class="fa-solid fa-list-ul"></i> Nhập nhiều cùng lúc</label>
+            <div class="batch-box field">
+              <label>Danh sách <i class="req">*</i></label>
+              <textarea id="itemBatch" style="min-height:150px" placeholder="Dán mỗi dòng một link&#10;hoặc: Tiêu đề | Link"></textarea>
+              <div class="hint">Mỗi dòng là một mục. Có thể dán mỗi dòng một link, hoặc nhập <b>Tiêu đề | Link</b>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-circle-info" style="color:var(--green)"></i> Tóm tắt &amp; nhận diện</h3>
+          </div>
+          <div class="form-stack">
+            <div class="summary-card">
+              <div class="summary-row"><i class="fa-solid fa-graduation-cap"></i> Môn học: <b id="sumSubject">—</b></div>
+              <div class="summary-row"><i class="fa-solid fa-layer-group"></i> Card: <b id="sumCard">—</b></div>
+              <div class="summary-row"><i class="fa-solid fa-folder"></i> Chủ đề: <b id="sumTopic">—</b></div>
+            </div>
+            <div class="detect">
+              <div id="detectSourceBox"><small><i class="fa-solid fa-crosshairs"></i> Nhận diện</small><b id="detectSource">Chưa có link</b></div>
+              <div id="detectKindBox"><small><i class="fa-solid fa-tag"></i> Phân loại</small><b id="detectKind">—</b></div>
+            </div>
+            <div class="support"><b>Hỗ trợ link:</b> YouTube (youtube.com / youtu.be / ID 11 ký tự), Vimeo (player.vimeo.com / vimeo.com), TikTok (tiktok.com/…/video/&lt;id&gt;), Google Drive (file video hoặc thư mục). Tài liệu: PDF, Docs, Slides, Sheets hoặc thư mục Drive.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SỬA CARD ===================== -->
+  <section class="view" id="view-card" data-mode="edit">
+    <div class="card form">
+      <div class="form-head">
+        <div class="fi c-orange"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <h2>Sửa card video <span class="pill">Đang sửa</span></h2>
+          <p>Card là một khóa / chuỗi video nằm trong 1 môn học.</p>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="field">
+          <label>Môn học <i class="req">*</i></label>
+          <select id="cardSubject"><option value="">— Chọn môn học —</option></select>
+        </div>
+        <div class="field">
+          <label>Tên card / khóa <i class="req">*</i></label>
+          <input type="text" id="cardName" placeholder="vd: Toán ma trận">
+        </div>
+        <div class="field">
+          <label>Mô tả card</label>
+          <textarea id="cardDesc" placeholder="Mô tả ngắn về card..."></textarea>
+        </div>
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-danger" data-act="delete-card"><i class="fa-solid fa-trash"></i> Xoá card</button>
+        <div class="r">
+          <button class="btn btn-ghost" data-go="overview"><i class="fa-solid fa-xmark"></i> Huỷ</button>
+          <button class="btn btn-primary" data-act="save-card"><i class="fa-solid fa-floppy-disk"></i> Cập nhật card</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SỬA CHỦ ĐỀ ===================== -->
+  <section class="view" id="view-topic" data-mode="edit">
+    <div class="card form">
+      <div class="form-head">
+        <div class="fi c-purple"><i class="fa-solid fa-folder"></i></div>
+        <div>
+          <h2>Sửa chủ đề <span class="pill">Đang sửa</span></h2>
+          <p>Chủ đề giúp gộp các video cùng nhóm trong 1 card.</p>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="grid2">
+          <div class="field">
+            <label>Môn học <i class="req">*</i></label>
+            <select id="topicSubject"><option value="">— Chọn môn học —</option></select>
+          </div>
+          <div class="field">
+            <label>Card / khóa <i class="req">*</i></label>
+            <select id="topicCard"><option>— Chọn card —</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tên chủ đề <i class="req">*</i></label>
+          <input type="text" id="topicName" placeholder="vd: Ma trận">
+        </div>
+        <div class="field">
+          <label>Thứ tự hiển thị</label>
+          <input type="text" id="topicOrder" placeholder="vd: 1">
+        </div>
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-danger" data-act="delete-topic"><i class="fa-solid fa-trash"></i> Xoá chủ đề</button>
+        <div class="r">
+          <button class="btn btn-ghost" data-go="overview"><i class="fa-solid fa-xmark"></i> Huỷ</button>
+          <button class="btn btn-primary" data-act="save-topic"><i class="fa-solid fa-floppy-disk"></i> Cập nhật chủ đề</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div id="toast" class="toast"></div>
+<script src="../../scripts/core/toast.js"></script>
+<script src="../../scripts/features/subjects-data.js"></script>
+<script type="module">
+import { supabase, getUserRow, escapeHtml, logAppError } from "../../scripts/core/supabase-config.js";
+/* ============================================================
+   QUẢN LÝ VIDEO - WIZARD 3 BƯỚC
+   Bước 1: chọn / tạo card
+   Bước 2: chọn / tạo chủ đề
+   Bước 3: thêm video (chia 2 bên)
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+const state = { card:null, topic:null, editingRow:null, type:"video" };
+let lastBadUrl = "";
+
+const esc = s => (s==null?"":String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg, type){
+  if(!type){
+    const m = String(msg == null ? "" : msg).toLowerCase();
+    if(/^đã/.test(m)) type = "success";
+    else if(/không|chưa|thiếu|lỗi/.test(m)) type = "error";
+    else if(/^(nhập|chọn|vui lòng)/.test(m)) type = "error";
+    else type = "info";
+  }
+  if(typeof window.lhToast === "function"){
+    return window.lhToast(msg, { type: type });
+  }
+  // Dự phòng nếu chưa nạp toast.js
+  const t = $("#toast");
+  if(!t) return;
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function confirmDialog(message){
+  if(typeof window.lhConfirm === "function") return window.lhConfirm(message);
+  return window.confirm(message);
+}
+function uid(p){ return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+/* ============================================================
+   LỚP DỮ LIỆU SUPABASE (RPC video dùng chung toàn hệ thống)
+   ============================================================ */
+const SUBJECTS = (window.LH_SUBJECTS || []).map(s => s.name);
+let dbRows = [];
+let dbLoaded = false;
+
+function dbErr(err){
+  const msg = (err && (err.message || err.error_description || err.error)) || String(err || "Lỗi không xác định");
+  if (typeof logAppError === "function") {
+    try { logAppError({ source: "teacher-video-panel", category: "feature", level: "error", code: "VD_DB_FAIL", message: msg, url: location.href }); } catch (e) {}
+  }
+  console.error("[video-panel] DB error:", err);
+  return msg;
+}
+function dbOk(data){
+  if (!data || data.ok !== true) throw new Error((data && data.error) || "RPC trả về không hợp lệ");
+  return data;
+}
+async function dbUpsert(o){
+  const args = {
+    p_id: o.id || null,
+    p_subject: o.subject,
+    p_card_title: o.cardTitle,
+    p_card_description: o.cardDesc || "",
+    p_group_name: o.group,
+    p_title: o.title,
+    p_video_url: o.url,
+    p_video_type: o.type === "doc" || o.type === "document" ? "document" : "video",
+    p_sort_order: Number(o.sort) || 0,
+    p_is_complete: o.complete === undefined ? null : o.complete
+  };
+  const { data, error } = await supabase.rpc("teacher_upsert_video_card", args);
+  if (error) throw error;
+  return dbOk(data);
+}
+async function dbDelete(id){
+  if (!id) return null;
+  const { data, error } = await supabase.rpc("teacher_delete_video_card", { p_id: id });
+  if (error) throw error;
+  if (data && data.ok === false) throw new Error(data.error || "delete_failed");
+  return data;
+}
+async function loadRows(){
+  const { data, error } = await supabase.rpc("teacher_list_video_cards");
+  if (error) throw error;
+  dbRows = data || [];
+  dbLoaded = true;
+}
+async function reloadAndRender(){
+  await loadRows();
+  renderTreeFromRows();
+  refreshStats();
+}
+
+function subjectInfo(name){
+  const info = (window.LH_SUBJECT_BY_NAME ? window.LH_SUBJECT_BY_NAME(name) : null) || {};
+  return { icon: info.icon || "fa-graduation-cap", color: info.color || "#2563eb" };
+}
+function subjectStyle(name){
+  const c = subjectInfo(name).color;
+  return `--subj:${c};--subj-soft:${c}1f`;
+}
+function countText(items){
+  const docs = items.filter(r => (String(r.video_type || "").trim() === "document"));
+  const v = items.length - docs.length;
+  const parts = [];
+  if (v) parts.push(v + " video");
+  if (docs.length) parts.push(docs.length + " tài liệu");
+  return parts.join(" · ") || "0 video";
+}
+function srcBadge(url){
+  const s = detectSourceFromUrl(url);
+  return `<span class="src ${s.cls}"><i class="${s.icon}"></i> ${s.label}</span>`;
+}
+
+function renderTreeFromRows(){
+  const tree = $("#tree");
+  const rows = dbRows || [];
+  if (!rows.length){
+    tree.innerHTML = `<div class="card empty" style="padding:34px 20px"><i class="fa-solid fa-clapperboard" style="font-size:26px;color:var(--muted);display:block;margin-bottom:10px"></i>Bạn chưa có card video nào.<br>Bấm <b>Thêm video</b> để tạo card đầu tiên.</div>`;
+    return;
+  }
+
+  const bySubject = new Map();
+  rows.forEach(r => {
+    const subj = String(r.subject || "").trim() || "Chưa phân môn";
+    if (!bySubject.has(subj)) bySubject.set(subj, []);
+    bySubject.get(subj).push(r);
+  });
+  const subjOrder = n => { const i = SUBJECTS.indexOf(n); return i === -1 ? 999 : i; };
+  const subjects = [...bySubject.keys()].sort((a, b) => subjOrder(a) - subjOrder(b) || a.localeCompare(b, "vi"));
+
+  let html = "";
+  subjects.forEach(subj => {
+    const sRows = bySubject.get(subj);
+    const byCard = new Map();
+    sRows.forEach(r => {
+      const ct = String(r.card_title || "").trim() || "Video";
+      if (!byCard.has(ct)) byCard.set(ct, []);
+      byCard.get(ct).push(r);
+    });
+    const cards = [...byCard.keys()].sort((a, b) => a.localeCompare(b, "vi"));
+    const si = subjectInfo(subj);
+
+    html += `<div class="card subject acc" data-id="${esc(uid("subject"))}" data-name="${esc(subj)}" style="${subjectStyle(subj)}">
+      <div class="acc-head">
+        <i class="fa-solid fa-chevron-down chev"></i>
+        <span class="tico"><i class="fa-solid ${si.icon}"></i></span>
+        <span class="sname">${esc(subj)}</span>
+        <span class="meta">${countText(sRows)}</span>
+      </div>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">`;
+
+    cards.forEach(ct => {
+      const items = byCard.get(ct);
+      const cardId = uid("card");
+      const desc = String((items.find(r => String(r.card_description || "").trim()) || {}).card_description || "").trim();
+      const byGroup = new Map();
+      items.forEach(r => {
+        const g = String(r.group_name || "").trim() || "Chưa phân nhóm";
+        if (!byGroup.has(g)) byGroup.set(g, []);
+        byGroup.get(g).push(r);
+      });
+      const groups = [...byGroup.keys()].sort((a, b) => {
+        const ma = Math.min(...byGroup.get(a).map(r => Number(r.sort_order) || 0));
+        const mb = Math.min(...byGroup.get(b).map(r => Number(r.sort_order) || 0));
+        return ma - mb || a.localeCompare(b, "vi");
+      });
+
+      html += `<div class="course acc closed" data-id="${cardId}" data-subject="${esc(subj)}" data-name="${esc(ct)}" data-desc="${esc(desc)}" data-local="0">
+        <div class="acc-head">
+          <i class="fa-solid fa-chevron-down chev"></i>
+          <span class="cico"><i class="fa-solid fa-layer-group"></i></span>
+          <span class="cname">${esc(ct)}</span>
+          <span class="meta">${countText(items)}</span>
+          <span class="acts">
+            <button class="ib add" title="Thêm chủ đề" data-add-topic="${cardId}"><i class="fa-solid fa-folder-plus"></i></button>
+            <button class="ib add" title="Thêm video / tài liệu" data-add-item="${cardId}"><i class="fa-solid fa-plus"></i></button>
+            <button class="ib" title="Sửa card" data-edit-card="${cardId}"><i class="fa-solid fa-pen"></i></button>
+            <button class="ib del" title="Xoá card" data-delete-card="${cardId}"><i class="fa-solid fa-trash"></i></button>
+          </span>
+        </div>
+        <div class="acc-body"><div class="acc-inner">
+          <p class="desc">${esc(desc)}</p>
+          <div class="acc-pad">`;
+
+      groups.forEach(g => {
+        const gItems = byGroup.get(g).slice().sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0) || String(a.title || "").localeCompare(String(b.title || ""), "vi"));
+        const topicId = uid("topic");
+        html += `<div class="topic acc always-open" data-id="${topicId}" data-name="${esc(g)}" data-subject="${esc(subj)}" data-card="${esc(ct)}" data-local="0">
+          <div class="acc-head">
+            <i class="fa-solid fa-chevron-down chev"></i>
+            <i class="fa-solid fa-folder fico"></i>
+            <span class="tname">${esc(g)}</span>
+            <span class="meta">${gItems.length} mục</span>
+            <span class="acts">
+              <button class="ib add" title="Thêm video / tài liệu" data-add-item-topic="${topicId}"><i class="fa-solid fa-plus"></i></button>
+              <button class="ib" title="Sửa chủ đề" data-edit-topic="${topicId}"><i class="fa-solid fa-pen"></i></button>
+              <button class="ib del" title="Xoá chủ đề" data-delete-topic="${topicId}"><i class="fa-solid fa-trash"></i></button>
+            </span>
+          </div>
+          <div class="acc-body"><div class="acc-inner">`;
+        gItems.forEach(r => {
+          const isDoc = String(r.video_type || "").trim() === "document";
+          html += `<div class="row" data-id="${esc(String(r.card_id || ""))}" data-title="${esc(String(r.title || ""))}" data-url="${esc(String(r.video_url || ""))}" data-kind="${isDoc ? "doc" : "video"}" data-sort="${Number(r.sort_order) || 0}" data-complete="${r.is_complete ? 1 : 0}">
+            <div class="thumb ${isDoc ? "c-green" : "c-orange"}"><i class="fa-solid ${isDoc ? "fa-file-lines" : "fa-circle-play"}"></i></div>
+            <div class="name">${esc(String(r.title || "—"))}</div>
+            ${srcBadge(r.video_url)}
+            <span class="acts">
+              <button class="btn btn-soft btn-sm" data-edit-item><i class="fa-solid fa-pen"></i> Sửa</button>
+              <button class="btn btn-danger btn-sm" data-delete-item><i class="fa-solid fa-trash"></i> Xoá</button>
+            </span>
+          </div>`;
+        });
+        html += `</div></div></div>`;
+      });
+
+      html += `</div></div></div></div>`;
+    });
+
+    html += `</div></div></div></div>`;
+  });
+
+  tree.innerHTML = html;
+}
+
+function initSubjectSelects(){
+  const opts = SUBJECTS.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  [["newCardSubject", true], ["cardSubject", true]].forEach(([id, placeholder]) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = (placeholder ? `<option value="">— Chọn môn học —</option>` : "") + opts;
+  });
+  const tsel = document.getElementById("topicSubject");
+  if (tsel) tsel.innerHTML = `<option value="">— Chọn môn học —</option>` + opts;
+  paintSubjectSelects();
+}
+function paintSubjectSelect(sel){
+  if(!sel) return;
+  const info = sel.value && window.LH_SUBJECT_BY_NAME ? window.LH_SUBJECT_BY_NAME(sel.value) : null;
+  if(info){
+    sel.style.borderColor = info.color;
+    sel.style.background = info.color + "14";
+    sel.style.color = info.color;
+    sel.style.fontWeight = "700";
+  } else {
+    sel.style.borderColor = "";
+    sel.style.background = "";
+    sel.style.color = "";
+    sel.style.fontWeight = "";
+  }
+}
+function paintSubjectSelects(){
+  ["newCardSubject", "cardSubject", "topicSubject"].forEach(id => {
+    paintSubjectSelect(document.getElementById(id));
+  });
+}
+
+/* ---------- tiện ích lấy thông tin card / chủ đề hiện tại ---------- */
+function cardData(id){
+  const el = cardEl(id);
+  if (!el) return null;
+  return {
+    el,
+    subject: el.dataset.subject || subjectNameOfCard(id) || "",
+    title: el.dataset.name || "",
+    desc: el.dataset.desc || "",
+    local: el.dataset.local === "1"
+  };
+}
+function topicData(id){
+  const el = topicEl(id);
+  if (!el) return null;
+  return { el, name: el.dataset.name || "", local: el.dataset.local === "1" };
+}
+function nextSort(topicId){
+  const t = topicEl(topicId);
+  if (!t) return 0;
+  const vals = [...t.querySelectorAll(".row")].map(r => Number(r.dataset.sort) || 0);
+  return vals.length ? Math.max(...vals) + 1 : 0;
+}
+function focusCard(subject, cardTitle, groupName){
+  const card = $$("#tree .course").find(c => c.dataset.subject === subject && c.dataset.name === cardTitle);
+  if (!card) return;
+  const subj = card.closest(".subject");
+  if (subj) subj.classList.remove("closed");
+  card.classList.remove("closed");
+  if (groupName){
+    const topic = [...card.querySelectorAll(".topic")].find(t => t.dataset.name === groupName);
+    if (topic){
+      topic.classList.remove("closed");
+      topic.querySelector(".acc-body")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  }
+  card.querySelector(".acc-body")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- điều hướng view / step ---------- */
+function showView(id){
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function setStep(n){ $$(".step").forEach(s => s.classList.toggle("on", s.dataset.step == n)); }
+function goOverview(){ showView("view-overview"); setStep("overview"); }
+
+function openStep(n){
+  if(n === 1){ state.topic = null; state.editingRow = null; renderCardList(); showView("view-step-card"); setStep(1); return; }
+  if(n === 2){
+    if(!state.card){ toast("Chọn card trước"); return openStep(1); }
+    state.editingRow = null;
+    renderTopicList(); showView("view-step-topic"); setStep(2); return;
+  }
+  if(n === 3){
+    if(!state.card){ toast("Chọn card trước"); return openStep(1); }
+    if(!state.topic){ toast("Chọn chủ đề trước"); return openStep(2); }
+    fillSummary(); showView("view-step-item"); setStep(3); return;
+  }
+}
+function startWizard(){
+  state.card = null; state.topic = null; state.editingRow = null;
+  resetCardForm(); resetTopicForm(); resetItemForm();
+  openStep(1);
+}
+function startFromCard(cardId){
+  state.card = cardId; state.topic = null; state.editingRow = null;
+  resetTopicForm(); resetItemForm();
+  openStep(2);
+}
+function startFromTopic(topicId){
+  const t = topicEl(topicId); if(!t){ return startWizard(); }
+  const c = t.closest(".course");
+  state.card = c ? c.dataset.id : null; state.topic = topicId; state.editingRow = null;
+  resetItemForm();
+  openStep(3);
+}
+function nextFromCard(){ if(!state.card){ toast("Chọn hoặc tạo card để tiếp tục"); return; } openStep(2); }
+function nextFromTopic(){ if(!state.topic){ toast("Chọn hoặc tạo chủ đề để tiếp tục"); return; } openStep(3); }
+
+/* ---------- tra cứu DOM ---------- */
+function cardEl(id){ return $(`#tree .course[data-id="${id}"]`); }
+function topicEl(id){ return $(`#tree .topic[data-id="${id}"]`); }
+function cardName(id){ const el = cardEl(id); return el ? (el.dataset.name || el.querySelector(".cname")?.textContent || "") : ""; }
+function subjectNameOfCard(id){
+  const el = cardEl(id); const subj = el ? el.closest(".subject") : null;
+  return subj ? (subj.dataset.name || subj.querySelector(".sname")?.textContent || "") : "";
+}
+function getCards(){
+  return $$("#tree .course[data-id]").map(el => ({
+    id: el.dataset.id,
+    name: el.dataset.name || el.querySelector(".cname")?.textContent || "",
+    desc: el.dataset.desc || "",
+    meta: el.querySelector(".acc-head .meta")?.textContent || "",
+    el
+  }));
+}
+function getTopics(cardId){
+  const el = cardEl(cardId); if(!el) return [];
+  return [...el.querySelectorAll(".topic[data-id]")].map(t => ({
+    id: t.dataset.id,
+    name: t.dataset.name || t.querySelector(".tname")?.textContent || "",
+    meta: t.querySelector(".acc-head .meta")?.textContent || "",
+    el: t
+  }));
+}
+
+/* ---------- thống kê ---------- */
+function refreshStats(){
+  const subjects = $$("#tree .subject[data-id]").length;
+  const cards    = $$("#tree .course[data-id]").length;
+  const topics   = $$("#tree .topic[data-id]").length;
+  const rows     = $$("#tree .topic .row");
+  const docs     = rows.filter(r => r.dataset.kind === "doc").length;
+  const videos   = rows.length - docs;
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  set("stSubject", subjects);
+  set("stCard", cards);
+  set("stTopic", topics);
+  set("stVideo", videos);
+  set("stDoc", docs);
+  set("stTotal", videos + docs);
+  set("totalCount", (videos + docs) + " video & tài liệu");
+}
+
+/* ---------- render danh sách chọn ---------- */
+function renderCardList(){
+  const cards = getCards();
+  const list = $("#cardPickList");
+  $("#cardListCount").textContent = cards.length + " card";
+  if(!cards.length){
+    list.innerHTML = `<div class="empty">Chưa có card nào.<br>Hãy tạo card mới ở bên phải.</div>`;
+  } else {
+    list.innerHTML = cards.map(c => `
+      <button type="button" class="pick-item ${state.card===c.id?'on':''}" data-pick-card="${c.id}">
+        <span class="pick-ico"><i class="fa-solid fa-layer-group"></i></span>
+        <span class="pick-main"><b>${esc(c.name)}</b><small>${esc(c.meta)}${c.desc? " · "+esc(c.desc):""}</small></span>
+        <i class="fa-solid fa-circle-check pick-check"></i>
+      </button>`).join("");
+  }
+  updateCardGate();
+}
+function updateCardGate(){
+  const has = !!state.card;
+  $("#cardNextBtn").style.display = has ? "" : "none";
+  $("#cardStepHint").style.display = has ? "none" : "";
+}
+function selectCard(id){
+  if(state.card !== id) state.topic = null;
+  state.card = id;
+  renderCardList();
+  if($("#view-step-topic").classList.contains("active")) renderTopicList();
+}
+
+function renderTopicList(){
+  const card = state.card;
+  const list = $("#topicPickList");
+  $("#topicCardLabel").textContent = card ? cardName(card) : "—";
+  const topics = card ? getTopics(card) : [];
+  $("#topicListCount").textContent = topics.length + " chủ đề";
+  if(!card){
+    list.innerHTML = `<div class="empty">Vui lòng chọn card trước.</div>`;
+  } else if(!topics.length){
+    list.innerHTML = `<div class="empty">Card này chưa có chủ đề.<br>Hãy tạo chủ đề mới ở bên phải.</div>`;
+  } else {
+    list.innerHTML = topics.map(t => `
+      <button type="button" class="pick-item topic ${state.topic===t.id?'on':''}" data-pick-topic="${t.id}">
+        <span class="pick-ico"><i class="fa-solid fa-folder"></i></span>
+        <span class="pick-main"><b>${esc(t.name)}</b><small>${esc(t.meta)}</small></span>
+        <i class="fa-solid fa-circle-check pick-check"></i>
+      </button>`).join("");
+  }
+  updateTopicGate();
+}
+function updateTopicGate(){
+  const has = !!state.topic;
+  $("#topicNextBtn").style.display = has ? "" : "none";
+  $("#topicStepHint").style.display = has ? "none" : "";
+}
+function selectTopic(id){
+  const t = topicEl(id); const c = t ? t.closest(".course") : null;
+  if(c) state.card = c.dataset.id;
+  state.topic = id;
+  renderTopicList();
+}
+
+function fillSummary(){
+  $("#sumSubject").textContent = subjectNameOfCard(state.card) || "—";
+  $("#sumCard").textContent = cardName(state.card) || "—";
+  $("#sumTopic").textContent = topicEl(state.topic)?.dataset.name || "—";
+}
+/* ---------- tạo card ---------- */
+function ensurePad(el){
+  let pad = el.querySelector(":scope > .acc-body .acc-pad");
+  if(!pad){
+    const inner = el.querySelector(":scope > .acc-body .acc-inner");
+    pad = document.createElement("div");
+    pad.className = "acc-pad";
+    inner.appendChild(pad);
+  }
+  return pad;
+}
+function ensureSubject(name){
+  let s = $$("#tree .subject").find(x => x.dataset.name === name);
+  if(s) return s;
+  s = document.createElement("div");
+  s.className = "card subject acc";
+  s.dataset.id = uid("subject");
+  s.dataset.name = name;
+  s.setAttribute("style", subjectStyle(name));
+  s.innerHTML = `
+    <div class="acc-head">
+      <i class="fa-solid fa-chevron-down chev"></i>
+      <span class="tico"><i class="fa-solid ${subjectInfo(name).icon}"></i></span>
+      <span class="sname">${esc(name)}</span>
+      <span class="meta"></span>
+    </div>
+    <div class="acc-body"><div class="acc-inner"><div class="acc-pad"></div></div></div>`;
+  $("#tree").appendChild(s);
+  return s;
+}
+function handleCreateCard(){
+  const subject = $("#newCardSubject").value;
+  const name = $("#newCardName").value.trim();
+  const desc = $("#newCardDesc").value.trim();
+  if(!subject){ toast("Chọn môn học cho card"); return; }
+  if(!name){ toast("Nhập tên card"); $("#newCardName").focus(); return; }
+  const existed = $$("#tree .course").find(c => c.dataset.subject === subject && c.dataset.name === name);
+  if(existed){
+    state.card = existed.dataset.id; state.topic = null;
+    resetCardForm(); renderCardList();
+    toast("Card này đã có, đã chọn sẵn");
+    return;
+  }
+  const pad = ensurePad(ensureSubject(subject));
+  const id = uid("card");
+  const course = document.createElement("div");
+  course.className = "course acc closed";
+  course.dataset.id = id;
+  course.dataset.subject = subject;
+  course.dataset.name = name;
+  course.dataset.desc = desc;
+  course.dataset.local = "1";
+  course.innerHTML = `
+    <div class="acc-head">
+      <i class="fa-solid fa-chevron-down chev"></i>
+      <span class="cico"><i class="fa-solid fa-layer-group"></i></span>
+      <span class="cname">${esc(name)}</span>
+      <span class="meta">0 video</span>
+      <span class="acts">
+        <button class="ib add" title="Thêm chủ đề" data-add-topic="${id}"><i class="fa-solid fa-folder-plus"></i></button>
+        <button class="ib add" title="Thêm video / tài liệu" data-add-item="${id}"><i class="fa-solid fa-plus"></i></button>
+        <button class="ib" title="Sửa card" data-edit-card="${id}"><i class="fa-solid fa-pen"></i></button>
+        <button class="ib del" title="Xoá card" data-delete-card="${id}"><i class="fa-solid fa-trash"></i></button>
+      </span>
+    </div>
+    <div class="acc-body"><div class="acc-inner">
+      <p class="desc">${esc(desc)}</p>
+      <div class="acc-pad"></div>
+    </div></div>`;
+  pad.appendChild(course);
+  resetCardForm();
+  state.card = id; state.topic = null;
+  renderCardList();
+  refreshStats();
+  toast("Đã tạo card: " + name);
+}
+
+/* ---------- tạo chủ đề ---------- */
+function handleCreateTopic(){
+  const name = $("#newTopicName").value.trim();
+  if(!state.card){ toast("Chọn card trước"); return; }
+  if(!name){ toast("Nhập tên chủ đề"); $("#newTopicName").focus(); return; }
+  const card = cardEl(state.card);
+  const existedTopic = [...card.querySelectorAll(".topic")].find(t => t.dataset.name === name);
+  if(existedTopic){
+    state.topic = existedTopic.dataset.id;
+    $("#newTopicName").value = ""; $("#newTopicOrder").value = "";
+    renderTopicList();
+    toast("Chủ đề này đã có, đã chọn sẵn");
+    return;
+  }
+  const pad = ensurePad(card);
+  const id = uid("topic");
+  const topic = document.createElement("div");
+  topic.className = "topic acc always-open";
+  topic.dataset.id = id;
+  topic.dataset.name = name;
+  topic.dataset.subject = card.dataset.subject || subjectNameOfCard(state.card) || "";
+  topic.dataset.card = card.dataset.name || "";
+  topic.dataset.local = "1";
+  topic.innerHTML = `
+    <div class="acc-head">
+      <i class="fa-solid fa-chevron-down chev"></i>
+      <i class="fa-solid fa-folder fico"></i>
+      <span class="tname">${esc(name)}</span>
+      <span class="meta">0 mục</span>
+      <span class="acts">
+        <button class="ib add" title="Thêm video / tài liệu" data-add-item-topic="${id}"><i class="fa-solid fa-plus"></i></button>
+        <button class="ib" title="Sửa chủ đề" data-edit-topic="${id}"><i class="fa-solid fa-pen"></i></button>
+        <button class="ib del" title="Xoá chủ đề" data-delete-topic="${id}"><i class="fa-solid fa-trash"></i></button>
+      </span>
+    </div>
+    <div class="acc-body"><div class="acc-inner"></div></div>`;
+  pad.appendChild(topic);
+  $("#newTopicName").value = ""; $("#newTopicOrder").value = "";
+  state.topic = id;
+  renderTopicList();
+  refreshStats();
+  toast("Đã tạo chủ đề: " + name);
+}
+
+/* ---------- sửa card ---------- */
+function setSelectValue(sel, v){
+  if(!sel) return;
+  if(v && ![...sel.options].some(o => o.value === v)){
+    const o = document.createElement("option");
+    o.value = v; o.textContent = v; sel.appendChild(o);
+  }
+  sel.value = v || "";
+}
+function openEditCard(id){
+  const data = cardData(id); if(!data) return;
+  setSelectValue($("#cardSubject"), data.subject);
+  paintSubjectSelect($("#cardSubject"));
+  $("#cardName").value = data.title;
+  $("#cardDesc").value = data.desc;
+  $("#view-card").dataset.editingId = id;
+  showView("view-card"); setStep("overview");
+}
+async function saveCardEdit(){
+  const id = $("#view-card").dataset.editingId;
+  const data = cardData(id); if(!data){ toast("Không tìm thấy card"); return; }
+  const subject = ($("#cardSubject").value || "").trim();
+  const name = $("#cardName").value.trim();
+  const desc = $("#cardDesc").value.trim();
+  if(!subject){ toast("Chọn môn học cho card"); return; }
+  if(!name){ toast("Nhập tên card"); $("#cardName").focus(); return; }
+
+  const btn = $('[data-act="save-card"]');
+  const old = btn ? btn.innerHTML : "";
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...'; }
+
+  const rows = [...data.el.querySelectorAll(".row")];
+  try {
+    if(!rows.length){
+      // Card mới chưa có video: chỉ cập nhật giao diện, DB sẽ tạo khi lưu video đầu tiên.
+      data.el.dataset.subject = subject;
+      data.el.dataset.name = name;
+      data.el.dataset.desc = desc;
+      const n = data.el.querySelector(".cname"); if(n) n.textContent = name;
+      const d = data.el.querySelector(":scope > .acc-body .desc"); if(d) d.textContent = desc;
+      if(subject !== data.subject){
+        ensurePad(ensureSubject(subject)).appendChild(data.el);
+      }
+    } else {
+      for(const r of rows){
+        const topic = r.closest(".topic");
+        await dbUpsert({
+          id: r.dataset.id,
+          subject,
+          cardTitle: name,
+          cardDesc: desc,
+          group: topic ? topic.dataset.name : "",
+          title: r.dataset.title,
+          url: r.dataset.url,
+          type: r.dataset.kind,
+          sort: Number(r.dataset.sort) || 0,
+          complete: null
+        });
+      }
+      await reloadAndRender();
+    }
+    toast("Đã cập nhật card");
+    goOverview();
+  } catch(err){
+    toast("Không lưu được card: " + dbErr(err));
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerHTML = old; }
+  }
+}
+
+/* ---------- sửa chủ đề ---------- */
+function openEditTopic(id){
+  const t = topicEl(id); if(!t) return;
+  const c = t.closest(".course");
+  const subject = c ? (c.dataset.subject || "") : "";
+  const cardTitle = c ? (c.dataset.name || "") : "";
+  setSelectValue($("#topicSubject"), subject);
+  paintSubjectSelect($("#topicSubject"));
+  $("#topicCard").innerHTML = `<option value="${esc(cardTitle)}">${esc(cardTitle || "—")}</option>`;
+  $("#topicName").value = t.dataset.name || "";
+  $("#topicOrder").value = "";
+  $("#topicSubject").disabled = true;
+  $("#topicCard").disabled = true;
+  $("#view-topic").dataset.editingId = id;
+  showView("view-topic"); setStep("overview");
+}
+async function saveTopicEdit(){
+  const id = $("#view-topic").dataset.editingId;
+  const t = topicEl(id); if(!t){ toast("Không tìm thấy chủ đề"); return; }
+  const name = $("#topicName").value.trim();
+  if(!name){ toast("Nhập tên chủ đề"); $("#topicName").focus(); return; }
+  const c = t.closest(".course");
+  const subject = c ? (c.dataset.subject || "") : "";
+  const cardTitle = c ? (c.dataset.name || "") : "";
+  const oldName = t.dataset.name || "";
+
+  const btn = $('[data-act="save-topic"]');
+  const old = btn ? btn.innerHTML : "";
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...'; }
+
+  try {
+    const hasRows = t.querySelectorAll(".row").length > 0;
+    if(hasRows && name !== oldName){
+      const { data, error } = await supabase.rpc("teacher_rename_video_group", {
+        p_subject: subject,
+        p_card_title: cardTitle,
+        p_old_group: oldName,
+        p_new_group: name
+      });
+      if(error) throw error;
+      dbOk(data);
+      await reloadAndRender();
+    } else if(!hasRows){
+      t.dataset.name = name;
+      const n = t.querySelector(".tname"); if(n) n.textContent = name;
+    }
+    toast("Đã cập nhật chủ đề");
+    goOverview();
+  } catch(err){
+    toast("Không lưu được chủ đề: " + dbErr(err));
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerHTML = old; }
+  }
+}
+
+/* ---------- xoá ---------- */
+async function deleteCard(id){
+  if(!id){ return false; }
+  const c = cardData(id); if(!c){ return false; }
+  if(!(await confirmDialog(`Xoá card "${c.title}" và toàn bộ nội dung bên trong?`))) return false;
+  const ids = [...c.el.querySelectorAll(".row")].map(r => r.dataset.id).filter(Boolean);
+  try {
+    for(const rid of ids) await dbDelete(rid);
+    if(ids.length) await reloadAndRender();
+    else { c.el.remove(); refreshStats(); }
+    if(state.card === id){ state.card = null; state.topic = null; }
+    toast("Đã xoá card");
+    if($("#view-step-card").classList.contains("active")) renderCardList();
+    return true;
+  } catch(err){
+    toast("Không xoá được card: " + dbErr(err));
+    return false;
+  }
+}
+async function deleteTopic(id){
+  if(!id){ return false; }
+  const t = topicData(id); if(!t){ return false; }
+  if(!(await confirmDialog(`Xoá chủ đề "${t.name}" và toàn bộ mục bên trong?`))) return false;
+  const ids = [...t.el.querySelectorAll(".row")].map(r => r.dataset.id).filter(Boolean);
+  try {
+    for(const rid of ids) await dbDelete(rid);
+    if(ids.length) await reloadAndRender();
+    else { t.el.remove(); refreshStats(); }
+    if(state.topic === id) state.topic = null;
+    toast("Đã xoá chủ đề");
+    if($("#view-step-topic").classList.contains("active")) renderTopicList();
+    return true;
+  } catch(err){
+    toast("Không xoá được chủ đề: " + dbErr(err));
+    return false;
+  }
+}
+function updateTopicMeta(topic){
+  const n = topic.querySelectorAll(":scope > .acc-body .row").length;
+  const meta = topic.querySelector(":scope > .acc-head .meta");
+  if(meta) meta.textContent = n + " mục";
+}
+async function deleteItem(row){
+  if(!row) return false;
+  if(!(await confirmDialog("Xoá mục này?"))) return false;
+  const id = row.dataset.id;
+  try {
+    if(id) await dbDelete(id);
+    await reloadAndRender();
+    toast("Đã xoá mục");
+    return true;
+  } catch(err){
+    toast("Không xoá được mục: " + dbErr(err));
+    return false;
+  }
+}
+
+/* ---------- nhận diện nguồn ---------- */
+function detectPlatform(url){
+  const u = String(url || "").trim();
+  if(!u) return null;
+  if(/youtube\.com|youtu\.be|^[\w-]{11}$/i.test(u)) return {key:"youtube", label:"YouTube", cls:"yt", icon:"fa-brands fa-youtube"};
+  if(/vimeo\.com/i.test(u)) return {key:"vimeo", label:"Vimeo", cls:"vm", icon:"fa-brands fa-vimeo-v"};
+  if(/tiktok\.com/i.test(u)) return {key:"tiktok", label:"TikTok", cls:"yt", icon:"fa-brands fa-tiktok"};
+  if(/drive\.google\.com|docs\.google\.com/i.test(u)) return {key:"drive", label:"Drive", cls:"dr", icon:"fa-brands fa-google-drive"};
+  return null;
+}
+function detectSourceFromUrl(url){
+  return detectPlatform(url) || {label:"Link", cls:"vm", icon:"fa-solid fa-link"};
+}
+function updateDetect(showToast){
+  const srcBox = $("#detectSourceBox");
+  const kindBox = $("#detectKindBox");
+  const isDoc = state.type === "doc";
+  if(kindBox){
+    kindBox.className = isDoc ? "k-doc" : "k-video";
+    $("#detectKind").innerHTML = `<i class="fa-solid ${isDoc ? "fa-file-lines" : "fa-circle-play"}"></i> ${isDoc ? "Tài liệu" : "Video"}`;
+  }
+  const url = $("#itemUrl").value.trim();
+  if(!url){
+    if(srcBox) srcBox.className = "";
+    $("#detectSource").textContent = "Chưa có link";
+    return;
+  }
+  const p = detectPlatform(url);
+  if(p){
+    lastBadUrl = "";
+    if(srcBox) srcBox.className = "ok";
+    $("#detectSource").innerHTML = `<span class="src ${p.cls}"><i class="${p.icon}"></i> ${p.label}</span>`;
+  } else {
+    if(srcBox) srcBox.className = "err";
+    $("#detectSource").textContent = "Không nhận diện được link";
+    if(showToast && url !== lastBadUrl){
+      lastBadUrl = url;
+      toast("Link không được hỗ trợ. Chỉ nhận YouTube / Vimeo / TikTok / Google Drive.", "error");
+    }
+  }
+}
+
+/* ---------- thêm / sửa item ---------- */
+function openEditItem(row){
+  if(!row) return;
+  const topic = row.closest(".topic");
+  const card = row.closest(".course");
+  state.card = card ? card.dataset.id : null;
+  state.topic = topic ? topic.dataset.id : null;
+  state.editingRow = row;
+  state.type = row.dataset.kind || "video";
+  $$("#typeSeg button").forEach(b => b.classList.toggle("on", b.dataset.type === state.type));
+  $("#itemTitle").value = row.dataset.title || row.querySelector(".name")?.textContent || "";
+  $("#itemUrl").value = row.dataset.url || "";
+  $("#batchToggle").checked = false;
+  $("#itemLeftPanel").classList.remove("batch-on");
+  updateDetect(); fillSummary();
+  showView("view-step-item"); setStep(3);
+}
+async function handleSaveItem(){
+  if(!state.topic){ toast("Chọn chủ đề trước"); return openStep(2); }
+  const card = cardData(state.card);
+  const topic = topicData(state.topic);
+  if(!card || !topic){ toast("Thiếu thông tin card / chủ đề"); return; }
+
+  const subject = card.subject;
+  const cardTitle = card.title;
+  const cardDesc = card.desc;
+  const group = topic.name;
+  const type = state.type;
+  const btn = $("#saveItemBtn");
+  const oldBtn = btn ? btn.innerHTML : "";
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...'; }
+
+  const base = { subject, cardTitle, cardDesc, group, type };
+  try {
+    const batchOn = $("#batchToggle").checked;
+    if(batchOn){
+      const lines = $("#itemBatch").value.split("\n").map(l => l.trim()).filter(Boolean);
+      if(!lines.length){ toast("Nhập danh sách video"); return; }
+      const kindName = type === "doc" ? "Tài liệu" : "Video";
+      const items = [];
+      lines.forEach((line, i) => {
+        let title, url;
+        if(line.includes("|")){
+          const parts = line.split("|");
+          title = (parts[0] || "").trim();
+          url = parts.slice(1).join("|").trim();
+        } else {
+          url = line;
+        }
+        if(!url) return;
+        if(!title) title = kindName + " " + (i + 1);
+        items.push({ title, url });
+      });
+      if(!items.length){ toast("Chưa có link hợp lệ"); return; }
+      const bad = items.find(it => !detectPlatform(it.url));
+      if(bad){ toast("Link không được hỗ trợ: " + bad.url); return; }
+      let sort = nextSort(state.topic);
+      for(const it of items){
+        await dbUpsert({ ...base, title: it.title, url: it.url, sort: sort++, complete: false });
+      }
+      await reloadAndRender();
+      toast("Đã thêm " + items.length + " mục");
+      finishWizard(subject, cardTitle, group);
+      return;
+    }
+
+    const title = $("#itemTitle").value.trim();
+    const url = $("#itemUrl").value.trim();
+    if(!title){ toast("Nhập tiêu đề"); $("#itemTitle").focus(); return; }
+    if(!url){ toast("Nhập link"); $("#itemUrl").focus(); return; }
+    if(!detectPlatform(url)){ updateDetect(true); $("#itemUrl").focus(); return; }
+
+    if(state.editingRow){
+      await dbUpsert({
+        ...base,
+        id: state.editingRow.dataset.id,
+        title, url,
+        sort: Number(state.editingRow.dataset.sort) || 0,
+        complete: state.editingRow.dataset.complete === "1" ? true : null
+      });
+      toast("Đã cập nhật mục");
+    } else {
+      await dbUpsert({ ...base, title, url, sort: nextSort(state.topic), complete: false });
+      toast("Đã thêm video");
+    }
+    await reloadAndRender();
+    finishWizard(subject, cardTitle, group);
+  } catch(err){
+    toast("Không lưu được: " + dbErr(err));
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerHTML = oldBtn; }
+  }
+}
+function finishWizard(subject, cardTitle, group){
+  goOverview();
+  if(subject && cardTitle) focusCard(subject, cardTitle, group);
+  state.card = null; state.topic = null; state.editingRow = null;
+}
+
+/* ---------- reset form ---------- */
+function resetCardForm(){ $("#newCardSubject").value=""; $("#newCardName").value=""; $("#newCardDesc").value=""; paintSubjectSelect($("#newCardSubject")); }
+function resetTopicForm(){ $("#newTopicName").value=""; $("#newTopicOrder").value=""; }
+function resetItemForm(){
+  $("#itemTitle").value=""; $("#itemUrl").value=""; $("#itemBatch").value="";
+  $("#batchToggle").checked=false; $("#itemLeftPanel").classList.remove("batch-on");
+  state.type="video";
+  $$("#typeSeg button").forEach(b => b.classList.toggle("on", b.dataset.type === "video"));
+  updateDetect(false);
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener("click", e => {
+  const step = e.target.closest(".step");
+  if(step){ const s = step.dataset.step; if(s === "overview") goOverview(); else openStep(parseInt(s,10)); return; }
+
+  const goEl = e.target.closest("[data-go]");
+  if(goEl){ e.preventDefault(); if(goEl.dataset.go === "overview") goOverview(); else startWizard(); return; }
+
+  const pickCard = e.target.closest("[data-pick-card]");
+  if(pickCard){ selectCard(pickCard.dataset.pickCard); return; }
+  const pickTopic = e.target.closest("[data-pick-topic]");
+  if(pickTopic){ selectTopic(pickTopic.dataset.pickTopic); return; }
+
+  if(e.target.closest("#createCardBtn")){ handleCreateCard(); return; }
+  if(e.target.closest("#createTopicBtn")){ handleCreateTopic(); return; }
+  if(e.target.closest("#cardNextBtn")){ nextFromCard(); return; }
+  if(e.target.closest("#topicNextBtn")){ nextFromTopic(); return; }
+  if(e.target.closest("#backToCardBtn") || e.target.closest("#topicBackBtn")){ openStep(1); return; }
+  if(e.target.closest("#backToTopicBtn") || e.target.closest("#itemBackBtn")){ openStep(2); return; }
+  if(e.target.closest("#saveItemBtn")){ handleSaveItem(); return; }
+
+  const editCard = e.target.closest("[data-edit-card]");
+  if(editCard){ openEditCard(editCard.dataset.editCard); return; }
+  const delCard = e.target.closest("[data-delete-card]");
+  if(delCard){ deleteCard(delCard.dataset.deleteCard); return; }
+  const addTopic = e.target.closest("[data-add-topic]");
+  if(addTopic){ startFromCard(addTopic.dataset.addTopic); return; }
+  const addItem = e.target.closest("[data-add-item]");
+  if(addItem){ startFromCard(addItem.dataset.addItem); return; }
+  const editTopic = e.target.closest("[data-edit-topic]");
+  if(editTopic){ openEditTopic(editTopic.dataset.editTopic); return; }
+  const delTopic = e.target.closest("[data-delete-topic]");
+  if(delTopic){ deleteTopic(delTopic.dataset.deleteTopic); return; }
+  const addItemTopic = e.target.closest("[data-add-item-topic]");
+  if(addItemTopic){ startFromTopic(addItemTopic.dataset.addItemTopic); return; }
+
+  const editItem = e.target.closest("[data-edit-item]");
+  if(editItem){ openEditItem(editItem.closest(".row")); return; }
+  const delItem = e.target.closest("[data-delete-item]");
+  if(delItem){ deleteItem(delItem.closest(".row")); return; }
+
+  const act = e.target.closest("[data-act]");
+  if(act){
+    const a = act.dataset.act;
+    if(a === "save-card") saveCardEdit();
+    else if(a === "save-topic") saveTopicEdit();
+    else if(a === "delete-card"){ const id = $("#view-card").dataset.editingId; deleteCard(id).then(done => { if(done) goOverview(); }); }
+    else if(a === "delete-topic"){ const id = $("#view-topic").dataset.editingId; deleteTopic(id).then(done => { if(done) goOverview(); }); }
+    return;
+  }
+
+  const head = e.target.closest(".acc-head");
+  if(head){
+    const acc = head.parentElement;
+    if(acc.classList.contains("topic")) return;   // chủ đề luôn mở
+    acc.classList.toggle("closed");
+  }
+});
+
+$("#typeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  state.type = b.dataset.type;
+  $$("#typeSeg button").forEach(x => x.classList.toggle("on", x === b));
+  updateDetect();
+});
+$("#itemUrl").addEventListener("input", () => updateDetect(false));
+$("#itemUrl").addEventListener("blur", () => updateDetect(true));
+["newCardSubject", "cardSubject", "topicSubject"].forEach(id => {
+  const sel = document.getElementById(id);
+  if(sel) sel.addEventListener("change", () => paintSubjectSelect(sel));
+});
+$("#batchToggle").addEventListener("change", e => $("#itemLeftPanel").classList.toggle("batch-on", e.target.checked));
+$("#expandAll").addEventListener("click", () => $$(".acc").forEach(a => a.classList.remove("closed")));
+$("#collapseAll").addEventListener("click", () => $$(".acc:not(.topic)").forEach(a => a.classList.add("closed")));
+
+/* tìm kiếm trong tổng quan */
+$("#ovSearch").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  $$("#tree .course").forEach(card => {
+    const hay = [
+      card.dataset.name, card.dataset.desc,
+      ...[...card.querySelectorAll(".topic")].map(t => t.dataset.name || t.querySelector(".tname")?.textContent || ""),
+      ...[...card.querySelectorAll(".row")].map(r => r.dataset.title || r.querySelector(".name")?.textContent || "")
+    ].join(" ").toLowerCase();
+    card.style.display = (!q || hay.includes(q)) ? "" : "none";
+  });
+  $$("#tree .subject").forEach(subj => {
+    const any = [...subj.querySelectorAll(".course")].some(c => c.style.display !== "none");
+    subj.style.display = (q && !any) ? "none" : "";
+    if(q && any) subj.classList.remove("closed");
+  });
+  if(q) $$("#tree .course").forEach(c => { if(c.style.display !== "none") c.classList.remove("closed"); });
+});
+
+/* ============================================================
+   KIỂM TRA QUYỀN + KHỞI TẠO DỮ LIỆU
+   ============================================================ */
+function showGuard(kind, message){
+  const box = $("#vdGuard");
+  if(!box) return;
+  if(kind === "hidden"){ box.style.display = "none"; return; }
+  box.style.display = "flex";
+  if(kind === "denied"){
+    box.innerHTML = `<div class="box">
+      <i class="fa-solid fa-user-lock"></i>
+      <h2>Không có quyền truy cập</h2>
+      <p>${esc(message || "Tài khoản của bạn không phải là Giáo viên hoặc Admin. Khu vực này chỉ dành cho giảng viên.")}</p>
+      <a href="../../index.html"><i class="fa-solid fa-arrow-left"></i> Về trang chính</a>
+    </div>`;
+  } else {
+    box.innerHTML = `<div class="box">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <h2>Đang kiểm tra quyền...</h2>
+      <p>Vui lòng chờ trong giây lát.</p>
+    </div>`;
+  }
+}
+function normRole(r){ return String(r || "").trim().toLowerCase(); }
+function isTeacherRole(r){
+  const x = normRole(r);
+  return x === "giáo viên" || x === "giao vien" || x === "teacher" || x === "giảng viên" || x === "giang vien";
+}
+function isAdminRole(r){ return normRole(r) === "admin"; }
+
+function applyViewParam(){
+  let v = "";
+  try { v = (new URLSearchParams(location.search).get("view") || "").trim().toLowerCase(); } catch(e){}
+  if(!v || v === "overview" || v === "home" || v === "video") return;
+  if(v === "card" || v === "step1" || v === "1") openStep(1);
+  else if(v === "topic" || v === "step2" || v === "2") openStep(2);
+  else if(v === "item" || v === "step3" || v === "3") openStep(3);
+}
+
+async function boot(){
+  $("#tree").innerHTML = "";
+  refreshStats();
+  initSubjectSelects();
+  await reloadAndRender();
+  goOverview();
+  applyViewParam();
+}
+
+(async function(){
+  showGuard("loading");
+  let session = null, row = null;
+  try {
+    const r = await supabase.auth.getSession();
+    session = r.data?.session || null;
+    if(session && session.user) row = await getUserRow(session.user.id);
+  } catch(err){
+    console.error("guard lỗi:", err);
+    showGuard("denied", "Không kiểm tra được phiên đăng nhập. Vui lòng đăng nhập lại.");
+    return;
+  }
+  if(!session || !session.user){
+    showGuard("denied", "Bạn chưa đăng nhập. Vui lòng đăng nhập bằng tài khoản Giáo viên hoặc Admin.");
+    return;
+  }
+  const role = row?.role || "";
+  if(!(isTeacherRole(role) || isAdminRole(role))){
+    showGuard("denied");
+    return;
+  }
+  try {
+    await boot();
+    showGuard("hidden");
+    document.body.classList.add("ready");
+  } catch(err){
+    dbErr(err);
+    showGuard("hidden");
+    document.body.classList.add("ready");
+    toast("Không tải được dữ liệu: " + dbErr(err));
+    refreshStats();
+  }
+})();
+</script>
+</body>
+</html>

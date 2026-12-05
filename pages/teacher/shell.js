@@ -47,7 +47,7 @@
     { key: "home",    icon: "fa-table-cells-large",    label: "Tổng quan",             group: "main" },
     { key: "manage",  icon: "fa-chalkboard-user",      label: "Lớp học",               group: "main" },
     { key: "fc",      icon: "fa-layer-group",          label: "Flashcard",             group: "main" },
-    { key: "video",   icon: "fa-door-open",            label: "Quản lý Phòng học",     group: "main" },
+    { key: "video",   icon: "fa-clapperboard",         label: "Quản lý Video",         group: "main" },
     { key: "docs",    icon: "fa-book-open",            label: "Quản lý Tài liệu",      group: "main" },
     { key: "quiz",    icon: "fa-file-circle-check",    label: "Bài kiểm tra",          group: "main" },
     { key: "schedule", icon: "fa-calendar-days",       label: "Lịch học & thi",        group: "sec" },
@@ -300,6 +300,9 @@
     "  display: flex;",
     "  flex-direction: column;",
     "}",
+    "#tcApp.teacher-app.teacher-embedded { display: block !important; min-height: 0; background: transparent; transition: none; }",
+    "#tcApp.teacher-app.teacher-embedded .teacher-canvas { display: block; min-height: 0; }",
+    "#tcApp.teacher-app.teacher-embedded .tc-wrap { max-width: none; width: 100%; margin: 0; padding: 16px 20px 32px; }",
     "",
     ".teacher-app .tc-topbar {",
     "  display: flex;",
@@ -502,7 +505,7 @@
     }
     if (key === "notice") {
       if (typeof window.tcOpenNotices === "function") { window.tcOpenNotices(); return; }
-      window.location.href = toUrl("index.html?view=notice");
+      window.location.href = toUrl("index.html?view=notification");
       return;
     }
     if (key === "quiz") {
@@ -532,6 +535,12 @@
     }
 
     app.setAttribute("data-shell", "1");
+
+    /* Iframe bên trong trang Giáo viên dùng sidebar/topbar của trang cha. */
+    if (window.self !== window.top) {
+      app.classList.add("teacher-embedded");
+      return;
+    }
 
     var rail = document.createElement("aside");
     rail.className = "teacher-rail";
