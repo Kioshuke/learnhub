@@ -664,19 +664,27 @@ function closeVideoHub() {
    cuộn tài liệu Phòng Học về đầu trang -> khung video "nhảy" lên trên cùng. Lưu vị trí
    cuộn lúc vào fullscreen và khôi phục lại ngay khi thoát. */
 (function () {
-  var lhFsSavedY = null;
+  // Vị trí cuộn "an toàn" = giá trị cuối cùng khi KHÔNG ở fullscreen. Không thể lưu lúc
+  // fullscreenchange vì lúc đó trang đã bị co lại và scroll đã bị kẹp về đầu.
+  var lhLastY = window.scrollY || 0;
+  var lhWasFs = false;
   function lhFsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement ||
            document.mozFullScreenElement || document.msFullscreenElement || null;
   }
+  window.addEventListener("scroll", function () {
+    if (!lhFsElement() && !lhWasFs) lhLastY = window.scrollY || document.documentElement.scrollTop || 0;
+  }, { passive: true });
+  function lhRestore(y) { try { window.scrollTo(0, y); } catch (e) {} }
   function lhOnFsChange() {
     if (lhFsElement()) {
-      lhFsSavedY = window.scrollY || document.documentElement.scrollTop || 0;
-    } else if (lhFsSavedY !== null) {
-      var y = lhFsSavedY;
-      lhFsSavedY = null;
-      try { window.scrollTo(0, y); } catch (e) {}
-      setTimeout(function () { try { window.scrollTo(0, y); } catch (e) {} }, 80);
+      lhWasFs = true;
+    } else if (lhWasFs) {
+      var y = lhLastY;
+      lhRestore(y);
+      requestAnimationFrame(function () { lhRestore(y); });
+      setTimeout(function () { lhRestore(y); }, 80);
+      setTimeout(function () { lhRestore(y); lhWasFs = false; }, 300);
     }
   }
   document.addEventListener("fullscreenchange", lhOnFsChange);

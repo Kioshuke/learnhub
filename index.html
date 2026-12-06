@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -1601,6 +1600,9 @@ window.addEventListener("message", (event) => {
     if (fromPhongHoc) {
       window.__phScrollLocked = true;
       phFrame.style.height = window.innerHeight + "px";
+      // Giữ nguyên chiều cao khung chứa: khi iframe vào TOÀN MÀN HÌNH nó thành position:fixed,
+      // rời khỏi luồng trang -> trang co lại và trình duyệt tự kẹp scroll về đầu trang.
+      if (phFrame.parentElement) phFrame.parentElement.style.minHeight = phFrame.style.height;
     }
     // keepSticky: các tab có header GHIM (tài liệu/forum/blog) chỉ khoá ở <html>. Nếu đặt
     // overflow:hidden lên <body> thì <body> thành scroll container -> header sticky bật khỏi
@@ -1618,6 +1620,7 @@ window.addEventListener("message", (event) => {
       // Mở lại auto-height và bắt Phòng Học đo lại chiều cao danh sách môn.
       window.__phScrollLocked = false;
       phFrame.style.height = window.innerHeight + "px";
+      if (phFrame.parentElement) phFrame.parentElement.style.minHeight = "";
       var askHeight = function () {
         try { phFrame.contentWindow.postMessage({ type: "PHONGHOC_REMEASURE" }, "*"); } catch (e) {}
       };
@@ -1633,20 +1636,27 @@ window.addEventListener("message", (event) => {
    thể tự cuộn web chính về đầu trang. Lưu vị trí cuộn lúc vào fullscreen và khôi phục
    lại ngay khi thoát để nội dung không bị "nhảy" lên trên cùng. */
 (function () {
-  var lhFsSavedY = null;
+  // Vị trí cuộn "an toàn" = giá trị cuối cùng khi KHÔNG ở fullscreen. Không thể lưu lúc
+  // fullscreenchange vì lúc đó trang đã bị co lại và scroll đã bị kẹp về đầu.
+  var lhLastY = window.scrollY || 0;
+  var lhWasFs = false;
   function lhFsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement ||
            document.mozFullScreenElement || document.msFullscreenElement || null;
   }
+  window.addEventListener("scroll", function () {
+    if (!lhFsElement() && !lhWasFs) lhLastY = window.scrollY || document.documentElement.scrollTop || 0;
+  }, { passive: true });
+  function lhRestore(y) { try { window.scrollTo(0, y); } catch (e) {} }
   function lhOnFsChange() {
     if (lhFsElement()) {
-      lhFsSavedY = window.scrollY || document.documentElement.scrollTop || 0;
-    } else if (lhFsSavedY !== null) {
-      var y = lhFsSavedY;
-      lhFsSavedY = null;
-      try { window.scrollTo(0, y); } catch (e) {}
-      // Trình duyệt đôi khi set lại scroll sau sự kiện -> khôi phục thêm 1 nhịp.
-      setTimeout(function () { try { window.scrollTo(0, y); } catch (e) {} }, 80);
+      lhWasFs = true;
+    } else if (lhWasFs) {
+      var y = lhLastY;
+      lhRestore(y);
+      requestAnimationFrame(function () { lhRestore(y); });
+      setTimeout(function () { lhRestore(y); }, 80);
+      setTimeout(function () { lhRestore(y); lhWasFs = false; }, 300);
     }
   }
   document.addEventListener("fullscreenchange", lhOnFsChange);
