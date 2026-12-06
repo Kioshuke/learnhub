@@ -576,11 +576,12 @@ document.addEventListener('click',function(e){
 <button id="tabScrollTopBtn" type="button" aria-label="Cuộn lên đầu"><i class="fa-solid fa-circle-up"></i></button>
 
 <!-- ===== IFRAME TABS: flash, forum, blog, tai-lieu, phong-hoc ===== -->
-<div id="flash" style="display:none;width:100%;margin:0;padding:0;"><iframe id="flashHubFrame" src="pages/flashcard/hub.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="forum" style="display:none;width:100%;margin:0;padding:0;"><iframe id="forumFrame" src="pages/blog/forum.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="blog" style="display:none;width:100%;margin:0;padding:0;"><iframe id="blogFrame" src="pages/blog/blog.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" src="pages/features/hubfile.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" src="pages/features/phong-hoc.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<!-- LAZY LOAD: iframe tab chỉ gán src (từ data-src) khi người dùng mở tab lần đầu. -->
+<div id="flash" style="display:none;width:100%;margin:0;padding:0;"><iframe id="flashHubFrame" data-src="pages/flashcard/hub.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="forum" style="display:none;width:100%;margin:0;padding:0;"><iframe id="forumFrame" data-src="pages/blog/forum.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="blog" style="display:none;width:100%;margin:0;padding:0;"><iframe id="blogFrame" data-src="pages/blog/blog.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" data-src="pages/features/hubfile.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" data-src="pages/features/phong-hoc.html" style="width:100%;height:100vh;border:none;"></iframe></div>
 
 <div id="quiz"></div>
 
@@ -1196,15 +1197,8 @@ if(isPasswordRecovery(event)) return;
 
 if(user){
   exitGuestMode();
-  // Phục hồi iframe tab nếu trước đó trang đang ở guest mode (session hồi phục ngay trên trang)
-  if(!document.getElementById("flashHubFrame").getAttribute("src")){
-    document.getElementById("flashHubFrame").src = "pages/flashcard/hub.html";
-    document.getElementById("forumFrame").src = "pages/blog/forum.html";
-    document.getElementById("taiLieuFrame").src = "pages/features/hubfile.html";
-    document.getElementById("phongHocFrame").src = "pages/features/phong-hoc.html";
-  }
-  var blogFrameEl = document.getElementById("blogFrame");
-  if(blogFrameEl && !blogFrameEl.getAttribute("src")) blogFrameEl.src = "pages/blog/blog.html";
+  // LAZY LOAD: không nạp sẵn iframe tab khi đăng nhập.
+  // Các tab chỉ được gán src khi người dùng thực sự mở (xem hàm show() trong script.js).
   if (maintenanceState.initialized && maintenanceState.enabled) {
     applyMaintenanceUI();
     try { await finalizeOnlineSession(user.id); } catch (e) {}
@@ -1635,6 +1629,29 @@ window.addEventListener("message", (event) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
+/* Fix: khi iframe con (video / bài test) vào rồi thoát TOÀN MÀN HÌNH, trình duyệt có
+   thể tự cuộn web chính về đầu trang. Lưu vị trí cuộn lúc vào fullscreen và khôi phục
+   lại ngay khi thoát để nội dung không bị "nhảy" lên trên cùng. */
+(function () {
+  var lhFsSavedY = null;
+  function lhFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function lhOnFsChange() {
+    if (lhFsElement()) {
+      lhFsSavedY = window.scrollY || document.documentElement.scrollTop || 0;
+    } else if (lhFsSavedY !== null) {
+      var y = lhFsSavedY;
+      lhFsSavedY = null;
+      try { window.scrollTo(0, y); } catch (e) {}
+      // Trình duyệt đôi khi set lại scroll sau sự kiện -> khôi phục thêm 1 nhịp.
+      setTimeout(function () { try { window.scrollTo(0, y); } catch (e) {} }, 80);
+    }
+  }
+  document.addEventListener("fullscreenchange", lhOnFsChange);
+  document.addEventListener("webkitfullscreenchange", lhOnFsChange);
+})();
 window.addEventListener("message", async (event) => {
   const phocFrame = document.getElementById("phongHocFrame");
   if (!phocFrame || event.source !== phocFrame.contentWindow) return;
@@ -1727,7 +1744,7 @@ window.addEventListener("message", async (event) => {
 <div id="lh-feedback-overlay" class="lh-popup-overlay" onclick="closeFeedbackModalByOverlay(event)">
   <div class="lh-popup-content">
     <button class="lh-popup-close" onclick="closeFeedbackModal()" title="Đóng">&times;</button>
-    <iframe src="pages/legal_info/gop-y.html" class="lh-popup-iframe"></iframe>
+    <iframe id="lhFeedbackFrame" data-src="pages/legal_info/gop-y.html" class="lh-popup-iframe"></iframe>
   </div>
 </div>
 
@@ -1840,14 +1857,14 @@ window.addEventListener("message", async (event) => {
 <div id="lh-qr-overlay" class="lh-qr-overlay" onclick="closeQrModalByOverlay(event)" aria-hidden="true">
   <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Tạo mã QR">
     <button class="lh-qr-close" type="button" onclick="closeQrModal()" aria-label="Đóng">&times;</button>
-    <iframe id="lhQrFrame" src="/pages/features/qr-code.html" title="Tạo mã QR"></iframe>
+    <iframe id="lhQrFrame" data-src="/pages/features/qr-code.html" title="Tạo mã QR"></iframe>
   </div>
 </div>
 
 <div id="lh-lb-overlay" class="lh-qr-overlay" onclick="closeLeaderboardByOverlay(event)" aria-hidden="true">
   <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng">
     <button class="lh-qr-close" type="button" onclick="closeLeaderboard()" aria-label="Đóng">&times;</button>
-    <iframe id="lhLbFrame" src="/pages/features/leaderboard.html" title="Bảng xếp hạng"></iframe>
+    <iframe id="lhLbFrame" data-src="/pages/features/leaderboard.html" title="Bảng xếp hạng"></iframe>
   </div>
 </div>
 

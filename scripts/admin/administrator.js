@@ -59,7 +59,6 @@ const pageTitle = document.getElementById("pageTitle");
 const pageSubtitle = document.getElementById("pageSubtitle");
 const scheduleTabPanel = document.getElementById("scheduleTabPanel");
 const scheduleEventsList = document.getElementById("scheduleEventsList");
-const docsTabPanel = document.getElementById("docsTabPanel");
 const blogTabPanel = document.getElementById("blogTabPanel");
 const scheduleMeta = document.getElementById("scheduleMeta");
 let scheduleEvents = [];
@@ -88,7 +87,6 @@ const pageTitles = {
   registration: ["Đăng ký", "Bật/tắt chức năng đăng ký tài khoản mới."],
   whitelist: ["Ngoài Whitelist", "On = mọi email đều vào; Off = chỉ email được cấp quyền (whitelist) mới vào."],
   schedule: ["Lịch học & thi", "Chỉnh lịch học và lịch thi hiển thị trên trang Phòng Học."],
-  docs: ["Quản lý Tài liệu", "Thêm, sửa, xóa tài liệu cho Thư viện."],
   blog: ["Quản lý Blog", "Soạn và đăng bài viết cho trang Blog."],
   errorLogs: ["Logs hệ thống", "Xem log từ user và tính năng, đánh dấu đã fix hoặc xóa."]
 };
@@ -103,7 +101,6 @@ function switchAdminTab(tab) {
   registrationTabPanel.classList.toggle("hidden", tab !== "registration");
   whitelistTabPanel.classList.toggle("hidden", tab !== "whitelist");
   scheduleTabPanel.classList.toggle("hidden", tab !== "schedule");
-  docsTabPanel.classList.toggle("hidden", tab !== "docs");
   blogTabPanel.classList.toggle("hidden", tab !== "blog");
   errorLogsTabPanel.classList.toggle("hidden", tab !== "errorLogs");
   const t = pageTitles[tab] || ["", ""];
@@ -116,7 +113,6 @@ function switchAdminTab(tab) {
   if (tab === "whitelist") loadWhitelistForm();
   if (tab === "rename") renderRenameList();
   if (tab === "schedule") loadScheduleForm();
-  if (tab === "docs") loadDocsManage();
   if (tab === "blog") loadBlogManage();
   if (tab === "errorLogs") loadErrorLogs();
   // close mobile sidebar
@@ -124,20 +120,6 @@ function switchAdminTab(tab) {
   document.querySelector('.sidebar-overlay').classList.remove('active');
 }
 
-let docsManageLoaded = false;
-async function loadDocsManage() {
-  const root = document.getElementById("docsManageRoot");
-  if (!root || docsManageLoaded) return;
-  docsManageLoaded = true;
-  try {
-    const mod = await import("./taileu-manage.js?v=6");
-    mod.mountTaiLieuManage(root, { supabase, escapeHtml, logAppError });
-  } catch (e) {
-    console.error("[admin] tải module quản lý tài liệu lỗi:", e);
-    root.innerHTML = '<div class="panel-desc">Không tải được module quản lý tài liệu. Xem log bên dưới.</div>';
-    if (window.logAppError) window.logAppError({ source: "admin", category: "feature", level: "error", code: "TLMANAGE_LOAD_FAIL", message: "Không tải được module quản lý tài liệu: " + String((e && e.message) || e) });
-  }
-}
 let blogManageLoaded = false;
 async function loadBlogManage() {
   const root = document.getElementById("blogManageRoot");

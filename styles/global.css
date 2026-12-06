@@ -1988,6 +1988,40 @@ body.dark-mode #deepLinkText{
   color:var(--text, #f3f4f6);
 }
 
+/* ===== MÀN CHE LOADING KHI LAZY-LOAD IFRAME (tab + popup) =====
+   Chặn bấm lung tung trong lúc iframe chưa tải xong, tránh màn trắng tinh. */
+#lhFrameLoader{
+  position:fixed;
+  inset:0;
+  /* Cao hơn .lh-qr-overlay (2147483000) để che được cả popup QR / xếp hạng khi đang tải */
+  z-index:2147483600;
+  background:rgba(10,14,22,.55);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+#lhFrameLoader .deep-link-box{
+  background:var(--bg, #ffffff);
+  border-radius:var(--r-md, 16px);
+  padding:32px 44px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  max-width:min(92vw, 380px);
+}
+#lhFrameLoader .loading-dots{ height:60px; }
+#lhFrameLoader .loading-dot{ width:22px; height:22px; }
+#lhFrameLoaderText{
+  margin:12px 0 0;
+  font-size:15px;
+  font-weight:600;
+  color:var(--text, #1f2937);
+}
+body.dark-mode #lhFrameLoader .deep-link-box{ background:var(--bg, #111827); }
+body.dark-mode #lhFrameLoaderText{ color:var(--text, #f3f4f6); }
+
 /* ===== MAIN CONTENT TRANSITION - PERFORMANCE OPTIMIZED ===== */
 #mainContent{
   opacity:0;

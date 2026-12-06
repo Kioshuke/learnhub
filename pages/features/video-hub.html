@@ -942,6 +942,37 @@ window.addEventListener("message", function (event) {
   fillCoursePicker();
   renderLesson();
 })();
+
+/* Fix: khi video vào rồi thoát TOÀN MÀN HÌNH, trình duyệt có thể tự cuộn trang về đầu
+   trang -> danh sách bài học "nhảy" lên trên cùng. Lưu & khôi phục vị trí cuộn
+   (cả cuộn trang lẫn cuộn danh sách #list). */
+(function () {
+  var lhFsSavedY = null, lhFsSavedList = null;
+  function lhListEl() { return document.getElementById("list"); }
+  function lhFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function lhRestore() {
+    if (lhFsSavedY !== null) { try { window.scrollTo(0, lhFsSavedY); } catch (e) {} }
+    var le = lhListEl();
+    if (le && lhFsSavedList !== null) { try { le.scrollTop = lhFsSavedList; } catch (e) {} }
+  }
+  function lhOnFsChange() {
+    if (lhFsElement()) {
+      lhFsSavedY = window.scrollY || document.documentElement.scrollTop || 0;
+      var le = lhListEl();
+      lhFsSavedList = le ? le.scrollTop : null;
+    } else if (lhFsSavedY !== null || lhFsSavedList !== null) {
+      lhRestore();
+      // Trình duyệt đôi khi set lại vị trí sau sự kiện -> khôi phục thêm 1 nhịp.
+      setTimeout(lhRestore, 80);
+      setTimeout(function () { lhFsSavedY = null; lhFsSavedList = null; }, 200);
+    }
+  }
+  document.addEventListener("fullscreenchange", lhOnFsChange);
+  document.addEventListener("webkitfullscreenchange", lhOnFsChange);
+})();
 </script>
 </body>
 </html>

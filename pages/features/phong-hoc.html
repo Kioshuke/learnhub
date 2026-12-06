@@ -660,6 +660,29 @@ function closeVideoHub() {
   closeQuiz();
 }
 
+/* Fix: khi video/bài test bên trong vào rồi thoát TOÀN MÀN HÌNH, trình duyệt có thể tự
+   cuộn tài liệu Phòng Học về đầu trang -> khung video "nhảy" lên trên cùng. Lưu vị trí
+   cuộn lúc vào fullscreen và khôi phục lại ngay khi thoát. */
+(function () {
+  var lhFsSavedY = null;
+  function lhFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function lhOnFsChange() {
+    if (lhFsElement()) {
+      lhFsSavedY = window.scrollY || document.documentElement.scrollTop || 0;
+    } else if (lhFsSavedY !== null) {
+      var y = lhFsSavedY;
+      lhFsSavedY = null;
+      try { window.scrollTo(0, y); } catch (e) {}
+      setTimeout(function () { try { window.scrollTo(0, y); } catch (e) {} }, 80);
+    }
+  }
+  document.addEventListener("fullscreenchange", lhOnFsChange);
+  document.addEventListener("webkitfullscreenchange", lhOnFsChange);
+})();
+
 /* ===== ESCAPE HELPER ===== */
 function escHtml(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {

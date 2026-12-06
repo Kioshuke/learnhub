@@ -677,6 +677,77 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==================== CẬP NHẬT TÊN TRONG HÀM show ====================
+/* ============================================================================
+   LAZY LOAD IFRAME
+   ----------------------------------------------------------------------------
+   Iframe tab (flash/forum/blog/tài liệu/phòng học) và iframe popup (QR, xếp hạng,
+   góp ý) KHÔNG nạp sẵn khi mở trang — chỉ gán src (lấy từ data-src) đúng lần đầu
+   người dùng thực sự mở. Sau khi đã tải, iframe được giữ nguyên: chuyển tab qua
+   lại KHÔNG tải lại; chỉ khi F5 / mở lại web mới lazy load lại từ đầu.
+   Trong lúc chờ iframe tải, hiện màn che loading để tránh người dùng bấm lung tung.
+   ============================================================================ */
+var _frameLoader = null;
+var _frameLoaderText = null;
+var _frameLoaderSafety = null;
+
+function ensureFrameLoader(){
+  if(_frameLoader) return _frameLoader;
+  var dv = document.createElement("div");
+  dv.id = "lhFrameLoader";
+  dv.innerHTML =
+    '<div class="deep-link-box">' +
+      '<div class="loading-dots">' +
+        '<span class="loading-dot"></span>' +
+        '<span class="loading-dot"></span>' +
+        '<span class="loading-dot"></span>' +
+        '<span class="loading-dot"></span>' +
+      '</div>' +
+      '<p id="lhFrameLoaderText">Đang tải...</p>' +
+    '</div>';
+  document.body.appendChild(dv);
+  _frameLoader = dv;
+  _frameLoaderText = dv.querySelector("#lhFrameLoaderText");
+  return dv;
+}
+
+function showFrameLoader(text){
+  ensureFrameLoader();
+  if(text && _frameLoaderText) _frameLoaderText.textContent = text;
+  _frameLoader.style.display = "flex";
+  if(_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
+  // An toàn: nếu iframe tải lỗi/treo vẫn tự ẩn màn che để không kẹt người dùng.
+  _frameLoaderSafety = setTimeout(hideFrameLoader, 12000);
+}
+
+function hideFrameLoader(){
+  if(_frameLoader) _frameLoader.style.display = "none";
+  if(_frameLoaderSafety){ clearTimeout(_frameLoaderSafety); _frameLoaderSafety = null; }
+}
+window.hideFrameLoader = hideFrameLoader;
+
+/* Gán src cho iframe lazy đúng lần đầu tiên và hiện màn che tới khi tải xong.
+   - Nếu iframe đã có src (đã / đang tải) -> không làm gì: không tải lại, không che.
+   - onLoaded(frame): callback tuỳ chọn, chạy sau khi iframe load xong. */
+function ensureFrameLoaded(frameId, label, onLoaded){
+  var frame = document.getElementById(frameId);
+  if(!frame) return null;
+  if(frame.getAttribute("src")) return frame; // đã nạp rồi -> giữ nguyên
+  var src = frame.getAttribute("data-src");
+  if(!src) return frame;
+  showFrameLoader(label || "Đang tải...");
+  var done = function(){
+    frame.removeEventListener("load", done);
+    frame.removeEventListener("error", done);
+    hideFrameLoader();
+    if(typeof onLoaded === "function") onLoaded(frame);
+  };
+  frame.addEventListener("load", done);
+  frame.addEventListener("error", done);
+  frame.setAttribute("src", src);
+  return frame;
+}
+window.ensureFrameLoaded = ensureFrameLoaded;
+
 function show(id){
 currentTab = id;
 applyStickyHeader();
@@ -699,7 +770,13 @@ allTabs.forEach(t => {
   if(t === id){
     el.style.display = "block";
     if(iframeTabIds[t]){
-      const frame = document.getElementById(iframeTabIds[t]);
+      // LAZY LOAD: chỉ nạp iframe tab ở lần mở đầu tiên (guest không nạp nội dung).
+      var frame = null;
+      if(!window.__lhGuest){
+        frame = ensureFrameLoaded(iframeTabIds[t], "Đang mở " + (pageTitleMap.get(t) || "trang") + "...", function(f){ sendUserToFrame(f); });
+      } else {
+        frame = document.getElementById(iframeTabIds[t]);
+      }
       if(frame) sendUserToFrame(frame);
       if(autoHeightFrameIds.indexOf(iframeTabIds[t]) !== -1){
         syncAutoHeightOnShow(iframeTabIds[t]);
@@ -837,11 +914,15 @@ function isValidFlashSetId(id){
 function openFlashDeepLink(setId){
   var frame = document.getElementById("flashHubFrame");
   if(!frame || !isValidFlashSetId(setId)) return;
+  // LAZY LOAD: tab flash được nạp lần đầu bằng deep link -> hiện màn che tới khi tải xong.
+  showFrameLoader("Đang mở bộ thẻ...");
   frame.src = "pages/flashcard/flash.html?set=" + encodeURIComponent(String(setId).trim());
   // Iframe vừa đổi src -> gửi lại thông tin user sau khi trang mới load xong.
   frame.addEventListener("load", function(){
+    hideFrameLoader();
     try { sendUserToFrame(frame); } catch(e) {}
   }, { once: true });
+  frame.addEventListener("error", function(){ hideFrameLoader(); }, { once: true });
 }
 
 /* Logo trên header -> luôn đưa về tab Home của web chính. */
@@ -1273,6 +1354,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Hàm mở popup
   function openFeedbackModal() {
+    // LAZY LOAD: nạp gop-y.html đúng lần đầu mở
+    ensureFrameLoaded('lhFeedbackFrame', 'Đang mở góp ý...');
     feedbackOverlay.style.display = 'flex';
     document.body.style.overflow = 'hidden'; // Khóa cuộn trang chính để tập trung điền form
   }
@@ -1313,6 +1396,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   function openQrModal() {
     if (!qrOverlay) return;
+    // LAZY LOAD: nạp qr-code.html đúng lần đầu mở
+    ensureFrameLoaded('lhQrFrame', 'Đang mở tạo mã QR...');
     qrOverlay.style.display = 'flex';
     qrOverlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -1350,12 +1435,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const lbFrame = document.getElementById('lhLbFrame');
   function openLeaderboard() {
     if (!lbOverlay) return;
+    // LAZY LOAD: nạp leaderboard.html đúng lần đầu mở
+    ensureFrameLoaded('lhLbFrame', 'Đang mở bảng xếp hạng...');
     lbOverlay.style.display = 'flex';
     lbOverlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     document.body.classList.add('lh-page-locked');
-    if (lbFrame && !lbFrame.getAttribute('src')) lbFrame.setAttribute('src', lbFrame.dataset.src || '/pages/features/leaderboard.html');
     // Gửi trạng thái dark mode hiện tại sang iframe (lỡ iframe load xong trước khi có listener sync)
     try { lbFrame && lbFrame.contentWindow && lbFrame.contentWindow.postMessage({ type: 'DARK_MODE', value: document.body.classList.contains('dark-mode') }, '*'); } catch (e) {}
   }
