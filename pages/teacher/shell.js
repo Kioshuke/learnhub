@@ -319,6 +319,71 @@
     "}",
     ".teacher-app .tc-topbar .tc-brand { display: none; }",
     ".teacher-app .tc-topbar .tc-spacer { margin-left: auto; }",
+    "",
+    "/* Khung tiêu đề tab hiển thị trên topbar */",
+    ".teacher-app .tc-page-context {",
+    "  --tc-page-bg: #ffffff;",
+    "  --tc-page-fg: #4f46e5;",
+    "  --tc-page-border: #e2e8f0;",
+    "  --tc-page-icon-bg: #eef2ff;",
+    "  display: flex;",
+    "  align-items: center;",
+    "  gap: 12px;",
+    "  min-width: 0;",
+    "  padding: 7px 14px 8px;",
+    "  border: 1px solid var(--tc-page-border);",
+    "  border-radius: 14px;",
+    "  background: var(--tc-page-bg);",
+    "  box-shadow: 0 10px 24px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.9);",
+    "  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;",
+    "}",
+    ".teacher-app .tc-page-context[data-tone=\"home\"] { --tc-page-fg:#4f46e5; --tc-page-border:#c7d2fe; --tc-page-icon-bg:#eef2ff; }",
+    ".teacher-app .tc-page-context[data-tone=\"manage\"] { --tc-page-fg:#0369a1; --tc-page-border:#bae6fd; --tc-page-icon-bg:#e0f2fe; }",
+    ".teacher-app .tc-page-context[data-tone=\"fc\"] { --tc-page-fg:#15803d; --tc-page-border:#bbf7d0; --tc-page-icon-bg:#dcfce7; }",
+    ".teacher-app .tc-page-context[data-tone=\"video\"] { --tc-page-fg:#0e7490; --tc-page-border:#a5f3fc; --tc-page-icon-bg:#cffafe; }",
+    ".teacher-app .tc-page-context[data-tone=\"docs\"] { --tc-page-fg:#c2410c; --tc-page-border:#fed7aa; --tc-page-icon-bg:#ffedd5; }",
+    ".teacher-app .tc-page-context[data-tone=\"schedule\"] { --tc-page-fg:#be123c; --tc-page-border:#fecdd3; --tc-page-icon-bg:#ffe4e6; }",
+    ".teacher-app .tc-page-context[data-tone=\"notice\"] { --tc-page-fg:#b45309; --tc-page-border:#fde68a; --tc-page-icon-bg:#fef3c7; }",
+    ".teacher-app .tc-page-context[data-tone=\"quiz\"] { --tc-page-fg:#6d28d9; --tc-page-border:#ddd6fe; --tc-page-icon-bg:#ede9fe; }",
+    ".teacher-app .tc-page-context[data-tone=\"report\"] { --tc-page-fg:#475569; --tc-page-border:#e2e8f0; --tc-page-icon-bg:#f1f5f9; }",
+    ".teacher-app .tc-page-icon {",
+    "  flex: 0 0 36px;",
+    "  width: 36px;",
+    "  height: 36px;",
+    "  display: grid;",
+    "  place-items: center;",
+    "  border-radius: 10px;",
+    "  background: var(--tc-page-icon-bg);",
+    "  color: var(--tc-page-fg);",
+    "  font-size: 16px;",
+    "  transition: background 0.2s ease, color 0.2s ease;",
+    "}",
+    ".teacher-app .tc-page-text { min-width: 0; }",
+    ".teacher-app .tc-page-title {",
+    "  margin: 0;",
+    "  color: var(--tc-page-fg);",
+    "  font-size: 16px;",
+    "  font-weight: 800;",
+    "  line-height: 1.2;",
+    "  letter-spacing: -0.2px;",
+    "  white-space: nowrap;",
+    "  overflow: hidden;",
+    "  text-overflow: ellipsis;",
+    "  transition: color 0.2s ease;",
+    "}",
+    ".teacher-app .tc-page-desc {",
+    "  margin: 2px 0 0;",
+    "  max-width: min(56vw, 620px);",
+    "  color: var(--tc-page-fg);",
+    "  opacity: .76;",
+    "  font-size: 11.5px;",
+    "  font-weight: 500;",
+    "  line-height: 1.35;",
+    "  white-space: nowrap;",
+    "  overflow: hidden;",
+    "  text-overflow: ellipsis;",
+    "  transition: color 0.2s ease;",
+    "}",
     ".tc-mobile-rail-toggle { display: none; }",
     ".tc-topbar-user {",
     "  display: flex;",
@@ -383,6 +448,7 @@
     "  background: rgba(255,255,255,.3);",
     "  border-color: rgba(255,255,255,.5);",
     "}",
+    ".btn-home-mobile-icon { display: none; }",
     "",
     "@media (max-width: 1024px) {",
     "  #tcApp.teacher-app {",
@@ -414,11 +480,23 @@
     "  }",
     "  .teacher-rail-foot { display: flex; justify-content: center; }",
     "  .rail-foot-item { width: 44px; height: 44px; padding: 0; justify-content: center; gap: 0; }",
+    "  .teacher-app .tc-page-desc { max-width: 44vw; }",
     "}",
     "@media (max-width: 720px) {",
     "  #tcApp.teacher-app { display: block !important; }",
     "  .teacher-rail { display: flex !important; position: fixed; inset: 0 auto 0 0; width: 256px; height: 100dvh; transform: translateX(-100%); visibility: hidden; transition: transform 0.36s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.36s; }",
-    "  .teacher-app .tc-topbar { padding: 0 18px; min-height: 60px; }",
+    "  .teacher-app .tc-topbar { padding: 8px 12px; min-height: 68px; gap: 8px; }",
+    "  .teacher-app .tc-page-context { flex: 1 1 auto; min-width: 0; padding: 6px 4px; gap: 8px; }",
+    "  .teacher-app .tc-page-icon { display: none; }",
+    "  .teacher-app .tc-page-text { flex: 1 1 auto; min-width: 0; }",
+    "  .teacher-app .tc-page-title { font-size: 14px; max-width: none; }",
+    "  .teacher-app .tc-page-desc { display: block; max-width: none; font-size: 10px; }",
+    "  .tc-topbar-user { flex: 0 0 auto; gap: 0; }",
+    "  .tc-topbar-name, .tc-badge { display: none !important; }",
+    "  .tc-topbar-avatar, .tc-topbar-avatar-img { width: 34px; height: 34px; }",
+    "  a.btn-home { width: 38px; height: 38px; padding: 0; justify-content: center; gap: 0; font-size: 0; }",
+    "  a.btn-home .btn-home-label { display: none; }",
+    "  a.btn-home .btn-home-mobile-icon { display: inline-block; font-size: 16px; }",
     "  .tc-mobile-rail-toggle { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.34); border-radius: 10px; background: rgba(255,255,255,.18); color: #ffffff; cursor: pointer; }",
     "  #tcApp.teacher-app.mobile-rail-open .teacher-rail { transform: translateX(0); visibility: visible; transition: transform 0.36s cubic-bezier(.2,.8,.2,1), visibility 0s; padding: 24px 16px; align-items: stretch; overflow-y: auto; box-shadow: 8px 0 28px rgba(15,23,42,.18); }",
     "  #tcApp.teacher-app.mobile-rail-open .teacher-identity { padding: 0 8px 24px; justify-content: flex-start; gap: 12px; }",
@@ -480,14 +558,47 @@
   function topbarHtml() {
     return [
       '<button type="button" class="tc-mobile-rail-toggle" aria-label="Mở thanh điều hướng" aria-expanded="false" title="Mở thanh điều hướng"><i class="fa-solid fa-bars"></i></button>',
+      '<div class="tc-page-context" id="tcPageContext" data-tone="home" aria-live="polite">',
+      '  <span class="tc-page-icon" id="tcPageIcon" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span>',
+      '  <div class="tc-page-text">',
+      '    <h1 class="tc-page-title" id="tcPageTitle">Tổng quan</h1>',
+      '    <p class="tc-page-desc" id="tcPageDesc">Bảng điều khiển lớp học và nội dung giảng dạy.</p>',
+      '  </div>',
+      "</div>",
       '<div class="tc-brand">',
       '  <img class="tc-logo" src="' + PICTURES + 'logoweb.webp" alt="LearnHub">',
       '  <div class="tc-title"><h1>Khu vực Giáo viên</h1><div class="tc-sub">LearnHub · Quản lý lớp học &amp; nội dung giảng dạy</div></div>',
       "</div>",
       '<div class="tc-spacer"></div>',
       '<span id="tcUserBadge"></span>',
-      '<a class="btn-home" href="' + HOME_URL + '"><i class="fa-solid fa-arrow-left"></i> Về trang chính</a>'
+      '<a class="btn-home" href="' + HOME_URL + '"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><i class="fa-solid fa-house btn-home-mobile-icon" aria-hidden="true"></i><span class="btn-home-label">Về trang chính</span></a>'
     ].join("");
+  }
+
+  function setPage(opts) {
+    opts = opts || {};
+    var box = document.getElementById("tcPageContext");
+    if (!box) return;
+    var title = document.getElementById("tcPageTitle");
+    var desc = document.getElementById("tcPageDesc");
+    var icon = document.getElementById("tcPageIcon");
+    if (title && opts.title != null) title.textContent = opts.title;
+    if (desc) {
+      desc.textContent = opts.desc || "";
+      desc.hidden = !opts.desc;
+    }
+    if (icon) icon.innerHTML = '<i class="fa-solid ' + (opts.icon || "fa-circle") + '"></i>';
+    if (opts.tone) {
+      currentPageTone = opts.tone;
+      setPageTone(opts.tone);
+    }
+  }
+
+  var currentPageTone = "home";
+
+  function setPageTone(tone) {
+    var box = document.getElementById("tcPageContext");
+    if (box && tone) box.setAttribute("data-tone", tone);
   }
 
   function setActive(key) {
@@ -495,6 +606,10 @@
     Array.prototype.forEach.call(btns, function (b) {
       b.classList.toggle("active", b.getAttribute("data-nav") === key);
     });
+    if (key) {
+      currentPageTone = key;
+      setPageTone(key);
+    }
   }
 
   function navigate(key) {
@@ -617,6 +732,7 @@
   window.TeacherShell = {
     mount: mount,
     setActive: setActive,
+    setPage: setPage,
     navigate: navigate,
     NAV: NAV
   };

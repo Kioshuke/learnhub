@@ -49,6 +49,18 @@ iframe{width:100%;border:none !important;outline:none !important;display:block;}
   padding: 0;
 }
 
+/* Video Hub cũng chiếm trọn chiều cao như bài test; bỏ giới hạn 700px của iframe card thường. */
+#videoHubFrame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border: none !important;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
 /* ===== SUBJECT TABS ===== */
 .subject-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 0 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
 .subject-tabs::-webkit-scrollbar{display:none;}
@@ -129,6 +141,9 @@ iframe{width:100%;border:none !important;outline:none !important;display:block;}
 .status.pending{background:rgba(245,158,11,0.1);color:#d97706;}
 .status.pending::before{content:"";width:7px;height:7px;border-radius:50%;background:#d97706;flex-shrink:0;box-shadow:none;animation:none;}
 .status.pending::after{content:"Chưa hoàn thành";}
+.status.video{background:rgba(8,145,178,0.1);color:#0891b2;}
+.status.video::before{content:"";width:7px;height:7px;border-radius:50%;background:#0891b2;flex-shrink:0;}
+.status.video::after{content:"Video";}
 
 /* ===== BUTTON ===== */
 .card .btn-row{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
@@ -194,132 +209,7 @@ body.dark-mode .subject-tab.active:hover{color:#fff;border-color:var(--tab);}
 .quiz-header{padding:8px 8px;display:flex;justify-content:flex-start;border-bottom:1px solid var(--quiz-border);}
 .quiz-btn{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}
 .close-btn{background:#ef4444;color:#fff;}
-/* Nút "Mở thư mục Drive" (chỉ hiện khi đang xem thư mục Drive) */
-.quiz-btn.open-drive-btn{background:#1a73e8;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
-.quiz-btn.open-drive-btn:hover{filter:brightness(1.08);}
-
-/* ===== YOUTUBE VIDEO PLAYER (MOS-STYLE) ===== */
-.video-box{width:100%;margin:16px auto 0;}
-.video-box .video-topbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
-.video-frame{
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #111827;
-  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.14);
-}
-.video-frame iframe{
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-/* Chống xung đột với luật chung `#quiz iframe{height:70vh}` trong giaodien.css:
-   nó ép iframe video (đang nằm trong #quiz) cao hơn khung 16:9 -> player bị
-   render méo tỉ lệ, cắt mất đáy và sinh viền đen. Buộc iframe của player video
-   lấp đúng 100% khung (tự sinh video 16:9 chuẩn như YouTube, không viền đen). */
-#quiz .video-frame iframe{
-  width: 100%;
-  height: 100% !important;
-  min-height: 0;
-}
-#quiz .video-frame video{
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-/* Zoom lấp đầy khung cho video YouTube: video gốc quay không đúng 16:9 nên
-   YouTube tự chèn viền đen trong iframe. Cách đúng để crop viền đen là GIỮ
-   NGUYÊN kích thước iframe = 100% (để YouTube tự layout video đúng chuẩn bên
-   trong), rồi dùng transform:scale() để phóng to phần đã render ra và cắt bớt
-   qua overflow:hidden của .video-frame. Nếu đổi width/height% thay vì scale,
-   YouTube sẽ tự re-layout lại theo khung mới nên không có tác dụng crop gì cả. */
-.video-frame.yt-zoom iframe{
-  transform: scale(1);
-  transform-origin: center center;
-}
-
-/* ===== GRAMMAR PLAYER (video 16:9 + mục lục bên cạnh) ===== */
-.grammar-player-content{display:flex;align-items:flex-start;gap:14px;width:100%;}
-.grammar-player-content .video-frame{flex:1 1 68%;min-width:0;margin:0;align-self:flex-start;}
-.grammar-sidebar{flex:0 0 260px;align-self:stretch;display:flex;flex-direction:column;min-height:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;}
-.grammar-sidebar-header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:12.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--text-sub);background:var(--notice-bg);border-bottom:1px solid var(--card-border);}
-.watched-counter{font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-sub);white-space:nowrap;}
-.watched-counter b{color:#16a34a;font-weight:800;}
-.grammar-sidebar-list{list-style:none;margin:0;padding:6px;overflow-y:auto;flex:1 1 auto;min-height:0;}
-.grammar-sidebar-item{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:4px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.3;color:var(--text-sub);cursor:pointer;transition:background .18s,color .18s;}
-.grammar-sidebar-item i{flex-shrink:0;font-size:11px;}
-.grammar-sidebar-item:hover{background:var(--notice-bg);color:var(--text);}
-.grammar-sidebar-item.active{background:var(--tab,#0891b2);color:#fff;}
-.grammar-sidebar-item .watched-tick{display:none;margin-left:auto;color:#16a34a;font-size:14px;}
-.grammar-sidebar-item.watched .watched-tick{display:inline-block;}
-.grammar-sidebar-item.active .watched-tick{color:#fff;}
-.grammar-sidebar-item.math-pending{opacity:0.55;cursor:default;pointer-events:none;}
-.grammar-sidebar-item.math-pending:hover{background:transparent;color:var(--text-sub);}
-.grammar-sidebar-item.math-pending .math-pending-tag{margin-left:auto;flex-shrink:0;}
-.math-pending-tag{font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:20px;background:rgba(245,158,11,0.12);color:#d97706;white-space:nowrap;}
-@media (max-width:768px){
-  .grammar-player-content{flex-direction:column;}
-  .grammar-sidebar{flex:0 0 auto;align-self:stretch;border-radius:12px;}
-}
-/* Video file: <video> HTML5, khung tự co đúng tỉ lệ file (JS đổi style.aspectRatio
-   khi đọc metadata) nên video to, đầy khung, không viền đen/cắt/zoom.
-   object-fit:contain chỉ là lớp an toàn nếu file chưa kịp load metadata. */
-.video-frame.drive-mode{aspect-ratio:16/9;}
-.video-frame.drive-mode iframe{width:100%;height:100%;border:0;}
-.video-frame.drive-mode video{width:100%;height:100%;display:block;border:0;background:#000;object-fit:contain;}
-/* Drive thư mục (lưới tài liệu) + tài liệu PDF: dùng CHUNG khung 16/9 với player
-   video để chuyển qua lại không bị giật kích thước. Trước đây 2 mode này đặt
-   height:75vh (cao theo màn hình) còn video đặt aspect-ratio:16/9 (cao theo bề
-   rộng); phòng học nhúng full-width nên trên màn rộng khung Drive luôn thấp
-   hơn khung video. */
-.video-frame.drive-folder-mode{aspect-ratio:16/9;}
-.video-frame.drive-folder-mode iframe{width:100%;height:100%;border:0;}
-.video-frame.pdf-mode{aspect-ratio:16/9;}
-.video-frame.pdf-mode iframe{width:100%;height:100%;border:0;background:#fff;}
-/* Fallback khi video Drive không stream trực tiếp được (file quá lớn/bị chặn):
-   nhúng iframe preview của Drive trong khung 16:9 như player YouTube, KHÔNG
-   phóng to (không cảm giác video bị zoom). */
-.video-frame.drive-preview-mode{aspect-ratio:16/9;}
-.video-frame.drive-preview-mode iframe{
-  width:100%;
-  height:100%;
-  border:0;
-  background:#000;
-}
-/* Mobile: khung 16/9 chỉ cao ~215px nên lưới thư mục Drive quá chật — nâng tối
-   thiểu 320px. Chỉ áp cho thư mục, video vẫn giữ 16/9 thuần. */
-@media (max-width:768px){
-  .video-frame.drive-folder-mode{min-height:320px;}
-}
-/* Vimeo: khung 16:9 như player YouTube (không track "đã xem") */
-.video-frame.vimeo-mode{aspect-ratio:16/9;}
-.video-frame.vimeo-mode iframe{width:100%;height:100%;border:0;background:#000;}
-/* TikTok: khung 16:9 như player YouTube (không track "đã xem") */
-.video-frame.tiktok-mode{aspect-ratio:16/9;}
-.video-frame.tiktok-mode iframe{width:100%;height:100%;border:0;background:#000;}
-
-/* ===== NHÓM CHỦ ĐỀ trong mục lục "Video GV" (dropdown) ===== */
-.gv-group{border:1px solid var(--card-border);border-radius:12px;margin-bottom:6px;overflow:hidden;background:var(--card-bg);}
-.gv-group-head{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:800;color:#0f172a;cursor:pointer;user-select:none;background:var(--notice-bg);border-bottom:1px solid var(--card-border);}
-.gv-group-head:hover{filter:brightness(.97);}
-.gv-group-head:last-child{border-bottom:0;}
-.gv-group-caret{font-size:10px;color:#94a3b8;transition:transform .15s;}
-.gv-group-head.open .gv-group-caret{transform:rotate(90deg);color:#0d9488;}
-.gv-group-folder{color:#0d9488;font-size:12px;}
-.gv-group-title{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.gv-group-count{flex-shrink:0;font-size:10px;font-weight:700;color:#0d9488;background:rgba(13,148,136,.12);border-radius:999px;padding:3px 9px;}
-.gv-group-body{list-style:none;margin:0;padding:4px;}
-.gv-group-body .grammar-sidebar-item{margin:0 0 2px;padding:9px 12px;}
-.gv-empty{background:#f8fafc;border:1px dashed #dbe3f0;border-radius:14px;padding:34px 16px;text-align:center;color:#94a3b8;font-size:13px;line-height:1.7;}
-.gv-empty i{display:block;font-size:26px;margin-bottom:10px;color:#c7d2e8;}
-/* Khung player "Video GV" lúc CHƯA CHỌN video: hiện thông báo, không autoplay */
-.gv-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#94a3b8;font-weight:600;font-size:14px;text-align:center;padding:20px;background:#0f172a;border-radius:14px;}
-.gv-placeholder i{font-size:38px;color:#0d9488;}
-/* Foot của card giáo viên: nút Xem video trái - thống kê video/chủ đề phải */
-.gv-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+/* Card khóa video: thống kê video / chủ đề (nút Xem video mở Video Hub) */
 .gv-card-stats{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#64748b;white-space:nowrap}
 .gv-card-stats i{font-size:11px;color:#0891b2}
 </style>
@@ -357,14 +247,14 @@ body.dark-mode .subject-tab.active:hover{color:#fff;border-color:var(--tab);}
 /* ============================================================
    PHÒNG HỌC - LOGIC
    ------------------------------------------------------------
-   Dữ liệu (môn học / card / khóa video) nằm ở phonghoc-data.js.
-   File này chứa: render tabs/cards từ data + trình phát video
-   (YouTube API, Google Drive, PDF) + nhúng bài test (loadQuiz).
+   Dữ liệu (môn học / card) nằm ở phonghoc-data.js; card test + khóa video
+   tự đổ từ Supabase. File này chứa: render tabs/cards + nhúng bài test
+   (loadQuiz) + gắn link card video sang video-hub.html.
    ============================================================ */
 
 /* Báo chiều cao thật cho web chính để iframe #phongHocFrame co giãn theo nội dung,
    không còn cảnh hàng cuối bị nhảy khi môn có 4 hàng card.
-   Khi đang mở bài test/video thì KHÔNG đo: web chính đang ép khung về đúng 1 màn hình,
+   Khi đang mở bài test thì KHÔNG đo: web chính đang ép khung về đúng 1 màn hình,
    nếu tiếp tục báo chiều cao sẽ tạo vòng lặp co giãn làm bài test mất scroll. */
 var __phScrollLocked = false;
 var __phHeightRaf = null;
@@ -451,6 +341,13 @@ try {
 } catch (e) {}
 window.addEventListener('message', function(event) {
   if (!event.data) return;
+  if (event.data.type === 'VIDEO_HUB_TOAST') {
+    var videoFrame = document.getElementById("videoHubFrame");
+    if (videoFrame && event.source === videoFrame.contentWindow && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'LEARNHUB_TOAST', message: String(event.data.message || ''), options: event.data.options || {} }, '*');
+    }
+    return;
+  }
   if (event.data.type === 'PHONGHOC_REMEASURE') {
     notifyParentHeight();
     return;
@@ -461,12 +358,6 @@ window.addEventListener('message', function(event) {
   }
   if (event.data.type === 'LEARNHUB_USER') {
     window.learnHubUser = event.data.user;
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'LEARNHUB_REQUEST_WATCHED', uid: event.data.user && event.data.user.uid }, '*');
-    }
-  }
-  if (event.data.type === 'LEARNHUB_WATCHED_LIST') {
-    applyWatchedList(event.data.videoIds);
   }
   if (event.data.type === 'LEARNHUB_TEST_RESULT') {
     if (window.parent && window.parent !== window) {
@@ -519,7 +410,7 @@ function unlockPageScroll() {
   __phScrollLocked = false;
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
-  // Đóng bài/video: đo lại để web chính trả khung về đúng chiều cao danh sách môn.
+  // Đóng bài test: đo lại để web chính trả khung về đúng chiều cao danh sách môn.
   setTimeout(notifyParentHeight, 0);
   setTimeout(notifyParentHeight, 120);
 }
@@ -712,23 +603,61 @@ function loadQuiz(btn, link) {
 }
 
 function closeQuiz() {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = null;
   document.getElementById("quiz").innerHTML = "";
   document.querySelectorAll(".card").forEach(c => c.classList.remove("active-card"));
-  currentWatchKey = null;
-  var _mc = document.getElementById("markCompleteBtn");
-  if (_mc) _mc.style.display = "none";
   unlockPageScroll();
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ type: "UNLOCK_PAGE_SCROLL" }, "*");
     window.parent.postMessage({ type: "CLOSE_QUIZ_SCROLL_TOP" }, "*");
     try { window.parent.postMessage({ type: "phonghoc-title", title: "Phòng Học - LearnHub Platform" }, "*"); } catch (e) {}
   }
+}
+
+/* Mở Video Hub trong iframe toàn màn hình (giống bài test): khoá scroll trang
+   chính, có nút "Đóng video", và luôn mở đúng khóa video của card được bấm.
+   `embed=1` để Video Hub ẩn bộ chọn khóa — không cho đổi sang chủ đề khác
+   ngay trong trình phát; muốn xem chủ đề khác thì đóng ra bấm card khác. */
+function loadVideoHub(btn) {
+  var rel = btn && btn.getAttribute ? btn.getAttribute("data-video-hub") : "";
+  if (!rel) { console.warn("[loadVideoHub] missing link"); return; }
+  var safeLink = toAbsoluteUrl(rel);
+
+  document.querySelectorAll(".card").forEach(function (c) { c.classList.remove("active-card"); });
+  var card = btn && btn.closest ? btn.closest(".card") : null;
+  if (card) card.classList.add("active-card");
+
+  lockPageScroll();
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "LOCK_PAGE_SCROLL" }, getSiteOrigin());
+  }
+
+  document.getElementById("quiz").innerHTML =
+    '<div class="quiz-box" style="position:relative; width:100%; height:100vh; max-height:100vh; overflow:hidden; margin:0; padding:0; border-left:0; border-right:0; border-radius:0;">' +
+      '<iframe id="videoHubFrame" src="' + escHtml(safeLink) + '" style="width:100%; height:100%; border:0; outline:0; margin:0; padding:0; overscroll-behavior:contain;"></iframe>' +
+      '<div class="quiz-header" style="position:absolute; top:8px; right:8px; left:auto; width:auto; justify-content:flex-end; z-index:9999; pointer-events:auto; padding:0;">' +
+        '<button class="quiz-btn close-btn" onclick="closeVideoHub();">Đóng video</button>' +
+      '</div>' +
+    '</div>';
+
+  setTimeout(function() {
+    var q = document.getElementById("quiz");
+    if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 50);
+
+  var iframe = document.getElementById("videoHubFrame");
+  if (iframe) iframe.onload = function() {
+    try {
+      var dark = document.body.classList.contains("dark-mode");
+      iframe.contentWindow.postMessage({ type: "DARK_MODE", value: dark }, getSiteOrigin());
+    } catch (e) {}
+    var q = document.getElementById("quiz");
+    if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+}
+
+/* Video Hub dùng chung khung #quiz với bài test nên đóng y như bài test. */
+function closeVideoHub() {
+  closeQuiz();
 }
 
 /* ===== ESCAPE HELPER ===== */
@@ -819,9 +748,6 @@ function renderCard(c) {
   var btn;
   if (c.disabled) {
     btn = '<a class="btn disabled" href="#">Sắp ra mắt</a>';
-  } else if (c.action && c.action.type === "video") {
-    btn = '<a class="btn" href="#" onclick="openCourse(this,\'' + escJs(c.action.course) +
-      '\'); return false;">' + escHtml(c.btnLabel || "Xem video") + '</a>';
   } else if (c.action && c.action.url) {
     btn = '<a class="btn" href="#" onclick="loadQuiz(this,\'' + escJs(c.action.url) +
       '\'); return false;">' + escHtml(c.btnLabel || "Làm bài") + '</a>';
@@ -854,7 +780,7 @@ function buildNoticeHtml(s) {
   return "";
 }
 
-/* Cập nhật CHỈ khung thông báo của từng panel — giữ nguyên các card video đã đổ từ DB. */
+/* Cập nhật CHỈ khung thông báo của từng panel — giữ nguyên các card đã đổ từ DB. */
 function refreshNoticeBoxes() {
   var subjects = window.PHONGHOC_SUBJECTS || [];
   subjects.forEach(function (s) {
@@ -901,815 +827,6 @@ function renderPhongHoc() {
   if (typeof applyCardDominoEffect === "function") applyCardDominoEffect();
 }
 
-/* ============================================================
-   TRÌNH PHÁT VIDEO (mục lục sidebar + YouTube IFrame API)
-   ============================================================ */
-
-/* --- YouTube IFrame Player API: theo dõi tiến độ xem để tick "đã xem" ---
-   Chỉ video YouTube được track (xem >= 75% mới tính, lưu ID xuống DB).
-   Google Drive / PDF chỉ mở xem trực tiếp, không track. */
-var ytPlayer = null;
-var currentVideoId = null;
-var currentWatchKey = null;
-var watchProgressTimer = null;
-var watchedVideoIds = new Set();
-
-var __ytFallbackCb = null;
-function ensureYouTubeAPI(callback) {
-  __ytFallbackCb = callback;
-  if (window.YT && window.YT.Player) { __ytFallbackCb = null; callback(); return; }
-  if (!window.__ytApiLoading) {
-    window.__ytApiLoading = true;
-    var tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-  }
-  var prevReady = window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady = function() {
-    if (typeof prevReady === "function") prevReady();
-    if (window.__ytFallbackTimer) { clearTimeout(window.__ytFallbackTimer); window.__ytFallbackTimer = null; }
-    __ytFallbackCb = null;
-    callback();
-  };
-  if (!window.__ytFallbackTimer) {
-    window.__ytFallbackTimer = setTimeout(function() {
-      window.__ytFallbackTimer = null;
-      if (window.YT && window.YT.Player) return;
-      var cb = __ytFallbackCb;
-      __ytFallbackCb = null;
-      if (typeof cb === "function") cb();
-    }, 5000);
-  }
-}
-
-function createYTPlayer(elementId, videoId) {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = videoId;
-  var host = document.getElementById(elementId);
-  if (!host) return;
-  var frame = host.closest(".video-frame");
-  if (frame) frame.classList.add("yt-zoom");
-  if (!window.YT || !window.YT.Player) {
-    host.innerHTML = getYoutubeIframeHtml(getYoutubeEmbedUrl("https://www.youtube.com/watch?v=" + videoId));
-    return;
-  }
-  try {
-    ytPlayer = new YT.Player(elementId, {
-      videoId: videoId,
-      playerVars: { rel: 0 },
-      events: { onStateChange: onYTStateChange }
-    });
-  } catch (e) {
-    ytPlayer = null;
-    host.innerHTML = getYoutubeIframeHtml(getYoutubeEmbedUrl("https://www.youtube.com/watch?v=" + videoId));
-  }
-}
-
-function onYTStateChange(e) {
-  if (e.data === YT.PlayerState.PLAYING) {
-    startWatchTimer();
-  } else {
-    stopWatchTimer();
-  }
-}
-
-function startWatchTimer() {
-  stopWatchTimer();
-  watchProgressTimer = setInterval(checkWatchProgress, 1000);
-}
-
-function stopWatchTimer() {
-  if (watchProgressTimer) { clearInterval(watchProgressTimer); watchProgressTimer = null; }
-}
-
-function checkWatchProgress() {
-  if (!ytPlayer || !currentVideoId || watchedVideoIds.has(currentVideoId)) return;
-  var duration = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
-  var time = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
-  if (duration > 0 && time / duration >= 0.75) {
-    markVideoWatched(currentVideoId);
-  }
-}
-
-function markVideoWatched(videoId) {
-  watchedVideoIds.add(videoId);
-  var item = document.querySelector('.grammar-sidebar-item[data-video="' + videoId + '"]');
-  if (item) {
-    item.classList.add("watched");
-    if (!item.querySelector(".watched-tick")) {
-      var tick = document.createElement("i");
-      tick.className = "fas fa-check-circle watched-tick";
-      item.appendChild(tick);
-    }
-  }
-  updateWatchedCounter();
-  if (window.learnHubUser && window.learnHubUser.uid && window.parent && window.parent !== window) {
-    window.parent.postMessage({
-      type: "LEARNHUB_VIDEO_WATCHED",
-      uid: window.learnHubUser.uid,
-      videoId: videoId
-    }, "*");
-  }
-  var nowWatched = watchedVideoIds.has(currentWatchKey);
-  phongToast(nowWatched ? "Đã đánh dấu video đã xem" : "Đã huỷ đánh dấu video", { type: nowWatched ? "success" : "info", durationMs: 1600 });
-  updateMarkCompleteButton();
-}
-
-function setCurrentWatchKey(key, allowManual) {
-  currentWatchKey = key || null;
-  var btn = document.getElementById("markCompleteBtn");
-  if (!btn) return;
-  if (!currentWatchKey || !allowManual) {
-    btn.style.display = "none";
-    return;
-  }
-  btn.style.display = "";
-  updateMarkCompleteButton();
-}
-
-function updateMarkCompleteButton() {
-  var btn = document.getElementById("markCompleteBtn");
-  if (!btn || !currentWatchKey) return;
-  if (watchedVideoIds.has(currentWatchKey)) {
-    btn.textContent = "Huỷ đánh dấu";
-    btn.disabled = false;
-    btn.style.opacity = "1";
-    btn.style.cursor = "pointer";
-    btn.style.background = "#dc2626";
-  } else {
-    btn.textContent = "Đánh dấu hoàn thành";
-    btn.disabled = false;
-    btn.style.opacity = "1";
-    btn.style.cursor = "pointer";
-    btn.style.background = "#16a34a";
-  }
-}
-
-function markCurrentVideoWatched() {
-  if (!currentWatchKey) return;
-  var item = document.querySelector(".grammar-sidebar-item.active");
-  if (watchedVideoIds.has(currentWatchKey)) {
-    // Huỷ đánh dấu
-    watchedVideoIds.delete(currentWatchKey);
-    if (item) {
-      item.classList.remove("watched");
-      var tick = item.querySelector(".watched-tick");
-      if (tick) tick.remove();
-    }
-    updateWatchedCounter();
-    if (window.learnHubUser && window.learnHubUser.uid && window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: "LEARNHUB_VIDEO_UNWATCHED",
-        uid: window.learnHubUser.uid,
-        videoId: currentWatchKey
-      }, "*");
-    }
-  } else {
-    watchedVideoIds.add(currentWatchKey);
-    if (item) {
-      item.classList.add("watched");
-      if (!item.querySelector(".watched-tick")) {
-        var tick2 = document.createElement("i");
-        tick2.className = "fas fa-check-circle watched-tick";
-        item.appendChild(tick2);
-      }
-    }
-    updateWatchedCounter();
-    if (window.learnHubUser && window.learnHubUser.uid && window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: "LEARNHUB_VIDEO_WATCHED",
-        uid: window.learnHubUser.uid,
-        videoId: currentWatchKey
-      }, "*");
-    }
-  }
-  var nowWatched = watchedVideoIds.has(currentWatchKey);
-  phongToast(nowWatched ? "Đã đánh dấu video đã xem" : "Đã huỷ đánh dấu video", { type: nowWatched ? "success" : "info", durationMs: 1600 });
-  updateMarkCompleteButton();
-}
-
-function applyWatchedList(videoIds) {
-  watchedVideoIds = new Set(Array.isArray(videoIds) ? videoIds : []);
-  document.querySelectorAll(".grammar-sidebar-item[data-video]").forEach(function(li) {
-    var vid = li.getAttribute("data-video");
-    li.classList.toggle("watched", !!vid && watchedVideoIds.has(vid));
-    if (li.classList.contains("watched") && !li.querySelector(".watched-tick")) {
-      var tick = document.createElement("i");
-      tick.className = "fas fa-check-circle watched-tick";
-      li.appendChild(tick);
-    }
-    if (!li.classList.contains("watched")) {
-      var t = li.querySelector(".watched-tick");
-      if (t) t.remove();
-    }
-  });
-  document.querySelectorAll(".grammar-sidebar-item[data-watch-key]").forEach(function(li) {
-    var key = li.getAttribute("data-watch-key");
-    if (!key) return;
-    li.classList.toggle("watched", watchedVideoIds.has(key));
-    if (li.classList.contains("watched") && !li.querySelector(".watched-tick")) {
-      var tick2 = document.createElement("i");
-      tick2.className = "fas fa-check-circle watched-tick";
-      li.appendChild(tick2);
-    }
-    if (!li.classList.contains("watched")) {
-      var t2 = li.querySelector(".watched-tick");
-      if (t2) t2.remove();
-    }
-  });
-  updateWatchedCounter();
-  updateMarkCompleteButton();
-}
-
-function updateWatchedCounter() {
-  var sidebar = document.querySelector(".grammar-sidebar");
-  var counter = sidebar ? sidebar.querySelector(".watched-counter") : null;
-  if (!counter) return;
-  var total = 0;
-  var watched = 0;
-  sidebar.querySelectorAll(".grammar-sidebar-item[data-video]").forEach(function(li) {
-    total++;
-    var vid = li.getAttribute("data-video");
-    if (vid && watchedVideoIds.has(vid)) watched++;
-  });
-  counter.innerHTML = total ? 'Đã xem <b>' + watched + '</b>/' + total : "";
-}
-
-function initSidebarTicks() {
-  document.querySelectorAll(".grammar-sidebar-item[data-video]").forEach(function(li) {
-    if (!li.querySelector(".watched-tick")) {
-      var tick = document.createElement("i");
-      tick.className = "fas fa-check-circle watched-tick";
-      li.appendChild(tick);
-    }
-    var vid = li.getAttribute("data-video");
-    if (vid && watchedVideoIds.has(vid)) li.classList.add("watched");
-  });
-  updateWatchedCounter();
-}
-
-function switchSidebarVideo(item) {
-  var raw = item.getAttribute("data-video");
-  if (!raw) return;
-  var videoId = extractVideoId(raw);
-  setDriveFolderLink(null);
-  document.querySelectorAll(".grammar-sidebar-item").forEach(function(el) {
-    el.classList.remove("active");
-  });
-  item.classList.add("active");
-  setCurrentWatchKey(item.getAttribute("data-watch-key") || videoId, true);
-
-  /* Đang ở chế độ PDF/Drive -> dựng lại khung player */
-  var frame = document.querySelector(".video-frame");
-  if (frame && (frame.classList.contains("pdf-mode") || frame.classList.contains("drive-mode") || frame.classList.contains("drive-folder-mode") || frame.classList.contains("drive-preview-mode") || frame.classList.contains("vimeo-mode") || frame.classList.contains("tiktok-mode"))) {
-    if (ytPlayer && typeof ytPlayer.destroy === "function") {
-      try { ytPlayer.destroy(); } catch (e) {}
-    }
-    ytPlayer = null;
-    frame.classList.remove("pdf-mode", "drive-mode", "drive-folder-mode", "drive-preview-mode", "vimeo-mode", "tiktok-mode");
-    frame.style.aspectRatio = "";
-    frame.innerHTML = '<div id="ytPlayerHost"></div>';
-    currentVideoId = videoId;
-    ensureYouTubeAPI(function() { createYTPlayer("ytPlayerHost", videoId); });
-    return;
-  }
-
-  currentVideoId = videoId;
-  if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
-    ytPlayer.loadVideoById(videoId);
-  } else {
-    /* FIX: fallback iframe tĩnh (YouTube API không tải được) trước đây
-       chỉ đổi highlight mà không đổi video -> dựng lại player thủ công.
-       Nhánh này cũng xử lý lúc vừa thoát khỏi chế độ Drive/PDF. */
-    stopWatchTimer();
-    if (ytPlayer && typeof ytPlayer.destroy === "function") {
-      try { ytPlayer.destroy(); } catch (e) {}
-    }
-    ytPlayer = null;
-    if (frame) {
-      frame.style.aspectRatio = "";
-      // [FIX BUG #32] id riêng cho nhánh fallback (tránh trùng id ytPlayerHost trong source)
-      frame.innerHTML = '<div id="ytPlayerHostFb"></div>';
-      ensureYouTubeAPI(function() { createYTPlayer("ytPlayerHostFb", videoId); });
-    }
-  }
-}
-
-function switchSidebarPdf(item) {
-  var pdf = item.getAttribute("data-pdf");
-  if (!pdf) return;
-  document.querySelectorAll(".grammar-sidebar-item").forEach(function(el) {
-    el.classList.remove("active");
-  });
-  item.classList.add("active");
-  setCurrentWatchKey(null, false);
-  showPdfPlayer(pdf);
-}
-
-/* ===== GOOGLE DRIVE (video/tài liệu trong mục lục) ===== */
-
-/* Chấp nhận: link file /file/d/<ID>/view... , link ?id=<ID>,
-   link thư mục /drive/folders/<ID>, Google Docs/Sheets/Slides (/<loai>/d/<ID>),
-   hoặc ID trần */
-function getDriveFileId(url) {
-  if (!url) return "";
-  var s = String(url).trim();
-  var m = s.match(/\/(?:file|document|spreadsheets|presentation)\/d\/([\w-]+)/);
-  if (m && m[1]) return m[1];
-  m = s.match(/\/folders\/([\w-]+)/);
-  if (m && m[1]) return m[1];
-  m = s.match(/[?&]id=([\w-]+)/);
-  if (m && m[1]) return m[1];
-  if (/^[\w-]{20,}$/.test(s)) return s;
-  return "";
-}
-
-function getDriveEmbedUrl(url) {
-  var id = getDriveFileId(url);
-  if (!id) return url ? String(url).trim() : "";
-  var s = String(url);
-  /* Google Docs/Sheets/Slides -> nhúng preview chính chủ (docs.google.com) */
-  var dm = s.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
-  if (dm && dm[1] && dm[2]) {
-    return "https://docs.google.com/" + dm[1] + "/d/" + dm[2] + "/preview?usp=embed_googleplus";
-  }
-  /* Link thư mục -> dạng xem lưới để duyệt tài liệu trong iframe */
-  if (/\/folders\//.test(s)) {
-    return "https://drive.google.com/embeddedfolderview?id=" + id + "#grid";
-  }
-  return "https://drive.google.com/file/d/" + id + "/preview";
-}
-
-function getDriveStreamUrls(id) {
-  if (!id) return [];
-  /* drive.usercontent.google.com bỏ qua được màn cảnh báo "không quét được virus"
-     của Google với các file lớn (video buổi học thường khá nặng) tốt hơn hẳn
-     link uc?export=download cũ. Thử lần lượt nhiều biến thể link (thêm authuser
-     + uuid để làm mới token) vì Google hay từ chối link cũ/đã dùng, giảm tối đa
-     việc phải rơi xuống iframe preview. */
-  var rnd = Math.random().toString(36).slice(2);
-  return [
-    "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t&authuser=0&uuid=" + rnd,
-    "https://drive.google.com/uc?export=download&id=" + id + "&confirm=t&authuser=0&uuid=" + rnd,
-    "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"
-  ];
-}
-
-/* Nút "Mở thư mục Drive" ở thanh trên player: chỉ hiện khi đang xem thư mục
-   Drive (drive-folder-mode) để mở song song 1 tab khác. url = null -> ẩn nút. */
-function setDriveFolderLink(url) {
-  // [FIX BUG #32] Dùng class để tìm nút trong panel đang hiển thị (id từng bị trùng)
-  var btn = document.querySelector(".open-drive-btn") || document.getElementById("driveFolderOpenBtn");
-  if (!btn) return;
-  if (url) {
-    btn.href = String(url);
-    btn.style.display = "";
-  } else {
-    btn.removeAttribute("href");
-    btn.style.display = "none";
-  }
-}
-
-function showDrivePlayer(driveUrl) {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = null;
-  setDriveFolderLink(null);
-  var frame = document.querySelector(".video-frame");
-  if (!frame) return;
-  frame.style.aspectRatio = "";
-  var isFolder = /\/folders\//.test(String(driveUrl || ""));
-  var isGoogleDoc = /docs\.google\.com\/(document|spreadsheets|presentation)\/d\//.test(String(driveUrl || ""));
-  frame.classList.remove("pdf-mode", "drive-mode", "drive-folder-mode", "drive-preview-mode", "vimeo-mode", "tiktok-mode", "yt-zoom");
-
-  /* Link thư mục / Google Docs, Sheets, Slides -> dạng xem lưới / preview để
-     duyệt tài liệu trong khung 16:9 (không phải file video nên skip stream) */
-  if (isFolder || isGoogleDoc) {
-    frame.classList.add("drive-folder-mode");
-    frame.innerHTML =
-      '<iframe src="' + escHtml(getDriveEmbedUrl(driveUrl)) +
-      '" title="Google Drive" allow="autoplay; encrypted-media" allowfullscreen="true"></iframe>';
-    setDriveFolderLink(isFolder ? driveUrl : null);
-    return;
-  }
-
-  /* Video file -> phát thẳng bằng <video> HTML5. Khung tự co đúng TỈ LỆ THẬT của
-     file sau khi đọc metadata: video hiện to, đầy khung, không viền đen, không bị
-     cắt/zoom. File chuẩn 16:9 thì khung y hệt player YouTube; file tỉ lệ khác thì
-     hiện tự nhiên như VLC (không bóp méo). */
-  frame.classList.add("drive-mode");
-  var video = document.createElement("video");
-  video.className = "drive-video";
-  video.controls = true;
-  video.playsInline = true;
-  video.preload = "metadata";
-  video.setAttribute("title", "Google Drive");
-  video.onloadedmetadata = function() {
-    if (video.videoWidth && video.videoHeight && frame) {
-      frame.style.aspectRatio = video.videoWidth / video.videoHeight;
-    }
-  };
-
-  var streamUrls = getDriveStreamUrls(getDriveFileId(driveUrl));
-  var attempt = 0;
-  video.onerror = function() {
-    attempt++;
-    if (attempt < streamUrls.length) {
-      /* Thử link stream tiếp theo trước khi bỏ cuộc + rơi fallback */
-      video.src = streamUrls[attempt];
-      video.load();
-      return;
-    }
-    /* Fallback: vẫn hiển thị KHUNG 16:9 như YouTube (không phải dạng cao),
-       iframe preview của Drive được phóng to (scale) để thanh header + viền đen
-       thừa trôi ra ngoài, phần video lấp đầy khung cho giống player YouTube. */
-    frame.style.aspectRatio = "";
-    frame.classList.remove("drive-mode");
-    frame.classList.add("drive-preview-mode");
-    frame.innerHTML =
-      '<iframe src="' + escHtml(getDriveEmbedUrl(driveUrl)) +
-      '" title="Google Drive" allow="autoplay; encrypted-media" allowfullscreen="true"></iframe>';
-  };
-  video.src = streamUrls[0];
-  frame.innerHTML = "";
-  frame.appendChild(video);
-}
-
-function switchSidebarDrive(item) {
-  var drive = item.getAttribute("data-drive");
-  if (!drive) return;
-  document.querySelectorAll(".grammar-sidebar-item").forEach(function(el) {
-    el.classList.remove("active");
-  });
-  item.classList.add("active");
-  setCurrentWatchKey(item.getAttribute("data-watch-key") || drive, true);
-  showDrivePlayer(drive);
-}
-
-function getPdfEmbedUrl(url) {
-  if (!url) return "";
-  var m = String(url).match(/\/file\/d\/([^/?#]+)/);
-  if (m && m[1]) return "https://drive.google.com/file/d/" + m[1] + "/preview";
-  return url;
-}
-
-function showPdfPlayer(pdfUrl) {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = null;
-  setDriveFolderLink(null);
-var frame = document.querySelector(".video-frame");
-  if (!frame) return;
-  frame.style.aspectRatio = "";
-  frame.classList.add("pdf-mode");
-  frame.classList.remove("drive-mode", "drive-folder-mode", "drive-preview-mode", "vimeo-mode", "tiktok-mode", "yt-zoom");
-  frame.innerHTML = '<iframe src="' + escHtml(getPdfEmbedUrl(pdfUrl)) + '" title="Tài liệu PDF"></iframe>';
-}
-
-/* Chấp nhận cả ID YouTube lẫn link đầy đủ (watch/youtu.be/shorts/embed) */
-function extractVideoId(v) {
-  var s = String(v == null ? "" : v).trim();
-  if (/^[\w-]{11}$/.test(s)) return s;
-  var embed = getYoutubeEmbedUrl(s);
-  var m = embed && embed.match(/\/embed\/([\w-]+)$/);
-  return m ? m[1] : s;
-}
-
-function getYoutubeEmbedUrl(url) {
-  try {
-    const parsed = new URL(url);
-    let videoId = "";
-
-    if (parsed.hostname.includes("youtu.be")) {
-      videoId = parsed.pathname.slice(1);
-    } else if (parsed.hostname.includes("youtube.com")) {
-      if (parsed.pathname.startsWith("/shorts/")) {
-        videoId = parsed.pathname.split("/")[2] || "";
-      } else if (parsed.pathname.startsWith("/embed/")) {
-        videoId = parsed.pathname.split("/")[2] || "";
-      } else {
-        videoId = parsed.searchParams.get("v") || "";
-      }
-    }
-
-    if (!videoId) {
-      return "";
-    }
-
-    return `https://www.youtube.com/embed/${videoId}`;
-  } catch {
-    return "";
-  }
-}
-
-function getYoutubeIframeHtml(embedUrl) {
-  return `
-    <iframe
-      src="${embedUrl}"
-      title="Video"
-      frameborder="0"
-      allowfullscreen="true"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share">
-    </iframe>
-  `;
-}
-
-/* ============================================================
-   MỞ KHÓA VIDEO (đọc nội dung từ window.VIDEO_COURSES)
-   ============================================================ */
-function openCourse(el, courseId) {
-  document.querySelectorAll(".card").forEach(c => c.classList.remove("active-card"));
-  var card = el ? el.closest(".card") : null;
-  if (card) card.classList.add("active-card");
-
-  lockPageScroll();
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({ type: "LOCK_PAGE_SCROLL" }, "*");
-  }
-
-  var courses = window.VIDEO_COURSES || [];
-  var course = null;
-  for (var i = 0; i < courses.length; i++) {
-    if (courses[i].id === courseId) { course = courses[i]; break; }
-  }
-  if (!course) {
-    if (window.lhToast) lhToast("Không tìm thấy khóa học video: " + courseId, 'error');
-    return;
-  }
-
-  var mathCls = course.math ? " math-sidebar-item" : "";
-  var itemsHtml = "";
-  var firstItem = null;
-
-  (course.items || []).forEach(function(it, idx) {
-    var activeCls = idx === 0 ? " active" : "";
-    if (it.pending) {
-      itemsHtml +=
-        '<li class="grammar-sidebar-item' + mathCls + ' math-pending"><i class="fas fa-hourglass-half"></i> ' +
-        escHtml(it.label) + '<span class="math-pending-tag">Chưa có video</span></li>';
-      return;
-    }
-    if (it.video) {
-      itemsHtml +=
-        '<li class="grammar-sidebar-item' + mathCls + activeCls + '" data-video="' + escHtml(it.video) +
-        '" data-watch-key="' + escHtml(extractVideoId(it.video)) + '" onclick="switchSidebarVideo(this)"><i class="fas fa-play-circle"></i> ' + escHtml(it.label) + '</li>';
-    } else if (it.pdf) {
-      itemsHtml +=
-        '<li class="grammar-sidebar-item' + mathCls + activeCls + '" data-pdf="' + escHtml(it.pdf) +
-        '" data-watch-key="" onclick="switchSidebarPdf(this)"><i class="fas fa-file-pdf"></i> ' + escHtml(it.label) + '</li>';
-    } else if (it.drive) {
-      itemsHtml +=
-        '<li class="grammar-sidebar-item' + mathCls + activeCls + '" data-drive="' + escHtml(it.drive) +
-        '" data-watch-key="' + escHtml(it.drive) + '" onclick="switchSidebarDrive(this)"><i class="fas ' +
-        (/folders\//.test(String(it.drive || "")) ? "fa-folder-open" : "fa-file-video") +
-        '"></i> ' + escHtml(it.label) + '</li>';
-    } else {
-      return;
-    }
-    if (idx === 0) firstItem = it;
-  });
-
-  document.getElementById("quiz").innerHTML =
-    '<div class="video-box">' +
-      '<div class="video-topbar">' +
-        '<a id="grammarDriveFolderOpenBtn" class="quiz-btn open-drive-btn" target="_blank" rel="noopener" style="display:none">' +
-          '<i class="fas fa-folder-open"></i> Mở thư mục Drive' +
-        '</a>' +
-        '<button class="quiz-btn mark-complete-btn" id="markCompleteBtn" style="display:none;background:#16a34a;color:#fff;margin-right:6px;" onclick="markCurrentVideoWatched();">Đánh dấu hoàn thành</button>' +
-        '<button class="quiz-btn close-btn" onclick="closeQuiz();">Đóng video</button>' +
-      '</div>' +
-      '<div class="grammar-player-content">' +
-        '<div class="video-frame">' +
-          '<div id="quizYtPlayerHost"></div>' + // [FIX BUG #32] id riêng cho player trong quiz
-        '</div>' +
-        '<div class="grammar-sidebar">' +
-          '<div class="grammar-sidebar-header">Mục lục<span class="watched-counter"></span></div>' +
-          '<ul class="grammar-sidebar-list">' + itemsHtml + '</ul>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-
-  initSidebarTicks();
-
-  if (firstItem && firstItem.pdf) {
-    setCurrentWatchKey(null, false);
-    showPdfPlayer(firstItem.pdf);
-  } else if (firstItem && firstItem.drive) {
-    setCurrentWatchKey(firstItem.drive, true);
-    showDrivePlayer(firstItem.drive);
-  } else if (firstItem && firstItem.video) {
-    var firstVideoId = extractVideoId(firstItem.video);
-    setCurrentWatchKey(firstVideoId, true);
-    ensureYouTubeAPI(function() { createYTPlayer("quizYtPlayerHost", firstVideoId); });
-  } else {
-    setCurrentWatchKey(null, false);
-  }
-
-  setTimeout(function() {
-    var q = document.getElementById("quiz");
-    if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 50);
-}
-
-/* ============================================================
-   VIDEO GIÁO VIÊN (tab "Video GV" — dữ liệu từ Supabase, do GV đăng)
-   ============================================================ */
-
-/* Phân loại link chấp nhận: YouTube / Vimeo / TikTok / Google Drive */
-function detectPlayerType(url) {
-  var s = String(url || "").trim();
-  if (!s) return "other";
-  if (/drive\.google\.com|docs\.google\.com/.test(s)) return "drive";
-  if (/youtube\.com|youtu\.be|^[\w-]{11}$/.test(s)) return "youtube";
-  if (/vimeo\.com/.test(s)) return "vimeo";
-  if (/tiktok\.com/.test(s)) return "tiktok";
-  return "other";
-}
-
-/* Loại 1 dòng card: "document" (tài liệu Drive) hay "video" */
-function gvKind(c) {
-  return (String((c && c.video_type) || "").trim() || "video") === "document" ? "document" : "video";
-}
-
-/* Đếm tách video / tài liệu trong 1 nhóm */
-function gvCountText(items) {
-  var v = 0, d = 0;
-  (items || []).forEach(function(c) { if (gvKind(c) === "document") d++; else v++; });
-  var parts = [];
-  if (v) parts.push(v + " video");
-  if (d) parts.push(d + " tài liệu");
-  return parts.join(" · ") || "0 video";
-}
-
-function getVimeoEmbedUrl(url) {
-  var s = String(url || "").trim();
-  var m = s.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  var id = m && m[1];
-  if (!id) return s;
-  return "https://player.vimeo.com/video/" + id + "?dnt=1&title=0&byline=0&portrait=0";
-}
-
-function showVimeoPlayer(vimeoUrl) {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = null;
-  setDriveFolderLink(null);
-  var frame = document.querySelector(".video-frame");
-  if (!frame) return;
-  frame.style.aspectRatio = "";
-  frame.classList.add("vimeo-mode");
-  frame.classList.remove("pdf-mode", "drive-mode", "drive-folder-mode", "drive-preview-mode", "tiktok-mode", "yt-zoom");
-  frame.innerHTML =
-    '<iframe src="' + escHtml(getVimeoEmbedUrl(vimeoUrl)) +
-    '" title="Vimeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="true"></iframe>';
-}
-
-function getTikTokEmbedUrl(url) {
-  var s = String(url || "").trim();
-  var m = s.match(/\/video\/(\d+)/);
-  var id = m && m[1];
-  if (!id) return s;
-  return "https://www.tiktok.com/player/v1/" + id + "?autoplay=0&music_info=0&description_show=0&rel=0";
-}
-
-/* TikTok: nhúng player chính thức bằng iframe. Video TikTok dọc nên khung giữ
-   tỉ lệ 16:9 như YouTube nhưng player tự đặt video giữa khung (không track "đã xem"). */
-function showTikTokPlayer(tiktokUrl) {
-  stopWatchTimer();
-  if (ytPlayer && typeof ytPlayer.destroy === "function") {
-    try { ytPlayer.destroy(); } catch (e) {}
-  }
-  ytPlayer = null;
-  currentVideoId = null;
-  setDriveFolderLink(null);
-  var frame = document.querySelector(".video-frame");
-  if (!frame) return;
-  frame.style.aspectRatio = "";
-  frame.classList.add("tiktok-mode");
-  frame.classList.remove("pdf-mode", "drive-mode", "drive-folder-mode", "drive-preview-mode", "vimeo-mode", "yt-zoom");
-  frame.innerHTML =
-    '<iframe src="' + escHtml(getTikTokEmbedUrl(tiktokUrl)) +
-    '" title="TikTok" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share" allowfullscreen="true"></iframe>';
-}
-
-/* Điều hướng item "Video GV": YouTube giữ nguyên cơ chế track "đã xem",
-   còn Vimeo/TikTok/Drive mở trực tiếp (không track — giống Drive/PDF hiện tại). */
-function switchSidebarGv(item) {
-  var type = item.getAttribute("data-gv");
-  if (type === "youtube") {
-    switchSidebarVideo(item);
-    return;
-  }
-  var url = item.getAttribute("data-gv-url");
-  if (!url) return;
-  document.querySelectorAll(".grammar-sidebar-item").forEach(function(el) {
-    el.classList.remove("active");
-  });
-  item.classList.add("active");
-  if (type === "vimeo" || type === "tiktok" || type === "drive") {
-    setCurrentWatchKey(item.getAttribute("data-watch-key") || url, true);
-  } else {
-    setCurrentWatchKey(null, false);
-  }
-  if (type === "vimeo") showVimeoPlayer(url);
-  else if (type === "tiktok") showTikTokPlayer(url);
-  else if (type === "drive") showDrivePlayer(url);
-}
-
-function gvPlaceholderHtml() {
-  return '<div class="gv-placeholder"><i class="fa-solid fa-circle-play"></i><span>Chưa chọn video — mở một chủ đề trong mục lục bên cạnh để xem video</span></div>';
-}
-
-/* Đổ card video giáo viên vào GRID MÔN HỌC sẵn có (không tạo tab riêng).
-   Mỗi card = 1 (subject, card_title) do giáo viên đặt tên (vd: "Tổng ôn tiếng anh"). */
-function seedGvVideoTab(data, order) {
-  if (!data) return;
-  var staticOrder = (window.PHONGHOC_SUBJECTS || []).map(function(s) { return s.name; });
-  var indexOf = function(n) { return staticOrder.indexOf(n); };
-  var names = (order && order.length ? order : Object.keys(data))
-    .filter(function(n) { return data[n] && data[n].length; })
-    .sort(function(a, b) {
-      var ia = indexOf(a), ib = indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b, "vi");
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-
-  names.forEach(function(n) {
-    var s = null;
-    (window.PHONGHOC_SUBJECTS || []).forEach(function(x) { if (x.name === n) s = x; });
-    var panel = s ? document.getElementById(s.id) : null;
-    var grid = panel ? panel.querySelector(".grid") : null;
-    if (!grid) return;
-
-    var icon = (s && s.icon) || "fa-chalkboard-teacher";
-    var color = (s && s.cardColor) || (s && s.tabColor) || "#0d9488";
-
-    var byCard = {};
-    var cardOrder = [];
-    (data[n] || []).forEach(function(c) {
-      var ct = String(c.card_title || "").trim() || "Video";
-      if (!byCard[ct]) { byCard[ct] = []; cardOrder.push(ct); }
-      byCard[ct].push(c);
-    });
-    cardOrder.sort(function(a, b) { return a.localeCompare(b, "vi"); });
-
-    cardOrder.forEach(function(ct) {
-      var key = n + "§" + ct;
-      // [FIX BUG #17] Không nhét card_title vào CSS selector (tiêu đề chứa "/\ hoặc "
-      // làm querySelector throw -> dừng render thẻ Video GV). So khớp qua dataset thay thế.
-      var existed = false;
-      for (var ci = 0; ci < grid.children.length; ci++) {
-        if (grid.children[ci].dataset && grid.children[ci].dataset.gvCard === key) { existed = true; break; }
-      }
-      if (existed) return;
-      var cards = byCard[ct];
-      var groupNames = [];
-      cards.forEach(function(c) {
-        var g = String(c.group_name || "").trim() || "Chung";
-        if (groupNames.indexOf(g) === -1) groupNames.push(g);
-      });
-      var cardDesc = "";
-      for (var di = 0; di < cards.length; di++) {
-        if (String(cards[di].card_description || "").trim()) { cardDesc = cards[di].card_description; break; }
-      }
-      if (!cardDesc) cardDesc = "Khóa video tổng hợp của giáo viên — bấm Xem video để bắt đầu.";
-      grid.insertAdjacentHTML("beforeend",
-        '<div class="card" data-gv-card="' + escHtml(key) + '">' +
-          '<div class="card-color-bar"></div>' +
-          '<div class="card-body">' +
-            '<div class="card-top">' +
-              '<div class="card-icon" style="background:' + escHtml(color) + '"><i class="fas ' + escHtml(icon) + '"></i></div>' +
-              '<h3>' + escHtml(ct) + '</h3>' +
-'<span class="status done"></span>' +
-            '</div>' +
-            '<p class="card-desc">' + escHtml(cardDesc) + '</p>' +
-            '<div class="gv-card-foot">' +
-              '<a class="btn" href="#" onclick="openGvSubject(this,\'' + escJs(n) + '\',\'' + escJs(ct) + '\'); return false;">Xem video</a>' +
-              '<span class="gv-card-stats"><i class="fa-solid fa-video"></i> ' + gvCountText(cards) + '<i class="fa-solid fa-folder" style="margin-left:8px"></i> ' + groupNames.length + ' chủ đề</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>');
-    });
-  });
-
-  if (typeof applyCardDominoEffect === "function") applyCardDominoEffect();
-}
-
 /* Hằng origin chuẩn của hệ thống (khớp domain deploy) */
 var MAIN_SITE_ORIGIN = "https://learnhubpf.pages.dev";
 function getSiteOrigin() {
@@ -1745,7 +862,7 @@ function mergeDbTestCards(list) {
     // URL mở bài làm tuyệt đối theo domain deployment
     var origin = getSiteOrigin();
     var engine = "filetest.html";
-    var url = origin + "/pages/cauhoi/" + engine + "?de=" + encodeURIComponent(de);
+    var url = origin + "/pages/features/" + engine + "?de=" + encodeURIComponent(de);
     // Link chia sẻ copyLink tuyệt đối chuẩn domain
     var copyLink = origin + "/?open=phong-hoc&de=" + encodeURIComponent(de);
     var done = !!t.is_complete;
@@ -1754,9 +871,7 @@ function mergeDbTestCards(list) {
     // Quyền cao nhất: giáo viên bật "Hoàn thành" VÀ thời điểm hiện tại nằm trong khoảng mở đề.
     var canOpen = done && isTestInTimeWindow(startAt, endAt);
     window.__testCardMap[de] = { url: url, subjectId: s.id, done: done, start_at: startAt, end_at: endAt, canOpen: canOpen };
-    /* Card test luôn đứng trước card video GV: nếu video đã render thì chèn
-       ngay trước card video đầu tiên, nếu chưa có video thì append như cũ. */
-    var videoAnchor = grid.querySelector('.card[data-gv-card]');
+    /* Card test luôn append sau các card tĩnh (nếu có). */
     var testCardHtml =
       '<div class="card" data-test-card="' + escHtml(key) + '">' +
         '<div class="card-color-bar"></div>' +
@@ -1778,121 +893,105 @@ function mergeDbTestCards(list) {
           '</div>' +
         '</div>' +
       '</div>';
-      if (videoAnchor) videoAnchor.insertAdjacentHTML("beforebegin", testCardHtml);
-      else grid.insertAdjacentHTML("beforeend", testCardHtml);
-    });
+    grid.insertAdjacentHTML("beforeend", testCardHtml);
+  });
   if (typeof applyCardDominoEffect === "function") applyCardDominoEffect();
 }
 
-function openGvSubject(el, subjectName, cardTitle) {
-  document.querySelectorAll(".card").forEach(function(c) { c.classList.remove("active-card"); });
-  var card = el && el.closest ? el.closest(".card") : null;
-  if (card) card.classList.add("active-card");
-  setCurrentWatchKey(null, false);
+/* Đổ card KHÓA VIDEO từ database (video_cards) vào GRID MÔN HỌC.
+   Mỗi card_title = 1 khóa; nút "Xem video" mở trang xem standalone
+   pages/features/video-hub.html (player + tiến độ nằm ở đó, không nhúng vào đây). */
+function videoHubCardHref(subjectName, cardTitle) {
+  /* Đường dẫn tính từ gốc site — toAbsoluteUrl() ghép với origin chứ không phải
+     thư mục hiện tại, nên phải có /pages/features/ ở đầu. */
+  return "/pages/features/video-hub.html?embed=1&subject=" + encodeURIComponent(subjectName) +
+    "&card=" + encodeURIComponent(cardTitle);
+}
 
-  lockPageScroll();
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({ type: "LOCK_PAGE_SCROLL" }, "*");
-  }
+function mergeDbVideoCards(bySubject) {
+  if (!bySubject) return;
+  window.__videoCardKeys = window.__videoCardKeys || {};
+  var subjects = window.PHONGHOC_SUBJECTS || [];
 
-  var data = window.__gvData || {};
-  var all = data[subjectName] || [];
-  var cards = all.filter(function(c) { return String(c.card_title || "").trim() === cardTitle; });
-  if (!cards.length) {
-    if (window.lhToast) lhToast("Chưa có video trong card này", "error");
-    return;
-  }
+  Object.keys(bySubject).forEach(function (subjectName) {
+    var rows = (bySubject[subjectName] || []).filter(function (c) {
+      return c && String(c.video_url || "").trim();
+    });
+    if (!rows.length) return;
 
-  var groups = [];
-  var byGroup = {};
-  cards.forEach(function(c) {
-    var g = String(c.group_name || "").trim() || "Chung";
-    if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
-    byGroup[g].push(c);
+    var s = null;
+    subjects.forEach(function (x) {
+      if (x.name === String(subjectName || "").trim()) s = x;
+    });
+    if (!s) return;
+
+    var grid = document.getElementById(s.id) ? document.getElementById(s.id).querySelector(".grid") : null;
+    if (!grid) return;
+
+    /* Gom các dòng video theo card_title (mỗi khóa = 1 card). */
+    var order = [];
+    var groups = {};
+    rows.forEach(function (c) {
+      var title = String(c.card_title || "").trim() || "Video";
+      if (!groups[title]) { groups[title] = []; order.push(title); }
+      groups[title].push(c);
+    });
+
+    order.forEach(function (title) {
+      var list = groups[title];
+      var key = String(subjectName).trim() + "§" + title;
+      if (window.__videoCardKeys[key]) return;
+      window.__videoCardKeys[key] = true;
+
+      var des = "";
+      list.forEach(function (c) {
+        if (!des) des = String(c.card_description || "").trim();
+      });
+
+      var chapterKeys = {};
+      var groupNames = [];
+      list.forEach(function (c) {
+        var g = String(c.group_name || "").trim() || "Chung";
+        if (!chapterKeys[g]) { chapterKeys[g] = true; groupNames.push(g); }
+      });
+      var videoCount = 0, docCount = 0;
+      list.forEach(function (c) {
+        var kind = String(c.video_type || "").toLowerCase();
+        var isDoc = kind === "document" || /\.(pdf|docx?|pptx?|xlsx?)([?#]|$)/i.test(String(c.video_url || ""));
+        if (isDoc) docCount++; else videoCount++;
+      });
+      var countParts = [];
+      if (videoCount) countParts.push(videoCount + " video");
+      if (docCount) countParts.push(docCount + " tài liệu");
+      var countText = countParts.join(" · ") || "0 video";
+
+      var color = s.cardColor || s.tabColor || "#0891b2";
+      var icon = s.icon || "fa-chalkboard-teacher";
+      var href = videoHubCardHref(String(subjectName).trim(), title);
+      var videoCardHtml =
+        '<div class="card" data-video-card="' + escHtml(key) + '">' +
+          '<div class="card-color-bar"></div>' +
+          '<div class="card-body">' +
+            '<div class="card-top">' +
+              '<div class="card-icon" style="background:' + escHtml(color) + '"><i class="fas ' + escHtml(icon) + '"></i></div>' +
+              '<h3>' + escHtml(title) + '</h3>' +
+              '<span class="status video"></span>' +
+            '</div>' +
+            '<p class="card-desc">' + escHtml(des || "Khóa video tổng hợp của giáo viên — bấm Xem video để bắt đầu.") + '</p>' +
+            '<div class="btn-row">' +
+              '<a class="btn" href="#" data-video-hub="' + escHtml(href) + '" onclick="loadVideoHub(this); return false;">Xem video</a>' +
+              '<span class="gv-card-stats">' +
+                '<i class="fas fa-video"></i>' + escHtml(countText) +
+                '<i class="fas fa-folder"></i>' + groupNames.length + ' chủ đề' +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      grid.insertAdjacentHTML("beforeend", videoCardHtml);
+    });
   });
 
-  // Toàn bộ dropdown CHỦ ĐỀ đóng sẵn (accordion); khung video hiện thông báo.
-  var groupsHtml = groups.map(function(g) {
-    var items = byGroup[g];
-    var itemsHtml = items.map(function(c) {
-      var url = String(c.video_url || "").trim();
-      var type = detectPlayerType(url);
-      var title = c.title || "Video";
-      if (type === "youtube") {
-        return '<li class="grammar-sidebar-item" data-gv="youtube" data-video="' + escHtml(extractVideoId(url)) + '" data-watch-key="' + escHtml(extractVideoId(url)) + '" data-gv-url="' + escHtml(url) + '" onclick="switchSidebarGv(this)"><i class="fas fa-play-circle"></i> ' + escHtml(title) + '</li>';
-      }
-      if (type === "vimeo") {
-        return '<li class="grammar-sidebar-item" data-gv="vimeo" data-watch-key="' + escHtml(url) + '" data-gv-url="' + escHtml(url) + '" onclick="switchSidebarGv(this)"><i class="fa-brands fa-vimeo"></i> ' + escHtml(title) + '</li>';
-      }
-      if (type === "tiktok") {
-        return '<li class="grammar-sidebar-item" data-gv="tiktok" data-watch-key="' + escHtml(url) + '" data-gv-url="' + escHtml(url) + '" onclick="switchSidebarGv(this)"><i class="fa-brands fa-tiktok"></i> ' + escHtml(title) + '</li>';
-      }
-      if (type === "drive") {
-        var isFolder = /folders\//.test(url);
-        var gvIcon = isFolder ? "fa-folder" : (gvKind(c) === "document" ? "fa-file-lines" : "fa-file-video");
-        return '<li class="grammar-sidebar-item" data-gv="drive" data-watch-key="' + escHtml(url) + '" data-gv-url="' + escHtml(url) + '" onclick="switchSidebarGv(this)"><i class="fas ' + gvIcon + '"></i> ' + escHtml(title) + '</li>';
-      }
-      return '<li class="grammar-sidebar-item math-pending"><i class="fas fa-circle-question"></i> ' + escHtml(title) + '<span class="math-pending-tag">Không hỗ trợ</span></li>';
-    }).join("");
-    return (
-      '<div class="gv-group">' +
-        '<div class="gv-group-head">' +
-          '<i class="fa-solid fa-chevron-right gv-group-caret"></i>' +
-          '<i class="fa-solid fa-folder gv-group-folder"></i>' +
-          '<span class="gv-group-title">' + escHtml(g) + '</span>' +
-          '<span class="gv-group-count">' + gvCountText(items) + '</span>' +
-        '</div>' +
-        '<ul class="gv-group-body" style="display:none">' + itemsHtml + '</ul>' +
-      '</div>'
-    );
-  }).join("");
-
-  var listId = "gvSidebarList";
-  document.getElementById("quiz").innerHTML =
-    '<div class="video-box">' +
-      '<div class="video-topbar">' +
-        '<a id="gvDriveFolderOpenBtn" class="quiz-btn open-drive-btn" target="_blank" rel="noopener" style="display:none">' +
-          '<i class="fas fa-folder-open"></i> Mở thư mục Drive' +
-        '</a>' +
-        '<button class="quiz-btn mark-complete-btn" id="markCompleteBtn" style="display:none;background:#16a34a;color:#fff;margin-right:6px;" onclick="markCurrentVideoWatched();">Đánh dấu hoàn thành</button>' +
-        '<button class="quiz-btn close-btn" onclick="closeQuiz();">Đóng video</button>' +
-      '</div>' +
-      '<div class="grammar-player-content">' +
-        '<div class="video-frame">' + gvPlaceholderHtml() + '</div>' +
-        '<div class="grammar-sidebar">' +
-          '<div class="grammar-sidebar-header">' + escHtml(cardTitle) + '<span class="watched-counter"></span></div>' +
-          '<ul class="grammar-sidebar-list" id="' + listId + '">' + groupsHtml + '</ul>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-
-  var listEl = document.getElementById(listId);
-  if (listEl) {
-    listEl.querySelectorAll(".gv-group-head").forEach(function(hd) {
-      hd.addEventListener("click", function() {
-        var group = hd.parentNode;
-        var body = group.querySelector(".gv-group-body");
-        if (!body) return;
-        var open = body.style.display !== "none";
-        listEl.querySelectorAll(".gv-group-head").forEach(function(other) {
-          var ob = other.parentNode.querySelector(".gv-group-body");
-          if (ob) ob.style.display = "none";
-          other.classList.remove("open");
-        });
-        if (!open) {
-          body.style.display = "";
-          hd.classList.add("open");
-        }
-      });
-    });
-  }
-
-  initSidebarTicks();
-
-  setTimeout(function() {
-    var q = document.getElementById("quiz");
-    if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 50);
+  if (typeof applyCardDominoEffect === "function") applyCardDominoEffect();
 }
 
 /* ===== KHỞI TẠO RENDER ===== */
@@ -1908,7 +1007,7 @@ if (document.readyState === "loading") {
 
 <!-- Dữ liệu môn học + màu toàn cục (1 nguồn duy nhất) -->
 <script src="../../scripts/features/subjects-data.js"></script>
-<!-- Dữ liệu phòng học: sửa file này khi thêm/sửa môn học, card, khóa video -->
+<!-- Dữ liệu phòng học: sửa file này khi thêm/sửa môn học, card -->
 <script src="../../scripts/features/phonghoc-data.js"></script>
 
 <script>
@@ -1941,7 +1040,7 @@ function applySubjectNotices(map) {
   if (typeof refreshNoticeBoxes === "function") refreshNoticeBoxes();
 }
 
-/* Chỉ check session 1 lần cho cả 4 khối dữ liệu bên dưới;
+/* Chỉ check session 1 lần cho cả 3 khối dữ liệu bên dưới;
    guest -> hiện popup dùng chung rồi dừng trước mọi RPC/realtime. */
 const phongHocSessionPromise = supabase.auth.getSession()
   .then(function (r) { return r && r.data && r.data.session; })
@@ -1988,30 +1087,6 @@ var subjectNoticesChannel = null;
   window.addEventListener("beforeunload", _removeSubjectNoticesChannel);
 })();
 
-(async function initVideoGv() {
-  if (!(await phongHocReady())) return;
-  try {
-    const { data: subjects, error } = await supabase.rpc("list_video_subjects");
-    if (error) throw error;
-    const names = (subjects || []).map(function(r) { return r.subject; }).filter(Boolean);
-    const map = {};
-    async function loadOne(name) {
-      const { data: cards, error: e2 } = await supabase.rpc("list_video_cards_by_subject", { p_subject: name });
-      if (e2) throw e2;
-      map[name] = (cards || []).filter(function(c) { return c && c.video_url; });
-    }
-    await Promise.all(names.map(loadOne));
-    window.__gvData = map;
-    if (typeof window.seedGvVideoTab === "function") window.seedGvVideoTab(map, names);
-  } catch (err) {
-    console.error("[phong-hoc] tải video giáo viên lỗi:", err);
-    if (typeof logAppError === "function") {
-      logAppError({ source: "phong-hoc-gv", category: "feature", level: "error", code: "GV_LOAD_FAIL", message: String((err && (err.message || err.error_description)) || err), url: location.href });
-    }
-    if (typeof window.seedGvVideoTab === "function") window.seedGvVideoTab(null, []);
-  }
-})();
-
 (async function initTestCards() {
   if (!(await phongHocReady())) return;
   try {
@@ -2031,6 +1106,27 @@ var subjectNoticesChannel = null;
     if (typeof logAppError === "function") {
       logAppError({ source: "phong-hoc-tests", category: "feature", level: "error", code: "TEST_LOAD_FAIL", message: String((err && (err.message || err.error_description)) || err), url: location.href });
     }
+  }
+})();
+
+/* Card khóa video: mỗi môn có video → 1 card, bấm "Xem video" mở video-hub.html.
+   Không tải tiến độ/nhúng player ở đây — Video Hub tự xử lý. */
+(async function initVideoCards() {
+  if (!(await phongHocReady())) return;
+  try {
+    const { data: subjects, error } = await supabase.rpc("list_video_subjects");
+    if (error) throw error;
+    const names = (subjects || []).map(function (r) { return String(r.subject || "").trim(); }).filter(Boolean);
+    const entries = await Promise.all(names.map(async function (name) {
+      const { data, error: e2 } = await supabase.rpc("list_video_cards_by_subject", { p_subject: name });
+      if (e2) throw e2;
+      return [name, (data || []).filter(function (c) { return c && String(c.video_url || "").trim(); })];
+    }));
+    const bySubject = {};
+    entries.forEach(function (pair) { bySubject[pair[0]] = pair[1]; });
+    mergeDbVideoCards(bySubject);
+  } catch (err) {
+    console.error("[phong-hoc] tải khóa video lỗi:", err);
   }
 })();
 

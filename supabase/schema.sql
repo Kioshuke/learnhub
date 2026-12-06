@@ -283,7 +283,7 @@ as $$
   select exists (
     select 1 from public.users
     where id = auth.uid()::text
-      and (lower(role) = 'giáo viên' or public.is_admin())
+      and (lower(btrim(role)) in ('giáo viên', 'giao vien') or public.is_admin())
   );
 $$;
 
@@ -753,6 +753,10 @@ create policy watched_videos_select_own on public.watched_videos
 drop policy if exists watched_videos_insert_own on public.watched_videos;
 create policy watched_videos_insert_own on public.watched_videos
   for insert to authenticated with check (user_id = auth.uid()::text);
+
+drop policy if exists watched_videos_delete_own on public.watched_videos;
+create policy watched_videos_delete_own on public.watched_videos
+  for delete to authenticated using (user_id = auth.uid()::text);
 
 -- LỚP HỌC: chặn truy cập trực tiếp của mọi user — MỌI thao tác đều qua RPC security definer
 -- (để không lộ invite_code / danh sách lớp khi chưa được phép, không cho đọc bảng trực tiếp).
@@ -1468,7 +1472,7 @@ where message not like '%Trân trọng%Đội ngũ phát triển%';
 --   public.tailieu_docs
 --
 -- Functions / RPCs (không có định nghĩa trong repo) — đã lấy được body thật:
---   list_tailieu_docs, teacher_upsert_tailieu_doc, teacher_delete_tailieu_doc
+--   list_tailieu_docs, teacher_list_tailieu_docs, teacher_upsert_tailieu_doc, teacher_delete_tailieu_doc
 --
 -- CÁC OBJECT SAU ĐÂY THÌ ĐÃ CÓ ĐỊNH NGHĨA TRONG REPO (không tính là drift):
 --   video_cards RPC  -> supabase/videocards-v2.sql, supabase/videocards-video-type.sql
@@ -1525,6 +1529,8 @@ create table if not exists public.video_cards (
 );
 create index if not exists video_cards_subject_idx on public.video_cards(subject);
 create index if not exists video_cards_teacher_idx on public.video_cards(teacher_id);
+alter table public.video_cards enable row level security;
+revoke all privileges on table public.video_cards from public, anon, authenticated;
 
 -- (3) tailieu_docs — tài liệu (hub file)
 create table if not exists public.tailieu_docs (
@@ -1544,8 +1550,10 @@ create table if not exists public.tailieu_docs (
   updated_at  timestamptz not null default now()
 );
 create index if not exists tailieu_docs_sort_idx on public.tailieu_docs(sort_order, created_at desc);
+alter table public.tailieu_docs enable row level security;
+revoke all privileges on table public.tailieu_docs from public, anon, authenticated;
 
--- (4) list_tailieu_docs — danh sách tài liệu (đọc công khai)
+-- (4) list_tailieu_docs — danh sách tài liệu cho user đã đăng nhập
 create or replace function public.list_tailieu_docs()
 returns table(id uuid, name text, description text, category text, type text, url text, icon text, size text, date date, author text, sort_order integer, created_by text, created_at timestamp with time zone)
 language sql
@@ -1569,7 +1577,39 @@ as $function$
    order by d.sort_order asc, d.created_at desc;
 $function$;
 revoke execute on function public.list_tailieu_docs() from public;
-grant execute on function public.list_tailieu_docs() to anon, authenticated;
+revoke execute on function public.list_tailieu_docs() from anon;
+grant execute on function public.list_tailieu_docs() to authenticated;
+
+-- Danh sách riêng cho trang quản lý: chỉ giáo viên/Admin đọc được.
+create or replace function public.teacher_list_tailieu_docs()
+returns table(id uuid, name text, description text, category text, type text, url text, icon text, size text, date date, author text, sort_order integer, created_by text, created_at timestamp with time zone)
+language plpgsql stable security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if not public.is_teacher() then
+    raise insufficient_privilege using message = 'teacher_only';
+  end if;
+  return query
+    select d.id,
+           btrim(coalesce(d.name, '')),
+           coalesce(d.description, ''),
+           btrim(coalesce(d.category, '')),
+           coalesce(nullif(btrim(d.type), ''), 'direct'),
+           d.url,
+           coalesce(d.icon, ''),
+           coalesce(d.size, ''),
+           d.date,
+           coalesce(d.author, 'Admin'),
+           d.sort_order,
+           d.created_by,
+           d.created_at
+      from public.tailieu_docs d
+     order by d.sort_order asc, d.created_at desc;
+end;
+$function$;
+revoke execute on function public.teacher_list_tailieu_docs() from public, anon;
+grant execute on function public.teacher_list_tailieu_docs() to authenticated;
 
 -- (5) teacher_upsert_tailieu_doc — thêm/sửa tài liệu (giáo viên)
 create or replace function public.teacher_upsert_tailieu_doc(

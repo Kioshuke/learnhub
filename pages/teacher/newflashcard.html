@@ -31,12 +31,10 @@
     .tc-wrap{max-width:1600px;margin:28px 32px;padding:0 0 64px;width:auto}
     .tc-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 10px 30px rgba(15,23,42,.05)}
 
-    .tc-view-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-    .tc-view-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-    .tc-view-head h2 i{color:var(--green)}
-    .tc-view-head .back{background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700;font-size:13px;color:var(--sub);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .15s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-    .tc-view-head .back:hover{background:#f1f5f9;color:var(--text)}
-    .tc-view-head .muted{color:var(--sub);font-size:13px;font-weight:600;margin-left:auto}
+    .fc-page-tools{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .fc-page-tools .muted{color:var(--sub);font-size:13px;font-weight:600}
+    .fc-page-tools .back{background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700;font-size:13px;color:var(--sub);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .15s;box-shadow:0 1px 2px rgba(15,23,42,.04);margin-left:auto}
+    .fc-page-tools .back:hover{background:#f1f5f9;color:var(--text)}
 
     .fc-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
     .fc-panel-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -223,7 +221,6 @@
     }
     @media(max-width:720px){
       .tc-wrap{margin:22px 14px 52px}
-      .tc-view-head h2{font-size:18px}
       .fc-live-card{grid-template-columns:1fr}
       .fc-live-arrow{display:none}
     }
@@ -236,10 +233,9 @@
     <!-- ===== MAIN AREA ===== -->
     <div class="teacher-canvas">
       <div class="tc-wrap">
-        <div class="tc-view-head">
-          <h2><i class="fa-solid fa-layer-group" style="color:var(--green)"></i> Soạn flashcard</h2>
+        <div class="fc-page-tools">
           <span class="muted" id="fcCount"></span>
-          <a class="back" href="../flashcard/hub.html" style="margin-left:auto"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem hub</a>
+          <a class="back" href="../flashcard/hub.html"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem hub</a>
         </div>
 
         <!-- EDITOR -->
@@ -452,13 +448,19 @@
       else if (key === "manage") window.location.href = "./index.html?view=manage";
       else if (key === "fc") window.location.href = "./newflashcard.html";
       else if (key === "video") window.location.href = "./index.html?view=video";
-      else if (key === "docs") window.location.href = "./taileu.html";
+      else if (key === "docs") window.location.href = "./doc-admin.html";
       else if (key === "notice") window.location.href = "./index.html?view=notification";
       else if (key === "quiz") window.location.href = "./index.html?view=quiz";
       else if (key === "report") window.location.href = "./index.html?view=report";
     };
 
     if (window.TeacherShell && window.TeacherShell.setActive) TeacherShell.setActive("fc");
+    if (window.TeacherShell && window.TeacherShell.setPage) TeacherShell.setPage({
+      title: "Soạn Flashcard",
+      desc: "Tạo bộ từ học tập trực quan cho từng chủ đề.",
+      icon: "fa-layer-group",
+      tone: "fc"
+    });
 
     const tcApp = document.getElementById("tcApp");
     const fcDenied = document.getElementById("fcDenied");

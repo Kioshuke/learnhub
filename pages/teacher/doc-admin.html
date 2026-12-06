@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư viện tài liệu | LearnHub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e8edf5;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-soft:#eaf1ff;
+  --orange:#f59e0b; --orange-soft:#fff4e0; --green:#16a34a; --green-soft:#dcfce7;
+  --purple:#7c3aed; --purple-soft:#ede9fe; --red:#dc2626; --red-soft:#fee2e2;
+  --radius:16px; --shadow:0 4px 18px rgba(30,64,175,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(#c9d3e6 1px,transparent 1px);background-size:26px 26px;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+.page{max-width:1280px;margin:0 auto;padding:26px 22px 60px}
+.access-block{max-width:620px;margin:10vh auto 0;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);text-align:center}
+.access-block[hidden]{display:none}
+.access-block i{font-size:34px;color:var(--orange);margin-bottom:14px}
+.access-block h1{font-size:21px;margin-bottom:8px}
+.access-block p{color:var(--muted);line-height:1.6}
+body.access-denied .page>.shell,body.access-denied #mask,body.access-denied #drawer{display:none!important}
+/* Toast styles (toast.js is loaded below; avoid importing the full global stylesheet). */
+.lh-toast-container{position:fixed;top:20px;right:20px;z-index:2147483400;display:flex;flex-direction:column;gap:12px;pointer-events:none;max-width:calc(100vw - 40px)}
+.lh-toast{position:relative;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(15,23,42,.16);padding:14px 16px;width:100%;min-width:280px;max-width:400px;overflow:hidden;pointer-events:auto;transform:translateX(120%);opacity:0;transition:transform .3s ease,opacity .3s ease}
+.lh-toast.lh-in{transform:translateX(0);opacity:1}.lh-toast.lh-out{transform:translateX(40%);opacity:0}
+.lh-toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.lh-toast-info::before{background:#3b82f6}.lh-toast-success::before{background:#22c55e}.lh-toast-warning::before{background:#eab308}.lh-toast-error::before{background:#ef4444}
+.lh-toast-icon{font-size:20px;margin-right:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lh-toast-info .lh-toast-icon{color:#3b82f6}.lh-toast-success .lh-toast-icon{color:#22c55e}.lh-toast-warning .lh-toast-icon{color:#eab308}.lh-toast-error .lh-toast-icon{color:#ef4444}
+.lh-toast-content{flex:1;min-width:0}.lh-toast-title{margin:0 0 2px;font-size:14px;font-weight:700;color:#1f2937}.lh-toast-message{margin:0;font-size:13px;color:#6b7280;overflow-wrap:anywhere}
+.lh-toast-close{background:transparent;border:0;font-size:16px;color:#9ca3af;cursor:pointer;padding:4px;margin-left:10px;flex-shrink:0}
+.lh-toast-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;background:#2563eb;animation:lh-progress-shrink var(--lh-toast-dur,3500ms) linear forwards}
+@keyframes lh-progress-shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(max-width:768px){.lh-toast-container{top:14px;right:14px;left:14px;max-width:none}.lh-toast{min-width:0;max-width:none}}
+
+/* khung chính: sidebar + lưới */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+
+/* SIDEBAR NHÓM */
+.side{padding:16px 12px;position:sticky;top:20px}
+.side h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:2px 10px 10px;display:flex;justify-content:space-between;align-items:center}
+.gi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border-radius:12px;font-weight:600;font-size:14px;text-align:left;transition:.15s;position:relative}
+.gi:hover{background:var(--bg)}
+.gi.on{background:var(--blue-soft);color:var(--blue)}
+.gi .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.gi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi .ct{font-size:12px;font-weight:700;color:var(--muted);background:var(--bg);padding:2px 9px;border-radius:99px}
+.gi.on .ct{background:#fff;color:var(--blue)}
+
+/* THANH CÔNG CỤ */
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:200px}
+.search input{width:100%;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;outline:none;color:var(--text)}
+.search input:focus{border-color:var(--blue)}
+.search i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.vt{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px}
+.vt button{width:38px;height:36px;border-radius:9px;color:var(--muted);font-size:14px}
+.vt button.on{background:var(--blue-soft);color:var(--blue)}
+a.btn{text-decoration:none}
+.btn{padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg);color:var(--text)}
+.btn-ghost:hover{background:var(--blue-soft);color:var(--blue)}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-danger:hover{background:#fecaca}
+
+/* LƯỚI THẺ TÀI LIỆU */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.dc{overflow:hidden;cursor:pointer;transition:.22s;display:flex;flex-direction:column;animation:pop .35s ease both}
+.dc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(30,64,175,.14);border-color:#bcd0f7}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.dc .cover{height:104px;display:grid;place-items:center;font-size:42px;position:relative}
+.dc .cover .gt{position:absolute;left:12px;top:12px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.85);display:flex;gap:6px;align-items:center}
+.dc .cover .gt i{width:8px;height:8px;border-radius:50%;display:block}
+.dc .body{padding:14px 16px 10px;flex:1}
+.dc .body b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4}
+.dc .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tg{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.dc .foot{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 12px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
+.dc .acts{display:flex;gap:6px}
+.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;background:var(--bg);color:var(--muted);transition:.15s}
+.ib:hover{background:var(--blue-soft);color:var(--blue)}
+.ib.del:hover{background:var(--red-soft);color:var(--red)}
+.dc.add{border:2px dashed #bcd0f7;background:transparent;box-shadow:none;align-items:center;justify-content:center;min-height:230px;color:var(--blue);font-weight:700;gap:10px;font-size:14px}
+.dc.add i{font-size:28px}
+.dc.add:hover{background:var(--blue-soft)}
+.c-red{background:var(--red-soft);color:var(--red)}
+.c-blue2{background:#dbeafe;color:#1d4ed8}
+.c-orange{background:var(--orange-soft);color:var(--orange)}
+.c-green{background:var(--green-soft);color:var(--green)}
+.c-purple{background:var(--purple-soft);color:var(--purple)}
+.c-blue{background:var(--blue-soft);color:var(--blue)}
+.c-pink{background:#fce7f3;color:#db2777}
+.c-teal{background:#ccfbf1;color:#0d9488}
+.c-indigo{background:#e0e7ff;color:#4338ca}
+.c-slate{background:#e2e8f0;color:#475569}
+
+/* dạng danh sách */
+.grid.list{grid-template-columns:1fr;gap:10px}
+.grid.list .dc{flex-direction:row;align-items:center}
+.grid.list .dc:hover{transform:translateX(3px)}
+.grid.list .cover{width:84px;height:auto;align-self:stretch;font-size:26px;flex:none}
+.grid.list .cover .gt{display:none}
+.grid.list .body{padding:12px 16px}
+.grid.list .body b{-webkit-line-clamp:1}
+.grid.list .foot{border:none;gap:16px;padding-right:16px}
+.grid.list .dc.add{min-height:64px;flex-direction:row;justify-content:center}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);line-height:1.7}
+.empty i{font-size:44px;color:#cbd5e1;display:block;margin-bottom:12px}
+
+/* DRAWER */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:.3s;z-index:90}
+.mask.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:960px;max-width:100%;background:var(--card);z-index:100;transform:translateX(105%);transition:transform .4s cubic-bezier(.22,.9,.3,1);display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(15,23,42,.18)}
+.drawer.show{transform:none}
+.dh{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.dh h2{font-size:19px;font-weight:800;flex:1;display:flex;align-items:center;gap:10px}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--orange-soft);color:var(--orange)}
+.dbody{flex:1;display:flex;min-height:0}
+.rv{width:350px;flex:none;background:linear-gradient(180deg,#f8faff,#eef3fc);border-right:1px solid var(--line);padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.rv-label{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.rv-cover{height:150px;border-radius:18px;display:grid;place-items:center;font-size:62px;background:#e8edf5;color:#a3b1c6;transition:.3s;position:relative;overflow:hidden}
+.rv-cover .ext{position:absolute;right:12px;bottom:10px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:99px;color:var(--text)}
+.rv h3{font-size:17px;line-height:1.4;font-weight:800;word-break:break-word}
+.rv-group{display:inline-flex;align-items:center;gap:7px;width:max-content;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.rv-group i{width:8px;height:8px;border-radius:50%;display:block}
+.rv-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rv-list div{display:flex;justify-content:space-between;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.rv-list div:last-child{border:none}
+.rv-list dt{color:var(--muted);font-weight:600;flex:none}
+.rv-list dd{font-weight:700;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-list dd.dim{color:#a3b1c6;font-weight:600}
+.fc{flex:1;min-width:0;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:18px}
+.fc::-webkit-scrollbar,.rv::-webkit-scrollbar{width:6px}.fc::-webkit-scrollbar-thumb,.rv::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.db::-webkit-scrollbar{width:6px}.db::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.df{padding:16px 24px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.df .r{margin-left:auto;display:flex;gap:10px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
+.field label i.req{color:var(--red);font-style:normal;margin-left:3px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14.5px;color:var(--text);outline:none;transition:.15s}
+.field textarea{min-height:90px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.field.big input{padding:15px 16px;font-size:15px;border-radius:14px}
+.gpick{display:flex;gap:8px;flex-wrap:wrap}
+.gpick button{padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:700;display:inline-flex;gap:8px;align-items:center;transition:.15s}
+.gpick button:hover{border-color:var(--blue)}
+.gpick button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.gpick .dot{width:9px;height:9px;border-radius:50%}
+.adv-btn{color:var(--blue);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px;width:max-content}
+.adv-btn i{transition:transform .3s}
+.adv-open .adv-btn i{transform:rotate(180deg)}
+.ds{display:none;align-items:flex-start;gap:12px;padding:13px 15px;border-radius:14px;font-size:13.5px;line-height:1.55}
+.ds.show{display:flex;animation:pop .3s ease both}
+.ds i{font-size:18px;margin-top:2px}
+.ds b{display:block;font-size:14px}
+.ds span{color:inherit;opacity:.85}
+.ds.ok{background:var(--green-soft);color:#166534}
+.ds.ok i{color:var(--green)}
+.ds.fail{background:#fff1f0;color:#991b1b;border:1px solid #fecaca}
+.ds.fail i{color:var(--red)}
+.adv-box{display:none;padding:16px;background:var(--bg);border-radius:14px;gap:14px;flex-direction:column}
+.adv-open .adv-box{display:flex}
+.only-edit{display:none!important}
+[data-mode=edit] .only-edit{display:inline-flex!important}
+[data-mode=edit] .only-create{display:none!important}
+
+.sync{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.5;display:flex;gap:8px;padding:10px 12px;background:var(--bg);border-radius:12px}
+.sync i{color:var(--green);margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips-add{margin-left:auto;padding:8px 15px;font-size:13px}
+.fchip{padding:8px 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);transition:.15s;display:inline-flex;gap:7px;align-items:center}
+.fchip:hover{border-color:var(--blue);color:var(--blue)}
+.fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fchip small{opacity:.75}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;display:flex;gap:8px;overflow-x:auto;padding:10px}
+  .side h3,.side .newg{display:none}
+  .gi{width:auto;white-space:nowrap}
+  .gi .ge{display:none!important}
+  .dbody{flex-direction:column;overflow-y:auto}
+  .rv{width:auto;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .rv-cover{height:100px;font-size:40px}
+  .fc{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="access-block" id="accessBlock" hidden>
+    <i class="fa-solid fa-lock"></i>
+    <h1 id="accessTitle">Không thể mở trang này</h1>
+    <p id="accessMessage">Vui lòng mở trang quản lý tài liệu từ khu vực Giáo viên.</p>
+  </section>
+
+  <div class="shell">
+    <!-- Nhóm / môn -->
+    <aside class="card side">
+      <h3>Nhóm / môn</h3>
+      <div id="groupNav"></div>
+      <div class="sync"><i class="fa-solid fa-rotate"></i><span>Nhóm lấy từ <b>môn học</b> trên hệ thống, tự đồng bộ.</span></div>
+    </aside>
+
+    <!-- Lưới tài liệu -->
+    <main>
+      <div class="chips" id="catChips"></div>
+      <div class="tools">
+        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Tìm theo tên..."></div>
+        <div class="vt" id="viewToggle">
+          <button class="on" data-v="grid" title="Dạng thẻ"><i class="fa-solid fa-table-cells-large"></i></button>
+          <button data-v="list" title="Dạng danh sách"><i class="fa-solid fa-list"></i></button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Drawer thêm / sửa: trái = xem trước file · phải = form nhập -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer" data-mode="create">
+  <div class="dh">
+    <h2><span class="only-create"><i class="fa-solid fa-file-circle-plus" style="color:var(--blue)"></i> Thêm vào thư viện</span><span class="only-edit"><i class="fa-solid fa-pen-to-square" style="color:var(--blue)"></i> Sửa mục</span></h2>
+    <span class="pill only-edit">Đang sửa</span>
+    <button class="ib" data-act="close-drawer" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="dbody">
+    <!-- XEM TRƯỚC -->
+    <section class="rv">
+      <div class="rv-label"><i class="fa-solid fa-eye"></i> XEM TRƯỚC</div>
+      <div class="rv-cover" id="rvCover"><i class="fa-solid fa-file"></i><span class="ext" id="rvExt" style="display:none"></span></div>
+      <h3 id="rvName">Chưa đặt tên</h3>
+      <dl class="rv-list">
+        <div><dt>Tên file</dt><dd id="rvFile" class="dim">—</dd></div>
+        <div><dt>Nguồn</dt><dd id="rvSource" class="dim">—</dd></div>
+        <div><dt>Loại file</dt><dd id="rvKind" class="dim">—</dd></div>
+        <div><dt>Dung lượng</dt><dd id="rvSize" class="dim">—</dd></div>
+        <div><dt>Ngày đăng</dt><dd id="rvDate">—</dd></div>
+        <div><dt>Người đăng</dt><dd id="rvAuthor">—</dd></div>
+      </dl>
+      <a class="btn btn-ghost" id="rvOpen" target="_blank" rel="noopener" style="display:none;justify-content:center"><i class="fa-solid fa-up-right-from-square"></i> Mở link</a>
+    </section>
+
+    <!-- FORM NHẬP -->
+    <section class="fc" id="docForm">
+      <div class="field big"><label>Link <i class="req">*</i></label>
+        <input type="url" id="docUrl" placeholder="Dán link Drive, Docs, ảnh, video, âm thanh, file nén...">
+        <div class="hint">Dán link là tự nhận nguồn, loại file và dung lượng.</div></div>
+
+      <div class="field"><label>Tên hiển thị <i class="req">*</i></label><input type="text" id="docName" placeholder="vd: Giới hạn hàm số - Nhập môn buổi 1"></div>
+
+      <div class="field"><label>Nhóm / môn <i class="req">*</i></label><div class="gpick" id="gPick"></div></div>
+
+      <div class="field"><label>Mô tả</label><textarea id="docDesc" placeholder="Tóm tắt nội dung (hiện trên thẻ & khung chi tiết)"></textarea></div>
+
+      <button class="adv-btn" id="advBtn" type="button"><i class="fa-solid fa-chevron-down"></i> Tuỳ chỉnh loại file &amp; dung lượng</button>
+      <div class="ds" id="detStatus"><i class="fa-solid"></i><div><b></b><span></span></div></div>
+      <div class="adv-box">
+        <div class="field"><label>Loại file</label>
+          <select id="docIcon"><option value="">Tự nhận theo link</option>
+            <optgroup label="Tài liệu"><option value="pdf">PDF</option><option value="doc">Word / Docs</option><option value="slide">Slide</option><option value="sheet">Excel / Sheets</option></optgroup>
+            <optgroup label="Đa phương tiện"><option value="image">Ảnh</option><option value="video">Video</option><option value="audio">Âm thanh</option></optgroup>
+            <optgroup label="Khác"><option value="archive">Thư mục nén (zip, rar...)</option><option value="folder">Thư mục Drive</option><option value="link">Liên kết</option></optgroup>
+          </select></div>
+        <div class="field"><label>Dung lượng</label><input type="text" id="docSizeIn" placeholder="vd: 3.0 MB"><div class="hint">Bỏ trống để tự lấy theo link.</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="df">
+    <button class="btn btn-danger only-edit" data-act="delete-doc"><i class="fa-solid fa-trash"></i> Xoá</button>
+    <div class="r">
+      <button class="btn btn-ghost" data-act="close-drawer">Huỷ</button>
+      <button class="btn btn-primary" data-act="save-doc"><i class="fa-solid fa-floppy-disk"></i> <span class="only-create">Thêm vào thư viện</span><span class="only-edit">Cập nhật</span></button>
+    </div>
+  </div>
+</aside>
+
+<script src="../../scripts/core/toast.js?v=1"></script>
+<script src="../../scripts/features/subjects-data.js"></script>
+<script type="module">
+/* =====================================================================
+   THƯ VIỆN TÀI LIỆU & MEDIA
+   - NHÓM = MÔN HỌC trên DB: chỉ đọc, không tạo/sửa ở đây.
+     Khi tải xong môn học từ DB:  GROUPS.splice(0, GROUPS.length, ...monHoc);  renderAll();
+   - Dữ liệu tài liệu đồng bộ trực tiếp qua RPC Supabase.
+   - Hook (data-act): new-doc · edit-doc · save-doc · delete-doc
+   - Mở khung: openDrawer(doc?)
+   - Loại hỗ trợ: pdf, doc, slide, sheet, image, video, audio, archive, folder, link
+   ===================================================================== */
+import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
+import { tailieuManageUtils } from "../../scripts/admin/taileu-manage.js";
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Môn học theo nguồn dùng chung; các nhóm cũ còn trong DB sẽ được thêm khi tải. */
+let GROUPS = (window.LH_SUBJECTS || []).map((s, i) => ({ id:"g" + i, name:s.name, color:s.color }));
+let DOCS = [];
+const KINDS = {
+  pdf:    {label:"PDF",            cls:"c-red",    icon:"fa-file-pdf",        cat:"doc"},
+  doc:    {label:"Word / Docs",    cls:"c-blue2",  icon:"fa-file-word",       cat:"doc"},
+  slide:  {label:"Slide",          cls:"c-orange", icon:"fa-file-powerpoint", cat:"doc"},
+  sheet:  {label:"Excel / Sheets", cls:"c-green",  icon:"fa-file-excel",      cat:"doc"},
+  image:  {label:"Ảnh",            cls:"c-pink",   icon:"fa-file-image",      cat:"image"},
+  video:  {label:"Video",          cls:"c-indigo", icon:"fa-file-video",      cat:"video"},
+  audio:  {label:"Âm thanh",       cls:"c-teal",   icon:"fa-file-audio",      cat:"audio"},
+  archive:{label:"Thư mục nén",    cls:"c-slate",  icon:"fa-file-zipper",     cat:"archive"},
+  folder: {label:"Thư mục Drive",  cls:"c-purple", icon:"fa-folder-open",     cat:"other"},
+  link:   {label:"Liên kết",       cls:"c-blue",   icon:"fa-link",            cat:"other"},
+};
+const CATS = [["all","Tất cả","fa-layer-group"],["doc","Tài liệu","fa-file-lines"],["image","Ảnh","fa-image"],["video","Video","fa-circle-play"],["audio","Âm thanh","fa-headphones"],["archive","Thư mục nén","fa-file-zipper"],["other","Khác","fa-ellipsis"]];
+const SOURCE_LABEL = { drive:"Google Drive", direct:"File trực tiếp", storage:"Kho lưu trữ" };
+const KIND_FROM_ICON = { docx:"doc", xlsx:"sheet", pptx:"slide", png:"image", jpg:"image", jpeg:"image", mp4:"video", webm:"video", mp3:"audio", wav:"audio", zip:"archive", rar:"archive" };
+const ICON_FOR_KIND = { pdf:"pdf", doc:"docx", slide:"pptx", sheet:"xlsx", image:"png", video:"mp4", audio:"mp3", archive:"zip" };
+
+/* nhận dạng link — thay bằng hàm thật của bạn nếu cần */
+function detect(u){
+  u = (u||"").trim(); if(!u) return null;
+  if(/drive\.google\.com\/drive\/folders/.test(u)) return { source:"Google Drive", kind:"folder" };
+  if(/docs\.google\.com\/document/.test(u))        return { source:"Google Docs", kind:"doc" };
+  if(/docs\.google\.com\/presentation/.test(u))    return { source:"Google Slides", kind:"slide" };
+  if(/docs\.google\.com\/spreadsheets/.test(u))    return { source:"Google Sheets", kind:"sheet" };
+  if(/(youtube\.com|youtu\.be)/.test(u))           return { source:"YouTube", kind:"video" };
+  if(/vimeo\.com/.test(u))                         return { source:"Vimeo", kind:"video" };
+  if(/soundcloud\.com/.test(u))                    return { source:"SoundCloud", kind:"audio" };
+  const src = /drive\.google\.com/.test(u) ? "Google Drive" : "Link trực tiếp";
+  if(/\.(jpe?g|png|gif|webp|svg|bmp)(\?|#|$)/i.test(u)) return { source:src, kind:"image" };
+  if(/\.(mp4|mov|mkv|avi|webm)(\?|#|$)/i.test(u))       return { source:src, kind:"video" };
+  if(/\.(mp3|wav|m4a|ogg|flac|aac)(\?|#|$)/i.test(u))   return { source:src, kind:"audio" };
+  if(/\.(zip|rar|7z|tar|gz)(\?|#|$)/i.test(u))          return { source:src, kind:"archive" };
+  if(/\.pdf(\?|#|$)/i.test(u))                          return { source:src, kind:"pdf" };
+  if(/\.docx?(\?|#|$)/i.test(u))                        return { source:src, kind:"doc" };
+  if(/\.pptx?(\?|#|$)/i.test(u))                        return { source:src, kind:"slide" };
+  if(/\.xlsx?(\?|#|$)/i.test(u))                        return { source:src, kind:"sheet" };
+  if(/drive\.google\.com/.test(u))                      return { source:"Google Drive", kind:"pdf" };
+  return { source:"Website", kind:"link" };
+}
+function fileNameOf(u){
+  try{ const last = decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "");
+       return /\.[a-z0-9]{2,5}$/i.test(last) ? last : ""; }catch(e){ return ""; }
+}
+
+const st = { detState:null, filter:"all", cat:"all", view:"grid", editingDoc:null, pickedGroup:null, sizeTimer:null, previewToken:0 };
+const gById = id => GROUPS.find(g => g.id === id);
+const catOf = d => (KINDS[d.kind] || KINDS.link).cat;
+const groupColor = g => g ? (g.color || "#94a3b8") : "#94a3b8";
+function groupForName(name){
+  const clean = String(name || "Khác").trim() || "Khác";
+  const subjectInfo = typeof window.LH_SUBJECT_BY_NAME === "function" ? window.LH_SUBJECT_BY_NAME(clean) : null;
+  const canonical = subjectInfo ? subjectInfo.name : clean;
+  let found = GROUPS.find(g => g.name === canonical);
+  if (!found) { found = { id:"g" + GROUPS.length, name:canonical, color:subjectInfo ? subjectInfo.color : "#94a3b8" }; GROUPS.push(found); }
+  return found;
+}
+function displayDate(value){
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? match[3] + "/" + match[2] + "/" + match[1] : (value || "—");
+}
+function kindFromRow(row){
+  const saved = String(row.icon || "").toLowerCase();
+  if (KINDS[saved]) return saved;
+  if (KIND_FROM_ICON[saved]) return KIND_FROM_ICON[saved];
+  const found = detect(row.url);
+  return found ? found.kind : "link";
+}
+async function loadDocuments(){
+  const { data, error } = await supabase.rpc("teacher_list_tailieu_docs");
+  if (error) throw error;
+  DOCS = (data || []).map(row => {
+    const group = groupForName(row.category);
+    const linkInfo = detect(row.url);
+    return {
+      id:String(row.id), group:group.id, category:group.name,
+      name:String(row.name || ""), url:String(row.url || ""),
+      kind:kindFromRow(row), source:SOURCE_LABEL[row.type] || (linkInfo && linkInfo.source) || "Website",
+      size:String(row.size || "—"), date:displayDate(row.date), author:String(row.author || "—"),
+      desc:String(row.description || ""), icon:String(row.icon || "")
+    };
+  });
+  renderAll();
+}
+
+/* ---------- vẽ giao diện ---------- */
+function renderNav(){
+  $("#groupNav").innerHTML =
+    `<button class="gi ${st.filter==="all"?"on":""}" data-f="all"><i class="fa-solid fa-layer-group" style="color:var(--blue)"></i><span class="nm">Tất cả</span><span class="ct">${DOCS.length}</span></button>` +
+    GROUPS.map(g => `<button class="gi ${st.filter===g.id?"on":""}" data-f="${esc(g.id)}"><span class="dot" style="background:${groupColor(g)}"></span><span class="nm">${esc(g.name)}</span><span class="ct">${DOCS.filter(d=>d.group===g.id).length}</span></button>`).join("");
+}
+function renderChips(){
+  $("#catChips").innerHTML = CATS.map(([k,l,ic]) => `<button class="fchip ${st.cat===k?"on":""}" data-c="${k}"><i class="fa-solid ${ic}"></i>${l}</button>`).join("") +
+    '<button class="btn btn-primary chips-add" data-act="new-doc"><i class="fa-solid fa-plus"></i> Thêm mới</button>';
+}
+function renderGrid(){
+  const q = $("#q").value.trim().toLowerCase();
+  const rows = DOCS.filter(d => (st.filter==="all" || d.group===st.filter) && (st.cat==="all" || catOf(d)===st.cat) && (!q || d.name.toLowerCase().includes(q)));
+  $("#grid").className = "grid" + (st.view === "list" ? " list" : "");
+  const addTile = `<div class="card dc add" data-act="new-doc"><i class="fa-solid fa-plus"></i> Thêm mới</div>`;
+  if(!rows.length){ $("#grid").innerHTML = `<div class="empty"><i class="fa-solid fa-inbox"></i>Chưa có mục nào ở đây.<br>Bấm <b>Thêm mới</b> để bắt đầu.</div>`; return; }
+  $("#grid").innerHTML = rows.map((d,i) => { const k = KINDS[d.kind] || KINDS.link, g = gById(d.group);
+    return `<div class="card dc" data-act="edit-doc" data-id="${esc(d.id)}" style="animation-delay:${Math.min(i,10)*30}ms">
+      <div class="cover ${k.cls}"><i class="fa-solid ${k.icon}"></i>${g ? `<span class="gt"><i style="background:${groupColor(g)}"></i>${esc(g.name)}</span>` : ""}</div>
+      <div class="body"><b>${esc(d.name)}</b><div class="tags"><span class="tg">${k.label}</span><span class="tg">${esc(d.source)}</span><span class="tg">${esc(d.size)}</span></div></div>
+      <div class="foot"><span>${esc(d.date)} · ${esc(d.author)}</span>
+        <span class="acts"><button class="ib" data-act="edit-doc" data-id="${esc(d.id)}" title="Sửa"><i class="fa-solid fa-pen"></i></button><button class="ib del" data-act="delete-doc" data-id="${esc(d.id)}" title="Xoá"><i class="fa-solid fa-trash"></i></button></span></div>
+    </div>`; }).join("") + (st.view === "grid" ? addTile : "");
+}
+function renderAll(){ renderNav(); renderChips(); renderGrid(); }
+
+$("#groupNav").addEventListener("click", e => { const b = e.target.closest(".gi"); if(b){ st.filter = b.dataset.f; renderAll(); } });
+$("#catChips").addEventListener("click", e => { const b = e.target.closest(".fchip"); if(b){ st.cat = b.dataset.c; renderChips(); renderGrid(); } });
+$("#q").addEventListener("input", renderGrid);
+$("#viewToggle").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
+  st.view = b.dataset.v; $$("#viewToggle button").forEach(x => x.classList.toggle("on", x === b)); renderGrid(); });
+
+/* ---------- drawer: xem trước (trái) + form (phải) ---------- */
+function renderGPick(){
+  $("#gPick").innerHTML = GROUPS.map(g => `<button type="button" class="${st.pickedGroup===g.id?"on":""}" data-g="${esc(g.id)}"><span class="dot" style="background:${groupColor(g)}"></span>${esc(g.name)}</button>`).join("");
+}
+$("#gPick").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if(b){ st.pickedGroup = b.dataset.g; renderGPick(); showPreview(); } });
+
+function updateDetect(url, d, kk, sizeManual){
+  const box = $("#detStatus"), size = sizeManual || "";
+  const kindOk = !!(d && kk && KINDS[kk] && kk !== "link");
+  let state = "idle";
+  if(url) state = kindOk ? "ok" : "fail";
+  box.className = "ds" + (state === "idle" ? "" : " show " + state);
+  const ic = box.querySelector("i"), b = box.querySelector("b"), sp = box.querySelector("span");
+  if(state === "ok"){
+    ic.className = "fa-solid fa-circle-check";
+    b.textContent = "Nhận diện thành công";
+    sp.textContent = `${KINDS[kk].label}${size ? " · " + size : ""}`;
+  } else if(state === "fail"){
+    const miss = [!kindOk && "loại file", !size && "dung lượng"].filter(Boolean).join(" và ");
+    ic.className = "fa-solid fa-circle-exclamation";
+    b.textContent = "Nhận diện thất bại";
+    sp.textContent = `Không xác định được ${miss}. Hãy nhập thủ công ở mục bên dưới.`;
+    if(st.detState !== "fail") $("#docForm").classList.add("adv-open");   // tự xổ mục nhập thủ công
+  }
+  st.detState = state;
+  return size;
+}
+
+function setDd(id, val, dim){ const el = $("#" + id); el.textContent = val; el.classList.toggle("dim", !!dim); }
+async function loadPreviewSize(url, d, kk, revision){
+  try {
+    const result = await tailieuManageUtils.fetchSize(url, tailieuManageUtils.detectType(url));
+    if (revision !== st.previewToken || $("#docUrl").value.trim() !== url) return;
+    const size = result && result.ok ? result.size : "";
+    setDd("rvSize", size || "—", !size);
+    updateDetect(url, d, kk, size);
+  } catch (e) {}
+}
+function showPreview(){
+  const revision = ++st.previewToken;
+  const url = $("#docUrl").value.trim(), d = detect(url);
+  const kk = d ? ($("#docIcon").value || d.kind) : ($("#docIcon").value || null), k = kk ? KINDS[kk] : null;
+  const name = $("#docName").value.trim(), fn = fileNameOf(url);
+  const cover = $("#rvCover");
+  cover.className = "rv-cover " + (k ? k.cls : "");
+  cover.innerHTML = `<i class="fa-solid ${k ? k.icon : "fa-file"}"></i><span class="ext" id="rvExt" style="display:${fn ? "block" : "none"}">${esc((fn.split(".").pop() || "").toUpperCase())}</span>`;
+  $("#rvName").textContent = name || "Chưa đặt tên";
+  setDd("rvFile",   fn || (d ? "Tự lấy theo link" : "—"), !fn);
+  setDd("rvSource", d ? d.source : "—", !d);
+  setDd("rvKind",   k ? k.label : "—", !k);
+  const manualSize = $("#docSizeIn").value.trim();
+  updateDetect(url, d, kk, manualSize);
+  setDd("rvSize", manualSize || (url && d ? "Đang kiểm tra..." : "—"), !manualSize);
+  if (st.sizeTimer) clearTimeout(st.sizeTimer);
+  if (url && d && !manualSize) st.sizeTimer = setTimeout(() => loadPreviewSize(url, d, kk, revision), 450);
+  const ed = st.editingDoc;
+  setDd("rvDate",   ed ? ed.date : new Date().toLocaleDateString("vi-VN"));
+  setDd("rvAuthor", ed ? ed.author : "Bạn (tài khoản hiện tại)");
+  const open = $("#rvOpen"); open.style.display = d ? "inline-flex" : "none"; if(d) open.href = url;
+}
+["docUrl","docName","docSizeIn"].forEach(id => $("#" + id).addEventListener("input", showPreview));
+$("#docIcon").addEventListener("change", showPreview);
+$("#advBtn").onclick = () => $("#docForm").classList.toggle("adv-open");
+
+function openDrawer(doc){
+  st.editingDoc = doc || null;
+  $("#drawer").dataset.mode = doc ? "edit" : "create";
+  $("#docUrl").value = doc?.url || "";
+  $("#docName").value = doc?.name || ""; $("#docDesc").value = doc?.desc || "";
+  $("#docIcon").value = doc ? (KINDS[doc.icon] ? doc.icon : (KIND_FROM_ICON[doc.icon] || "")) : "";
+  $("#docSizeIn").value = (doc && doc.size !== "—") ? doc.size : "";
+  st.pickedGroup = doc ? doc.group : (st.filter !== "all" ? st.filter : null);
+  st.detState = null; $("#docForm").classList.remove("adv-open");
+  renderGPick(); showPreview();
+  $("#drawer").classList.add("show"); $("#mask").classList.add("show");
+}
+function closeDrawer(){ $("#drawer").classList.remove("show"); $("#mask").classList.remove("show"); }
+$("#mask").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeDrawer(); });
+
+function notify(message, type){
+  if (typeof window.lhToast === "function") window.lhToast(message, { type:type || "info" });
+  else alert(message);
+}
+function logDbError(code, err){
+  console.error("[doc-admin] " + code, err);
+  try { logAppError({ source:"teacher-doc-admin", category:"feature", level:"error", code:code,
+    message:String((err && (err.message || err.error_description)) || err), url:location.href }); } catch(e) {}
+}
+async function saveDocument(){
+  const name = $("#docName").value.trim();
+  const category = gById(st.pickedGroup)?.name || "";
+  const url = $("#docUrl").value.trim();
+  const desc = $("#docDesc").value.trim();
+  const size = $("#docSizeIn").value.trim();
+  const pickedKind = $("#docIcon").value;
+  if (!name) { notify("Nhập tên hiển thị nhé.", "warning"); $("#docName").focus(); return; }
+  if (!category) { notify("Chọn nhóm / môn nhé.", "warning"); return; }
+  if (!url) { notify("Nhập link tài liệu nhé.", "warning"); $("#docUrl").focus(); return; }
+  const button = document.querySelector('[data-act="save-doc"]');
+  const oldHtml = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...';
+  try {
+    const { data, error } = await supabase.rpc("teacher_upsert_tailieu_doc", {
+      p_id: st.editingDoc ? st.editingDoc.id : null,
+      p_name: name,
+      p_description: desc,
+      p_category: category,
+      p_type: tailieuManageUtils.detectType(url),
+      p_url: url,
+      p_icon: pickedKind ? (ICON_FOR_KIND[pickedKind] || "") : "",
+      p_size: size
+    });
+    if (error) throw error;
+    if (!data || data.ok !== true) {
+      const messages = { empty_name:"Thiếu tên tài liệu", empty_category:"Thiếu nhóm / môn", empty_url:"Thiếu link", forbidden:"Bạn không có quyền quản lý tài liệu" };
+      throw new Error(messages[data && data.error] || (data && data.error) || "Không lưu được tài liệu.");
+    }
+    closeDrawer();
+    await loadDocuments();
+    notify(st.editingDoc ? "Đã cập nhật tài liệu." : "Đã thêm tài liệu.", "success");
+    st.editingDoc = null;
+  } catch (err) {
+    logDbError("DOC_UPSERT_FAIL", err);
+    notify("Không lưu được tài liệu: " + String((err && (err.message || err.error_description)) || err), "error");
+  } finally {
+    button.disabled = false;
+    button.innerHTML = oldHtml;
+  }
+}
+async function deleteDocument(id){
+  if (!id) return;
+  if (!window.confirm("Xóa tài liệu này khỏi thư viện?")) return;
+  try {
+    const { data, error } = await supabase.rpc("teacher_delete_tailieu_doc", { p_id:id });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error((data && data.error) || "Không xóa được tài liệu.");
+    closeDrawer();
+    st.editingDoc = null;
+    await loadDocuments();
+    notify("Đã xóa tài liệu.", "success");
+  } catch (err) {
+    logDbError("DOC_DELETE_FAIL", err);
+    notify("Không xóa được tài liệu: " + String((err && (err.message || err.error_description)) || err), "error");
+  }
+}
+
+/* ---------- bấm nút ---------- */
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if(!a) return;
+  e.stopPropagation();
+  const act = a.dataset.act, id = a.dataset.id;
+  if(act === "new-doc") openDrawer();
+  else if(act === "edit-doc") openDrawer(DOCS.find(d => d.id === id));
+  else if(act === "close-drawer") closeDrawer();
+  else if(act === "save-doc") saveDocument();
+  else if(act === "delete-doc") deleteDocument(id || (st.editingDoc && st.editingDoc.id));
+});
+
+async function init(){
+  let session = null;
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    session = data && data.session;
+  } catch (e) {}
+  if (!session || !session.user) {
+    showAccessDenied("Bạn cần đăng nhập", "Đăng nhập tài khoản giáo viên để xem và quản lý tài liệu.");
+    return;
+  }
+  supabase.auth.onAuthStateChange(function(event, nextSession){
+    if (event === "SIGNED_OUT" || !nextSession || !nextSession.user) {
+      showAccessDenied("Phiên đăng nhập đã kết thúc", "Đăng nhập lại bằng tài khoản giáo viên để tiếp tục.");
+    }
+  });
+  $("#grid").innerHTML = '<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>Đang tải thư viện tài liệu...</div>';
+  try { await loadDocuments(); }
+  catch (err) {
+    if (err && err.code === "42501") {
+      showAccessDenied("Không có quyền truy cập", "Trang này chỉ dành cho tài khoản Giáo viên hoặc Admin.");
+      return;
+    }
+    if (err && err.code === "PGRST202") {
+      showAccessDenied("Cần cập nhật quyền Supabase", "Chạy file supabase/teacher-doc-admin-auth.sql trong SQL Editor rồi tải lại trang.");
+      return;
+    }
+    logDbError("DOC_LIST_FAIL", err);
+    $("#grid").innerHTML = '<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>Không tải được thư viện tài liệu.</div>';
+    notify("Không tải được thư viện tài liệu.", "error");
+  }
+}
+function showAccessDenied(title, message){
+  DOCS = [];
+  st.editingDoc = null;
+  st.pickedGroup = null;
+  $("#grid").innerHTML = "";
+  $("#groupNav").innerHTML = "";
+  $("#accessTitle").textContent = title;
+  $("#accessMessage").textContent = message;
+  $("#accessBlock").hidden = false;
+  document.body.classList.add("access-denied");
+  $("#drawer").classList.remove("show");
+  $("#mask").classList.remove("show");
+}
+init();
+</script>
+</body>
+</html>

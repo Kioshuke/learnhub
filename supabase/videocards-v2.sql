@@ -137,8 +137,8 @@ as $$
    group by subject
    order by subject;
 $$;
-revoke execute on function public.list_video_subjects() from public;
-grant execute on function public.list_video_subjects() to anon, authenticated;
+revoke execute on function public.list_video_subjects() from public, anon;
+grant execute on function public.list_video_subjects() to authenticated;
 
 -- 6) Video của 1 môn cho học sinh
 drop function if exists public.list_video_cards_by_subject(text);
@@ -157,8 +157,8 @@ as $$
    where subject = btrim(coalesce(p_subject, ''))
    order by card_title, group_name, sort_order, created_at;
 $$;
-revoke execute on function public.list_video_cards_by_subject(text) from public;
-grant execute on function public.list_video_cards_by_subject(text) to anon, authenticated;
+revoke execute on function public.list_video_cards_by_subject(text) from public, anon;
+grant execute on function public.list_video_cards_by_subject(text) to authenticated;
 
 -- 7) Index hỗ trợ truy vấn
 create index if not exists video_cards_subject_idx on public.video_cards(subject);

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../assets/images/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="../../assets/images/favicon.png">
+<title>Video Hub | LearnHub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e8edf5;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-soft:#eaf1ff; --subject-accent:#2563eb;
+  --orange:#f59e0b; --green:#16a34a; --purple:#7c3aed;
+  --radius:16px; --shadow:0 4px 18px rgba(30,64,175,.07);
+}
+[data-theme="dark"]{
+  --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --line:#2f3d55;
+  --blue-soft:#1e3a8a55; --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(#c9d3e6 1px,transparent 1px);background-size:26px 26px;
+  overflow:hidden;
+}
+[data-theme="dark"] body{background-image:radial-gradient(#243149 1px,transparent 1px)}
+button{font-family:inherit;cursor:pointer;border:none}
+
+/* LAYOUT: trái cố định, phải cuộn */
+.wrap{transition:grid-template-columns .5s cubic-bezier(.4,0,.2,1);height:100dvh;min-height:0;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;max-width:1800px;margin:0 auto}
+.left{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.card.top-blue{border-top:4px solid var(--subject-accent)}
+.crumb{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:12px;display:flex;gap:12px;align-items:center;white-space:nowrap;overflow:hidden;min-height:28px}
+.crumb .crumb-subject{display:inline-flex;align-items:center;gap:9px;color:var(--subject-accent);font-weight:800;flex:none}
+.crumb .crumb-subject i{font-size:15px}
+.crumb .crumb-sep{font-size:10px;color:#94a3b8;flex:none}
+.crumb .crumb-part{overflow:hidden;text-overflow:ellipsis}
+h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 20px}
+.player-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.player{position:relative;aspect-ratio:16/9;background:#0b1220;border-radius:12px;overflow:hidden;
+  width:min(100%, calc((100dvh - 270px) * 16 / 9))}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player video{position:absolute;inset:0;width:100%;height:100%;background:#000;border-radius:12px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#94a3b8;text-align:center;padding:20px;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a)}
+.empty i{font-size:52px;color:#60a5fa}
+.empty p{max-width:380px;font-size:14px;line-height:1.6}
+
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex:none}
+.tab{padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px;background:var(--bg);color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.tab:hover{color:var(--blue)}
+.tab.on{background:var(--blue-soft);color:var(--blue)}
+.tab .cnt{background:var(--blue);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.player.docs{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.docbar{display:flex;gap:8px;padding:10px;overflow-x:auto;flex:none;border-bottom:1px solid var(--line);align-items:center;background:var(--bg)}
+.docbar::-webkit-scrollbar{height:5px}.docbar::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.add{border-style:dashed;color:var(--blue)}
+.docbody{flex:1;position:relative;min-height:0}
+.docbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.docbody .empty{background:var(--card);color:var(--muted)}
+.docbody .empty i{color:var(--orange)}
+.docbody .empty b{color:var(--text)!important}
+.docopen{position:absolute;right:10px;bottom:10px;background:var(--blue);color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:16px;flex:none}
+.btn{padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn-ghost{background:var(--bg);color:var(--text)}
+.btn-ghost:hover{background:var(--blue-soft);color:var(--blue)}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn-primary.is-done{background:#dcfce7;color:var(--green);box-shadow:none}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.desc{flex:none;margin-top:12px;font-size:14px;color:var(--muted);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* TRẠNG THÁI CHƯA CHỌN BÀI */
+.wrap.idle{grid-template-columns:minmax(0,1fr) 580px}
+.idle .crumb,.idle .main-card{display:none}
+.wrap.locked{grid-template-columns:minmax(0,1fr)}
+.locked .side,.locked .crumb,.locked .main-card{display:none!important}
+.locked .welcome{display:flex;width:min(100%,820px);align-self:center;border-top-color:var(--subject-accent)}
+.locked .w-chips{display:none}
+.locked .access-back[hidden]{display:none}
+.locked .access-back:not([hidden]){margin-top:10px;text-decoration:none}
+.welcome{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:30px;
+  border-top:4px solid var(--blue);animation:fadeUp .6s ease both}
+.idle .welcome{display:flex}
+.w-art{position:relative;width:150px;height:150px;display:grid;place-items:center;margin-bottom:10px}
+.w-art::before,.w-art::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--blue-soft);animation:ring 2.8s ease-out infinite}
+.w-art::after{animation-delay:1.4s}
+.w-main{position:relative;width:104px;height:104px;border-radius:30px;background:linear-gradient(135deg,var(--blue),#6366f1);color:#fff;display:grid;place-items:center;font-size:46px;
+  box-shadow:0 14px 30px rgba(37,99,235,.35);animation:float 3.2s ease-in-out infinite}
+.w-pt{position:absolute;right:-6px;bottom:6px;width:46px;height:46px;border-radius:14px;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:20px;
+  box-shadow:0 8px 18px rgba(245,158,11,.4);animation:nudge 1.4s ease-in-out infinite}
+.welcome h2{font-size:24px;font-weight:800}
+.welcome p{color:var(--muted);font-size:15px;max-width:380px;line-height:1.6}
+.w-chips{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.w-chips span{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;background:var(--blue-soft);color:var(--blue)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* SIDEBAR */
+.side{height:100%;display:flex;flex-direction:column;min-height:0}
+.side-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);flex:none}
+.side-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.side-head h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;color:var(--blue)}
+.icon-btn{background:var(--bg);color:var(--muted);width:34px;height:34px;border-radius:10px;font-size:14px}
+.icon-btn:hover{color:var(--blue);background:var(--blue-soft)}
+.side-picker{display:flex;align-items:center;gap:8px;margin-top:12px}
+.side-picker[hidden]{display:none!important}
+.side-picker label{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.side-picker select{flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;font-weight:600;outline:none}
+.side-picker select:focus{border-color:var(--blue)}
+.progress-txt{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:12px 0 7px;font-weight:500}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#6366f1);border-radius:99px;transition:width .5s}
+.search{margin-top:12px;position:relative}
+.search input{width:100%;padding:10px 12px 10px 36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;outline:none}
+.search input:focus{border-color:var(--blue)}
+.search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+.list{overflow-y:auto;flex:1;min-height:0}
+.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.chap{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--blue-soft);color:var(--text);
+  font-weight:700;font-size:14.5px;text-align:left;border-top:1px solid var(--line)}
+.chap span small{color:var(--muted);font-weight:600;margin-right:10px}
+.chap i{transition:transform .3s cubic-bezier(.4,0,.2,1);color:var(--blue)}
+.chap.closed i{transform:rotate(-90deg)}
+.items{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
+.items>.inner{overflow:hidden;min-height:0;opacity:1;transition:opacity .3s ease}
+.items.hide{grid-template-rows:0fr}
+.items.hide>.inner{opacity:0}
+.item{display:flex;gap:12px;align-items:center;padding:13px 20px;border-top:1px solid var(--line);cursor:pointer;transition:.15s;position:relative}
+.item:hover{background:var(--bg)}
+.item.active{background:var(--blue-soft)}
+.item.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange);border-radius:0 4px 4px 0}
+.thumb{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:17px}
+.t-video{background:#fff4e0;color:var(--orange)}
+.t-text{background:#dcfce7;color:var(--green)}
+.t-quiz{background:#ede9fe;color:var(--purple)}
+.item .info{flex:1;min-width:0}
+.item .name{font-size:14px;font-weight:600;line-height:1.4}
+.item .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:transparent;flex:none;background:var(--card)}
+.item.done .check{background:var(--green);border-color:var(--green);color:#fff}
+.side-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex:none}
+.side-foot .btn{flex:1;justify-content:center;padding:9px;font-size:13px}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;z-index:100;padding:20px}
+.modal.show{display:grid}
+.dialog{background:var(--card);border-radius:18px;padding:26px;width:100%;max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dialog h3{font-size:19px;margin-bottom:16px;color:var(--blue)}
+.dialog label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.dialog input,.dialog select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;outline:none}
+.dialog input:focus,.dialog select:focus{border-color:var(--blue)}
+.dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+
+/* Mobile: cho cuộn bình thường */
+@media(max-width:900px){
+  body{overflow:auto}
+  .wrap,.wrap.idle{height:auto;grid-template-columns:1fr;padding:14px}
+  .welcome{min-height:360px}
+  .player{width:100%}
+  .main-card{flex:none}
+  .side{height:560px}
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <section class="left">
+    <div class="card welcome">
+      <div class="w-art"><div class="w-main"><i class="fa-solid fa-graduation-cap"></i></div><div class="w-pt"><i class="fa-solid fa-hand-pointer"></i></div></div>
+      <h2>Vui lòng chọn video nhé!</h2>
+      <p>Chọn một bài học trong danh sách bên phải để bắt đầu xem video hoặc đọc tài liệu.</p>
+      <div class="w-chips"><span><i class="fa-solid fa-circle-play"></i> Video bài giảng</span><span><i class="fa-solid fa-file-lines"></i> Tài liệu</span></div>
+      <a class="btn btn-primary access-back" id="accessBack" href="../../index.html" hidden><i class="fa-solid fa-arrow-left"></i> Về LearnHub</a>
+    </div>
+    <nav class="crumb" aria-label="Đường dẫn bài học">
+      <span class="crumb-subject"><i id="subjectIcon" class="fa-solid fa-book-open" aria-hidden="true"></i><b id="courseName">Video Hub</b></span>
+      <i class="fa-solid fa-chevron-right crumb-sep" aria-hidden="true"></i><span class="crumb-part" id="cardName"></span>
+      <i class="fa-solid fa-chevron-right crumb-sep" aria-hidden="true"></i><span class="crumb-part" id="chapName"></span>
+    </nav>
+    <div class="card top-blue main-card">
+      <h1 id="title">Chưa chọn bài</h1>
+      <div class="player-area"><div class="player" id="player"></div></div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="prev"><i class="fa-solid fa-chevron-left"></i> Bài trước</button>
+        <button class="btn btn-primary" id="doneBtn" disabled><i class="fa-solid fa-check"></i> Đánh dấu hoàn thành</button>
+      </div>
+      <p class="desc" id="desc"></p>
+    </div>
+  </section>
+
+  <aside class="card side">
+    <div class="side-head">
+      <div class="side-top">
+        <h2><i class="fa-solid fa-list-check"></i> <span id="sideTitle">Video Hub</span></h2>
+      </div>
+      <div class="side-picker" id="pickerWrap" hidden>
+        <label for="coursePicker"><i class="fa-solid fa-layer-group"></i></label>
+        <select id="coursePicker" aria-label="Chọn khóa video"></select>
+      </div>
+      <div class="progress-txt"><span>Tiến độ khóa học</span><b id="pct">0%</b></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Tìm bài học..."></div>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+
+<script src="../../scripts/core/toast.js"></script>
+<script src="../../scripts/features/subjects-data.js"></script>
+<script type="module">
+/* ================= VIDEO HUB — dữ liệu video lấy từ Supabase =================
+   Dùng đúng nguồn dữ liệu với phòng học:
+     - list_video_subjects()            -> các môn có video
+     - list_video_cards_by_subject(p)   -> card/chủ đề/video của từng môn
+     - watched_videos                   -> tiến độ "đã xem" của user
+   => Video xem ở phòng học và ở đây dùng chung 1 nguồn + chung tiến độ.
+   ============================================================================ */
+import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
+
+const WKEY = "vh_watched";
+const CLOSED_KEY = "vh_closed";
+const COURSE_KEY = "vh_course";
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const state = {
+  courses: [],
+  course: null,
+  current: null,
+  done: new Set(),
+  closed: new Set(),
+  user: null
+};
+
+try { state.closed = new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) || "[]")); } catch (e) {}
+
+function saveClosed() {
+  try { localStorage.setItem(CLOSED_KEY, JSON.stringify([...state.closed])); } catch (e) {}
+}
+
+function logErr(code, err) {
+  try {
+    if (typeof logAppError === "function") {
+      logAppError({
+        source: "video-hub",
+        category: "feature",
+        level: "error",
+        code: code,
+        message: String((err && (err.message || err.error_description)) || err),
+        url: location.href
+      });
+    }
+  } catch (e) {}
+}
+
+/* ---------- Nhận diện loại link (giống phòng học) ---------- */
+function detectType(url, kind) {
+  const s = String(url || "").trim();
+  if (!s) return "other";
+  if (/drive\.google\.com|docs\.google\.com/.test(s)) return "drive";
+  if (/youtube\.com|youtu\.be|^[\w-]{11}$/.test(s)) return "youtube";
+  if (/vimeo\.com/.test(s)) return "vimeo";
+  if (/tiktok\.com/.test(s)) return "tiktok";
+  return String(kind || "").toLowerCase() === "document" ? "doc" : "other";
+}
+
+function youtubeId(v) {
+  const s = String(v == null ? "" : v).trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (u.hostname.includes("youtu.be")) return u.pathname.slice(1, 12);
+    if (u.hostname.includes("youtube.com")) {
+      if (u.pathname.startsWith("/shorts/")) return u.pathname.split("/")[2] || "";
+      if (u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2] || "";
+      return u.searchParams.get("v") || "";
+    }
+  } catch (e) {}
+  const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+  return m ? m[1] : "";
+}
+
+/* ---------- Google Drive ---------- */
+function driveFileId(url) {
+  const s = String(url || "").trim();
+  let m = s.match(/\/(?:file|document|spreadsheets|presentation)\/d\/([\w-]+)/);
+  if (m && m[1]) return m[1];
+  m = s.match(/\/folders\/([\w-]+)/);
+  if (m && m[1]) return m[1];
+  m = s.match(/[?&]id=([\w-]+)/);
+  if (m && m[1]) return m[1];
+  if (/^[\w-]{20,}$/.test(s)) return s;
+  return "";
+}
+
+function driveEmbed(url) {
+  const id = driveFileId(url);
+  const s = String(url || "");
+  if (!id) return s.trim();
+  const dm = s.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
+  if (dm && dm[1] && dm[2]) return "https://docs.google.com/" + dm[1] + "/d/" + dm[2] + "/preview?usp=embed_googleplus";
+  if (/\/folders\//.test(s)) return "https://drive.google.com/embeddedfolderview?id=" + id + "#grid";
+  return "https://drive.google.com/file/d/" + id + "/preview";
+}
+
+function driveStreams(id) {
+  if (!id) return [];
+  const rnd = Math.random().toString(36).slice(2);
+  return [
+    "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t&authuser=0&uuid=" + rnd,
+    "https://drive.google.com/uc?export=download&id=" + id + "&confirm=t&authuser=0&uuid=" + rnd,
+    "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"
+  ];
+}
+
+function vimeoEmbed(url) {
+  const m = String(url || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return m && m[1] ? "https://player.vimeo.com/video/" + m[1] + "?dnt=1&title=0&byline=0&portrait=0" : String(url || "");
+}
+
+function tiktokEmbed(url) {
+  const m = String(url || "").match(/\/video\/(\d+)/);
+  return m && m[1] ? "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=0&music_info=0&description_show=0&rel=0" : String(url || "");
+}
+
+/* ---------- Dữ liệu DB ---------- */
+function makeLesson(c, i) {
+  const url = String(c.video_url || "").trim();
+  const type = detectType(url, c.video_type);
+  const yt = type === "youtube" ? youtubeId(url) : "";
+  const watchKey = yt || url || String(c.card_id || ("row-" + i));
+  const kind = String(c.video_type || "").toLowerCase() === "document" ? "document" : "video";
+  return {
+    id: String(c.card_id || (watchKey + "#" + i)),
+    title: String(c.title || "").trim() || "Video",
+    desc: String(c.card_description || "").trim(),
+    group: String(c.group_name || "").trim() || "Chung",
+    url: url,
+    type: type,
+    watchKey: watchKey,
+    label: (type === "youtube" || type === "vimeo" || type === "tiktok")
+      ? "Video"
+      : (kind === "document" ? "Tài liệu" : (type === "drive" ? "Video / Tài liệu" : "Tài liệu"))
+  };
+}
+
+function buildCourses(bySubject) {
+  const grouped = new Map();
+  Object.keys(bySubject).sort((a, b) => a.localeCompare(b, "vi")).forEach(subject => {
+    const subjectInfo = typeof window.LH_SUBJECT_BY_NAME === "function" ? window.LH_SUBJECT_BY_NAME(subject) : null;
+    const canonical = subjectInfo ? subjectInfo.name : subject;
+    const byCard = new Map();
+    (bySubject[subject] || []).forEach(c => {
+      const title = String(c.card_title || "").trim() || "Video";
+      const key = canonical + "§" + title;
+      if (!grouped.has(key)) grouped.set(key, { subject: canonical, cardTitle: title, cards: [] });
+      grouped.get(key).cards.push(c);
+    });
+  });
+  return Array.from(grouped.values()).sort((a, b) => a.subject.localeCompare(b.subject, "vi") || a.cardTitle.localeCompare(b.cardTitle, "vi")).map(course => ({
+    key: course.subject + "§" + course.cardTitle,
+    subject: course.subject,
+    cardTitle: course.cardTitle,
+    cards: course.cards,
+    lessons: course.cards.map((c, i) => makeLesson(c, i))
+  }));
+}
+
+async function loadCourses() {
+  const { data: subjects, error } = await supabase.rpc("list_video_subjects");
+  if (error) throw error;
+  const names = (subjects || []).map(r => String(r.subject || "").trim()).filter(Boolean);
+  const entries = await Promise.all(names.map(async name => {
+    const { data, error: e2 } = await supabase.rpc("list_video_cards_by_subject", { p_subject: name });
+    if (e2) throw e2;
+    return [name, (data || []).filter(c => c && String(c.video_url || "").trim())];
+  }));
+  const bySubject = {};
+  entries.forEach(pair => { bySubject[pair[0]] = pair[1]; });
+  state.courses = buildCourses(bySubject);
+}
+
+/* ---------- Tiến độ đã xem (watched_videos) ---------- */
+async function loadSession() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    state.user = (data && data.session && data.session.user) || null;
+  } catch (e) {
+    state.user = null;
+  }
+}
+
+function showAccessGate(title, message, showHomeLink) {
+  destroyYT();
+  state.courses = [];
+  state.course = null;
+  state.current = null;
+  state.done.clear();
+  $("#list").innerHTML = "";
+  $("#courseName").textContent = "";
+  $("#cardName").textContent = "";
+  $("#chapName").textContent = "";
+  $("#sideTitle").textContent = "Video Hub";
+  $("#title").textContent = "";
+  $("#desc").textContent = "";
+  const wrap = $(".wrap");
+  wrap.classList.remove("idle");
+  wrap.classList.add("locked");
+  $(".welcome h2").textContent = title;
+  $(".welcome p").textContent = message;
+  $("#accessBack").hidden = !showHomeLink;
+}
+
+async function loadWatched() {
+  if (state.user) {
+    try {
+      const { data, error } = await supabase
+        .from("watched_videos")
+        .select("video_id")
+        .eq("user_id", state.user.id);
+      if (error) throw error;
+      state.done = new Set((data || []).map(r => r.video_id));
+      return;
+    } catch (e) {
+      logErr("WATCHED_LOAD_FAIL", e);
+    }
+  }
+  try { state.done = new Set(JSON.parse(localStorage.getItem(WKEY) || "[]")); }
+  catch (e) { state.done = new Set(); }
+}
+
+function saveLocalWatched() {
+  try { localStorage.setItem(WKEY, JSON.stringify([...state.done])); } catch (e) {}
+}
+
+/* Trả về true nếu đã lưu xong; false nếu DB từ chối (VD: thiếu policy DELETE). */
+async function persistWatched(key, on) {
+  if (!key) return true;
+  if (!state.user) {
+    saveLocalWatched();
+    return true;
+  }
+  try {
+    if (on) {
+      const { error } = await supabase
+        .from("watched_videos")
+        .upsert(
+          { user_id: state.user.id, video_id: key },
+          { onConflict: "user_id,video_id", ignoreDuplicates: true }
+        );
+      if (error) throw error;
+    } else {
+      /* .select() sau .delete() để biết DB có thực sự xoá dòng nào không
+         (RLS chặn sẽ trả về 0 dòng mà không báo lỗi). */
+      const { data, error } = await supabase
+        .from("watched_videos")
+        .delete()
+        .eq("user_id", state.user.id)
+        .eq("video_id", key)
+        .select("video_id");
+      if (error) throw error;
+      if (!data || !data.length) throw new Error("Không có quyền bỏ đánh dấu video (RLS).");
+    }
+    return true;
+  } catch (e) {
+    logErr("WATCHED_SAVE_FAIL", e);
+    return false;
+  }
+}
+
+function phongToast(message, options) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "VIDEO_HUB_TOAST", message: String(message || ""), options: options || {} }, "*");
+      return true;
+    }
+  } catch (e) {}
+  if (window.lhToast) { window.lhToast(message, options || {}); return true; }
+  return false;
+}
+
+async function markWatched(key, on, silent) {
+  if (!key) return;
+  if (on === state.done.has(key)) { updateDoneBtn(); return; }
+  /* Cập nhật lạc quan cho phản hồi tức thì, hoàn tác nếu lưu DB thất bại. */
+  if (on) state.done.add(key); else state.done.delete(key);
+  updateDoneBtn();
+  renderList();
+  renderProgress();
+  const ok = await persistWatched(key, on);
+  if (!ok) {
+    if (on) state.done.delete(key); else state.done.add(key);
+    updateDoneBtn();
+    renderList();
+    renderProgress();
+    phongToast("Không lưu được tiến độ xem video.", { type: "error" });
+    return;
+  }
+  if (!silent) {
+    phongToast(on ? "Đã đánh dấu hoàn thành" : "Đã bỏ đánh dấu", { type: on ? "success" : "info" });
+  }
+}
+
+/* ---------- Trình phát ---------- */
+let ytPlayer = null;
+let ytVideoId = null;
+let ytTimer = null;
+let ytQueue = [];
+let ytRenderToken = 0;
+
+function ensureYouTubeAPI(cb) {
+  if (window.YT && window.YT.Player) return cb();
+  ytQueue.push(cb);
+  if (!window.__ytApiLoading) {
+    window.__ytApiLoading = true;
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+    window.onYouTubeIframeAPIReady = function () {
+      window.__ytApiLoading = false;
+      const q = ytQueue;
+      ytQueue = [];
+      q.forEach(fn => { try { fn(); } catch (e) {} });
+    };
+    setTimeout(function () {
+      if (window.YT && window.YT.Player) return;
+      window.__ytApiLoading = false;
+      const q = ytQueue;
+      ytQueue = [];
+      q.forEach(fn => { try { fn(); } catch (e) {} });
+    }, 5000);
+  }
+}
+
+function stopYTTimer() {
+  if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+}
+
+function destroyYT() {
+  stopYTTimer();
+  if (ytPlayer && typeof ytPlayer.destroy === "function") {
+    try { ytPlayer.destroy(); } catch (e) {}
+  }
+  ytPlayer = null;
+  ytVideoId = null;
+}
+
+function onYTState(e) {
+  if (window.YT && e.data === window.YT.PlayerState.PLAYING) {
+    stopYTTimer();
+    ytTimer = setInterval(function () {
+      if (!ytPlayer || !ytVideoId || state.done.has(ytVideoId)) return;
+      const duration = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
+      const time = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+      if (duration > 0 && time / duration >= 0.75) {
+        stopYTTimer();
+        markWatched(ytVideoId, true);
+      }
+    }, 1000);
+  } else {
+    stopYTTimer();
+  }
+}
+
+function renderYouTube(P, lesson) {
+  destroyYT();
+  const vid = youtubeId(lesson.url) || lesson.watchKey;
+  if (!vid) return renderEmptyVideo(P);
+  const token = ++ytRenderToken;
+  P.className = "player";
+  P.innerHTML = '<div id="ytHost"></div>';
+  ensureYouTubeAPI(function () {
+    if (token !== ytRenderToken) return;
+    const host = document.getElementById("ytHost");
+    if (!host) return;
+    if (!(window.YT && window.YT.Player)) {
+      host.innerHTML = '<iframe src="https://www.youtube.com/embed/' + esc(vid) + '?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return;
+    }
+    ytVideoId = vid;
+    try {
+      ytPlayer = new window.YT.Player("ytHost", {
+        videoId: vid,
+        playerVars: { rel: 0 },
+        events: { onStateChange: onYTState }
+      });
+    } catch (e) {
+      ytPlayer = null;
+      host.innerHTML = '<iframe src="https://www.youtube.com/embed/' + esc(vid) + '?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    }
+  });
+}
+
+function renderEmptyVideo(P) {
+  destroyYT();
+  P.className = "player";
+  P.innerHTML = '<div class="empty"><i class="fa-brands fa-youtube"></i><b style="color:#fff;font-size:17px">Chưa gắn video</b><p>Bài này chưa có link video hợp lệ.</p></div>';
+}
+
+function renderVimeo(P, lesson) {
+  destroyYT();
+  P.className = "player";
+  P.innerHTML = '<iframe src="' + esc(vimeoEmbed(lesson.url)) + '" title="Vimeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+}
+
+function renderTikTok(P, lesson) {
+  destroyYT();
+  P.className = "player";
+  P.innerHTML = '<iframe src="' + esc(tiktokEmbed(lesson.url)) + '" title="TikTok" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share" allowfullscreen></iframe>';
+}
+
+function renderDoc(P, lesson) {
+  destroyYT();
+  P.className = "player docs";
+  P.innerHTML = lesson.url
+    ? '<div class="docbody"><iframe src="' + esc(lesson.url) + '" title="Tài liệu"></iframe><a class="docopen" href="' + esc(lesson.url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Mở tab mới</a></div>'
+    : '<div class="docbody"><div class="empty"><i class="fa-solid fa-folder-open"></i><b style="font-size:17px">Chưa gắn tài liệu</b><p>Bài này chưa có link tài liệu.</p></div></div>';
+}
+
+function renderDrive(P, lesson) {
+  destroyYT();
+  const url = lesson.url;
+  const isFolder = /\/folders\//.test(String(url || ""));
+  const isGoogleDoc = /docs\.google\.com\/(document|spreadsheets|presentation)\/d\//.test(String(url || ""));
+  if (isFolder || isGoogleDoc) {
+    P.className = "player docs";
+    P.innerHTML = '<div class="docbody"><iframe src="' + esc(driveEmbed(url)) + '" title="Google Drive" allow="autoplay; encrypted-media" allowfullscreen></iframe><a class="docopen" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Mở tab mới</a></div>';
+    return;
+  }
+  P.className = "player";
+  P.innerHTML = "";
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.setAttribute("title", "Google Drive");
+  const urls = driveStreams(driveFileId(url));
+  let attempt = 0;
+  video.onerror = function () {
+    attempt++;
+    if (attempt < urls.length) { video.src = urls[attempt]; video.load(); return; }
+    P.className = "player";
+    P.innerHTML = '<iframe src="' + esc(driveEmbed(url)) + '" title="Google Drive" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  };
+  video.src = urls[0] || driveEmbed(url);
+  P.appendChild(video);
+}
+
+/* ---------- Render ---------- */
+function iconClass(type) {
+  if (type === "youtube") return "fa-solid fa-circle-play";
+  if (type === "vimeo") return "fa-brands fa-vimeo";
+  if (type === "tiktok") return "fa-brands fa-tiktok";
+  return "fa-solid fa-file-lines";
+}
+
+function clsOf(type) {
+  return (type === "youtube" || type === "vimeo" || type === "tiktok") ? "t-video" : "t-text";
+}
+
+function groupLessons(lessons) {
+  const map = new Map();
+  (lessons || []).forEach(l => {
+    if (!map.has(l.group)) map.set(l.group, []);
+    map.get(l.group).push(l);
+  });
+  return Array.from(map.entries()).map(pair => ({ name: pair[0], items: pair[1] }));
+}
+
+function currentLesson() {
+  return state.course ? (state.course.lessons.find(l => l.id === state.current) || null) : null;
+}
+
+function renderList() {
+  const listEl = $("#list");
+  const course = state.course;
+  if (!course) {
+    listEl.innerHTML = '<p style="padding:24px;color:var(--muted);text-align:center">Chưa có video nào được đăng.</p>';
+    return;
+  }
+  const q = ($("#q").value || "").trim().toLowerCase();
+  const chapters = groupLessons(course.lessons);
+  let html = "";
+  chapters.forEach((ch, ci) => {
+    const items = ch.items.filter(l => !q || l.title.toLowerCase().includes(q));
+    if (q && !items.length) return;
+    const doneCount = ch.items.filter(l => state.done.has(l.watchKey)).length;
+    const ck = course.key + "#" + ci;
+    const isClosed = !q && state.closed.has(ck);
+    html += '<button class="chap ' + (isClosed ? "closed" : "") + '" data-ci="' + ci + '"><span>' + esc(ch.name) + '</span><span><small>' + doneCount + '/' + ch.items.length + '</small><i class="fa-solid fa-chevron-down"></i></span></button>' +
+      '<div class="items ' + (isClosed ? "hide" : "") + '"><div class="inner">' +
+      items.map(l =>
+        '<div class="item ' + (l.id === state.current ? "active" : "") + ' ' + (state.done.has(l.watchKey) ? "done" : "") + '" data-id="' + esc(l.id) + '">' +
+          '<div class="thumb ' + clsOf(l.type) + '"><i class="' + iconClass(l.type) + '"></i></div>' +
+          '<div class="info"><div class="name">' + esc(l.title) + '</div><div class="meta">' + esc(l.label) + '</div></div>' +
+          '<div class="check"><i class="fa-solid fa-check"></i></div>' +
+        '</div>'
+      ).join("") +
+      '</div></div>';
+  });
+  const keep = listEl.scrollTop;
+  listEl.innerHTML = html || '<p style="padding:24px;color:var(--muted);text-align:center">Không tìm thấy bài học.</p>';
+  listEl.scrollTop = keep;
+}
+
+function renderProgress() {
+  const all = state.course ? state.course.lessons : [];
+  const p = all.length ? Math.round(all.filter(l => state.done.has(l.watchKey)).length / all.length * 100) : 0;
+  $("#pct").textContent = p + "%";
+  $("#barFill").style.width = p + "%";
+}
+
+function updateDoneBtn() {
+  const btn = $("#doneBtn");
+  const l = currentLesson();
+  if (!l) {
+    btn.disabled = true;
+    btn.className = "btn btn-primary";
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Đánh dấu hoàn thành';
+    return;
+  }
+  const d = state.done.has(l.watchKey);
+  btn.disabled = false;
+  btn.className = "btn btn-primary" + (d ? " is-done" : "");
+  btn.innerHTML = d
+    ? '<i class="fa-solid fa-circle-check"></i> Đã hoàn thành'
+    : '<i class="fa-solid fa-check"></i> Đánh dấu hoàn thành';
+}
+
+function renderLesson() {
+  const course = state.course;
+  const lesson = course ? (course.lessons.find(l => l.id === state.current) || null) : null;
+  document.querySelector(".wrap").classList.toggle("idle", !lesson);
+  if (!lesson) {
+    destroyYT();
+    renderList();
+    renderProgress();
+    updateDoneBtn();
+    return;
+  }
+  const i = course.lessons.findIndex(l => l.id === lesson.id);
+  $("#title").textContent = lesson.title;
+  $("#title").title = lesson.title;
+  $("#chapName").textContent = lesson.group;
+  $("#desc").textContent = lesson.desc;
+  $("#prev").disabled = i <= 0;
+  const P = $("#player");
+  if (lesson.type === "youtube") renderYouTube(P, lesson);
+  else if (lesson.type === "vimeo") renderVimeo(P, lesson);
+  else if (lesson.type === "tiktok") renderTikTok(P, lesson);
+  else if (lesson.type === "drive") renderDrive(P, lesson);
+  else renderDoc(P, lesson);
+  updateDoneBtn();
+  renderList();
+  renderProgress();
+}
+
+function applyCourseHeader() {
+  const c = state.course;
+  const subjectInfo = c && typeof window.LH_SUBJECT_BY_NAME === "function"
+    ? window.LH_SUBJECT_BY_NAME(c.subject)
+    : null;
+  const subjectLabel = $("#courseName");
+  subjectLabel.textContent = c ? c.subject : "Video Hub";
+  $("#subjectIcon").className = "fa-solid " + (subjectInfo ? subjectInfo.icon : "fa-book-open");
+  document.documentElement.style.setProperty("--subject-accent", subjectInfo ? subjectInfo.color : "#2563eb");
+  $("#cardName").textContent = c ? c.cardTitle : "";
+  $("#sideTitle").textContent = c ? c.cardTitle : "Video Hub";
+  document.title = (c ? c.cardTitle + " · " : "") + "Video Hub | LearnHub";
+}
+
+function fillCoursePicker() {
+  const wrap = $("#pickerWrap");
+  const sel = $("#coursePicker");
+  /* Nhúng trong Phòng Học: khoá đúng khóa đang mở, không cho đổi chủ đề
+     trực tiếp trong trình phát. Muốn xem khóa khác → đóng ra bấm card khác. */
+  if (EMBED || state.courses.length <= 1) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  sel.innerHTML = state.courses.map(c =>
+    '<option value="' + esc(c.key) + '">' + esc(c.subject) + " — " + esc(c.cardTitle) + '</option>'
+  ).join("");
+  sel.value = state.course ? state.course.key : "";
+}
+
+function pickInitialCourse() {
+  const params = new URLSearchParams(location.search);
+  const subject = params.get("subject");
+  const card = params.get("card");
+  let found = null;
+  if (subject) {
+    found = state.courses.find(c => c.subject === subject && (!card || c.cardTitle === card)) || null;
+  }
+  if (!found && !EMBED) {
+    try {
+      const saved = sessionStorage.getItem(COURSE_KEY);
+      if (saved) found = state.courses.find(c => c.key === saved) || null;
+    } catch (e) {}
+  }
+  return found || (EMBED ? null : state.courses[0] || null);
+}
+
+function selectCourse(key) {
+  const course = state.courses.find(c => c.key === key);
+  if (!course) return;
+  destroyYT();
+  state.course = course;
+  state.current = null;
+  try { sessionStorage.setItem(COURSE_KEY, key); } catch (e) {}
+  applyCourseHeader();
+  fillCoursePicker();
+  renderLesson();
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("subject", course.subject);
+    url.searchParams.set("card", course.cardTitle);
+    url.searchParams.delete("lesson");
+    history.replaceState(null, "", url);
+  } catch (e) {}
+}
+
+function openLesson(id) {
+  if (!state.course) return;
+  state.current = id;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("subject", state.course.subject);
+    url.searchParams.set("card", state.course.cardTitle);
+    url.searchParams.set("lesson", id);
+    history.replaceState(null, "", url);
+  } catch (e) {}
+  renderLesson();
+}
+
+/* ---------- Sự kiện ---------- */
+$("#list").addEventListener("click", e => {
+  const item = e.target.closest(".item");
+  if (item) { openLesson(item.dataset.id); return; }
+  const chap = e.target.closest(".chap");
+  if (chap) {
+    if (!state.course) return;
+    const ci = +chap.dataset.ci;
+    const ck = state.course.key + "#" + ci;
+    if (state.closed.has(ck)) state.closed.delete(ck); else state.closed.add(ck);
+    saveClosed();
+    chap.classList.toggle("closed", state.closed.has(ck));
+    chap.nextElementSibling.classList.toggle("hide", state.closed.has(ck));
+  }
+});
+
+$("#q").addEventListener("input", renderList);
+
+$("#coursePicker").addEventListener("change", e => selectCourse(e.target.value));
+
+$("#prev").addEventListener("click", function () {
+  const all = state.course ? state.course.lessons : [];
+  const i = all.findIndex(l => l.id === state.current);
+  if (i > 0) openLesson(all[i - 1].id);
+});
+
+$("#doneBtn").addEventListener("click", function () {
+  const l = currentLesson();
+  if (!l) return;
+  const has = state.done.has(l.watchKey);
+  markWatched(l.watchKey, !has);
+});
+
+/* Dark mode khi nhúng iframe (trang cha gửi xuống) */
+window.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "DARK_MODE") {
+    document.documentElement.setAttribute("data-theme", event.data.value ? "dark" : "");
+  }
+});
+
+/* ---------- Khởi động ---------- */
+(async function init() {
+  /* Chỉ nạp dữ liệu khi được mở từ Phòng Học bên trong iframe. */
+  if (!EMBED || window.self === window.top) {
+    showAccessGate("Video chỉ được mở từ Phòng Học", "Hãy quay lại LearnHub, chọn môn học và mở video trực tiếp từ web chính!", true);
+    return;
+  }
+
+  $("#list").innerHTML = '<p style="padding:24px;color:var(--muted);text-align:center">Đang tải video...</p>';
+  await loadSession();
+  if (!state.user) {
+    showAccessGate("Bạn cần đăng nhập", "Đăng nhập LearnHub rồi mở lại khóa video trong Phòng Học.", false);
+    return;
+  }
+
+  supabase.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT" || !session || !session.user) {
+      state.user = null;
+      state.courses = [];
+      state.course = null;
+      state.current = null;
+      state.done.clear();
+      showAccessGate("Phiên đăng nhập đã kết thúc", "Đăng nhập lại LearnHub để xem nội dung khóa video.", false);
+    }
+  });
+
+  try {
+    await loadCourses();
+  } catch (e) {
+    logErr("VIDEO_LOAD_FAIL", e);
+    $("#list").innerHTML = '<p style="padding:24px;color:var(--muted);text-align:center">Không tải được dữ liệu video. Vui lòng thử lại sau.</p>';
+    return;
+  }
+  await loadWatched();
+  if (state.courses.length) {
+    state.course = pickInitialCourse();
+    const params = new URLSearchParams(location.search);
+    const lessonId = params.get("lesson");
+    if (lessonId && state.course && state.course.lessons.some(l => l.id === lessonId)) {
+      state.current = lessonId;
+    } else if (EMBED && state.course && state.course.lessons.length) {
+      /* Mở từ card ở Phòng Học: vào thẳng bài đầu tiên của đúng khóa đó. */
+      state.current = state.course.lessons[0].id;
+    }
+  }
+  applyCourseHeader();
+  fillCoursePicker();
+  renderLesson();
+})();
+</script>
+</body>
+</html>

@@ -130,8 +130,8 @@ as $$
    where subject = btrim(coalesce(p_subject, ''))
    order by card_title, group_name, sort_order, created_at;
 $$;
-revoke execute on function public.list_video_cards_by_subject(text) from public;
-grant execute on function public.list_video_cards_by_subject(text) to anon, authenticated;
+revoke execute on function public.list_video_cards_by_subject(text) from public, anon;
+grant execute on function public.list_video_cards_by_subject(text) to authenticated;
 
 -- 6) Kiểm tra nhanh sau khi chạy
 select subject, card_title, video_type, count(*) as so_dong

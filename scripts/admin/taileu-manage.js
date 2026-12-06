@@ -1,9 +1,8 @@
 /* ============================================================================
    taileu-manage.js — QUẢN LÝ THƯ VIỆN TÀI LIỆU (tailieu_docs)
    ----------------------------------------------------------------------------
-   Component dùng chung cho 2 nơi:
-     • teacher/taileu.html            → import { mountTaiLieuManage } from "../element/taileu-manage.js"
-     • administrator.html (admin tab) → import("./element/taileu-manage.js") rồi gọi mountTaiLieuManage
+   Component mount cho administrator.html (admin tab).
+   Teacher/doc-admin.html dùng giao diện riêng và tái sử dụng các tiện ích nhận diện link/dung lượng.
 
    Cách dùng:
      mountTaiLieuManage(rootEl, { supabase?, escapeHtml?, logAppError? })
@@ -95,7 +94,7 @@ function detectType(url) {
     try { if (new URL(u).origin === location.origin) return "direct"; } catch (e) { /* bỏ */ }
     return "storage";
   }
-  return "direct"; // đường dẫn tương đối trong web/repo (../cauhoi/... , /...)
+  return "direct"; // đường dẫn tương đối trong web/repo (../features/... , /...)
 }
 
 function driveIdOf(url) {
@@ -317,7 +316,7 @@ export function mountTaiLieuManage(root, opts = {}) {
               }).join("") + '</div>' +
             '</div>' +
             '<span class="tml-hint">Bấm nút bên phải để chọn nhanh, hoặc gõ nhóm/môn tùy chỉnh.</span></div>' +
-            '<div class="tml-field"><label>Link tài liệu <b>*</b></label><input type="text" class="tml-url" placeholder="Dán link Google Drive hoặc file (../cauhoi/..., https://...)" autocomplete="off"><span class="tml-hint"><i class="fa-solid fa-wand-magic-sparkles" style="color:#8b5cf6"></i> Tự nhận biết nguồn & icon theo link — kéo xuống, dán link từ Drive hoặc file trong web.</span></div>' +
+            '<div class="tml-field"><label>Link tài liệu <b>*</b></label><input type="text" class="tml-url" placeholder="Dán link Google Drive hoặc file (../features/..., https://...)" autocomplete="off"><span class="tml-hint"><i class="fa-solid fa-wand-magic-sparkles" style="color:#8b5cf6"></i> Tự nhận biết nguồn & icon theo link — kéo xuống, dán link từ Drive hoặc file trong web.</span></div>' +
             '<div class="tml-field"><span class="tml-type-badge hidden">—</span></div>' +
             '<div class="tml-row2">' +
               '<div class="tml-field"><label>Icon đại diện</label><div class="tml-icon-row"><span class="tml-icon-preview"><i class="fa-solid fa-file"></i></span><select class="tml-icon"><option value="">— Tự chọn theo link —</option>' + ICON_OPTIONS.map(o => '<option value="' + o.value + '">' + esc(o.label) + '</option>').join("") + '</select></div><span class="tml-hint">Link không có đuôi rõ ràng (vd Google Drive) thì chọn icon ở đây.</span></div>' +
@@ -673,4 +672,4 @@ export function mountTaiLieuManage(root, opts = {}) {
 }
 
 /* Giá trị mô tả giúp front-end khác (nếu cần) biết danh sách icon có sẵn. */
-export const tailieuManageUtils = { ICON_OPTIONS, EXT_ICON, detectType, extOf };
+export const tailieuManageUtils = { ICON_OPTIONS, EXT_ICON, detectType, extOf, fetchSize };

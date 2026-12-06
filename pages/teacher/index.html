@@ -1279,17 +1279,12 @@
 
         <!-- ===== MANAGE VIEW ===== -->
         <div id="tcManageView" style="display:none">
-          <div class="tc-view-head">
-            <button class="back" type="button" onclick="tcBackHome()"><i class="fa-solid fa-arrow-left"></i> Trang chủ</button>
-            <h2><i class="fa-solid fa-chalkboard-user" style="color:#2563eb"></i> Quản lý lớp học</h2>
-            <span class="muted" id="tcClassCount"></span>
-          </div>
-
           <div class="tc-card">
             <div class="tc-create">
               <div class="tc-section-head" style="margin-bottom:14px">
                 <h2 style="font-size:15px"><i class="fa-solid fa-circle-plus" style="color:#2563eb"></i> Tạo lớp học mới</h2>
                 <span class="muted">Thêm lớp, sau đó chia sẻ mã mời để học sinh tham gia</span>
+                <span class="muted" id="tcClassCount" style="margin-left:auto"></span>
               </div>
               <div class="tc-form">
                 <input id="tcInputName" type="text" placeholder="Tên lớp, vd: Tin học 11A1">
@@ -1324,12 +1319,6 @@
 
         <!-- ===== SCHEDULE / QUẢN LÝ PHÒNG HỌC VIEW ===== -->
         <div id="tcScheduleView" style="display:none">
-          <div class="tc-view-head">
-            <button class="back" type="button" onclick="tcBackHome()"><i class="fa-solid fa-arrow-left"></i> Trang chủ</button>
-            <h2><i class="fa-solid fa-calendar-days" style="color:#7c3aed"></i> Lịch học &amp; thi</h2>
-            <span class="muted">Thời khóa biểu hiển thị đầu trang Phòng Học</span>
-          </div>
-
           <div class="tc-card" style="padding:18px">
             <div class="schedule-week-nav">
               <button class="btn-sm" type="button" id="schedulePrevWeekBtn">← Tuần trước</button>
@@ -1350,12 +1339,6 @@
 
       <!-- ===== NOTICE / THÔNG BÁO MÔN HỌC VIEW ===== -->
         <div id="tcNoticeView" style="display:none">
-          <div class="tc-view-head">
-            <button class="back" type="button" onclick="tcBackHome()"><i class="fa-solid fa-arrow-left"></i> Trang chủ</button>
-            <h2><i class="fa-solid fa-bell" style="color:#d97706"></i> Thông báo môn học</h2>
-            <span class="muted">Hiển thị đầu tab mỗi môn trong Phòng Học</span>
-          </div>
-
           <div class="tc-card" style="padding:18px">
             <div class="tc-section-head" style="margin-bottom:14px">
               <h2 style="font-size:15px"><i class="fa-solid fa-bullhorn" style="color:#d97706"></i> Chỉnh thông báo từng môn</h2>
@@ -1370,12 +1353,6 @@
 
         <!-- ===== BÀI KIỂM TRA ===== -->
         <div id="tcQuizView" style="display:none">
-          <div class="tc-view-head">
-            <button class="back" type="button" onclick="tcBackHome()"><i class="fa-solid fa-arrow-left"></i> Trang chủ</button>
-            <h2><i class="fa-solid fa-file-circle-check" style="color:#d97706"></i> Bài kiểm tra</h2>
-            <span class="muted">Quản lý các đề kiểm tra đưa lên Phòng Học</span>
-          </div>
-
           <div class="tc-quiz-head">
             <div class="tc-quiz-stats" id="tcQuizCount">
               <div class="tc-quiz-stat">
@@ -1410,11 +1387,6 @@
 
         <!-- ===== BÁO CÁO KẾT QUẢ ===== -->
         <div id="tcReportView" style="display:none">
-          <div class="tc-view-head">
-            <button class="back" type="button" onclick="tcBackHome()"><i class="fa-solid fa-arrow-left"></i> Trang chủ</button>
-            <h2><i class="fa-solid fa-chart-line" style="color:#7c3aed"></i> Báo cáo kết quả</h2>
-            <span class="muted">Danh sách tài khoản và lịch sử làm bài</span>
-          </div>
           <section id="tcReportOverviewPanel" class="tc-card" style="padding:18px;margin-bottom:14px">
             <div class="tc-report-toolbar">
               <div><h3>Tổng quan báo cáo</h3><p id="tcReportOverviewMeta" class="muted">Thống kê tổng hợp từ danh sách tài khoản.</p></div>
@@ -1589,6 +1561,69 @@
       tcLoading.style.display = which === "loading" ? "" : "none";
     }
 
+    const TC_VIEW_URL = {
+      home: "home",
+      manage: "manage",
+      schedule: "schedule",
+      notice: "notification",
+      notification: "notification",
+      quiz: "quiz",
+      report: "report",
+      overview: "report",
+      video: "video",
+      videos: "video",
+      flashcardlist: "flashcardlist",
+      filemanager: "filemanager"
+    };
+
+    /* Nội dung khung tiêu đề tab trên topbar */
+    const TC_PAGE_META = {
+      home:          { title: "Tổng quan",            desc: "Bảng điều khiển lớp học và nội dung giảng dạy.", icon: "fa-table-cells-large", tone: "home" },
+      manage:        { title: "Quản lý lớp học",       desc: "Tạo lớp, chia sẻ mã mời, duyệt thành viên.", icon: "fa-chalkboard-user", tone: "manage" },
+      detail:        { title: "Chi tiết lớp học",      desc: "Quản lý thành viên và mã mời của lớp.", icon: "fa-chalkboard", tone: "manage" },
+      schedule:      { title: "Lịch học & thi",        desc: "Thời khóa biểu hiển thị đầu trang Phòng Học.", icon: "fa-calendar-days", tone: "schedule" },
+      notice:        { title: "Thông báo môn học",     desc: "Hiển thị đầu tab mỗi môn trong Phòng Học.", icon: "fa-bell", tone: "notice" },
+      quiz:          { title: "Bài kiểm tra",          desc: "Quản lý các đề kiểm tra đưa lên Phòng Học.", icon: "fa-file-circle-check", tone: "quiz" },
+      report:        { title: "Báo cáo kết quả",       desc: "Danh sách tài khoản và lịch sử làm bài.", icon: "fa-chart-line", tone: "report" },
+      video:         { title: "Quản lý Video",         desc: "Thêm video bài giảng theo nhóm chủ đề cho từng Phòng Học.", icon: "fa-clapperboard", tone: "video" },
+      flashcardlist: { title: "Soạn Flashcard",        desc: "Tạo bộ từ học tập trực quan cho từng chủ đề.", icon: "fa-layer-group", tone: "fc" },
+      filemanager:   { title: "Quản lý Tài liệu",      desc: "Thêm, sửa, xoá tài liệu cho Thư viện — tự nhận icon & dung lượng theo link.", icon: "fa-book-open", tone: "docs" }
+    };
+
+    function applyPageMeta(view) {
+      const meta = TC_PAGE_META[view];
+      if (!meta || !window.TeacherShell || typeof window.TeacherShell.setPage !== "function") return;
+      window.TeacherShell.setPage({
+        title: meta.title,
+        desc: meta.desc,
+        icon: meta.icon,
+        tone: meta.tone
+      });
+    }
+
+    /* Đồng bộ ?view=... theo màn đang xem để tải lại / quay lại mở đúng tab.
+       - Chỉ giữ ?step= khi đang ở màn Quản lý Video.
+       - Không đổi URL với các màn phụ không có neo riêng (vd: chi tiết lớp). */
+    function syncViewUrl(view, step) {
+      const canonical = TC_VIEW_URL[view];
+      if (!canonical) return;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("view", canonical);
+        if (canonical === "video") {
+          if (step !== undefined) {
+            if (step) url.searchParams.set("step", String(step));
+            else url.searchParams.delete("step");
+          }
+        } else {
+          url.searchParams.delete("step");
+        }
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch (e) {
+        // Trình duyệt chặn replaceState (vd: chạy file://) — bỏ qua, không ảnh hưởng luồng chính.
+      }
+    }
+
     function setMainView(view) {
       const home = document.getElementById("tcHomeView");
       const manage = document.getElementById("tcManageView");
@@ -1618,6 +1653,8 @@
       const wrap = document.querySelector("#tcApp .tc-wrap");
       if (canvas) canvas.classList.toggle("tc-iframe-mode", isIframeView);
       if (wrap) wrap.classList.toggle("tc-iframe-mode", isIframeView);
+      syncViewUrl(view);
+      applyPageMeta(view);
     }
 
     function videoFrameUrl(step) {
@@ -1626,12 +1663,14 @@
     }
 
     function tcOpenVideoPanel(step) {
+      const stepKey = step ? String(step) : "";
       tcMarkReturnView("video");
       setMainView("video");
+      syncViewUrl("video", stepKey);
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("video");
       const frame = document.getElementById("tcVideoFrame");
       if (!frame) return;
-      const src = videoFrameUrl(step);
+      const src = videoFrameUrl(stepKey);
       if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
     }
     window.tcOpenVideoPanel = tcOpenVideoPanel;
@@ -1649,7 +1688,7 @@
       setMainView("filemanager");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("docs");
       const frame = document.getElementById("tcFileManagerFrame");
-      if (frame && frame.getAttribute("src") !== "./taileu.html") frame.setAttribute("src", "./taileu.html");
+      if (frame && frame.getAttribute("src") !== "./doc-admin.html") frame.setAttribute("src", "./doc-admin.html");
     };
 
     window.onTeacherNav = function(key) {
@@ -1745,7 +1784,10 @@
       accessChecked = true;
       const params = new URLSearchParams(window.location.search);
       const view = params.get("view");
-      if (view === "manage") {
+      if (view === "home") {
+        if (window.TeacherShell && window.TeacherShell.setActive) TeacherShell.setActive("home");
+        setMainView("home");
+      } else if (view === "manage") {
         if (window.TeacherShell && window.TeacherShell.setActive) TeacherShell.setActive("manage");
         setMainView("manage");
       } else if (view === "video" || view === "videos") {
@@ -2229,7 +2271,7 @@ const NOTICE_SUBJECTS = (window.LH_SUBJECTS || []).map(s => ({
     };
 
     window.tcOpenReport = function() {
-      tcMarkReturnView("overview");
+      tcMarkReturnView("report");
       setMainView("report");
       if (window.TeacherShell && window.TeacherShell.setActive) window.TeacherShell.setActive("report");
       const studentPanel = document.getElementById("tcReportStudentsPanel");
@@ -3025,13 +3067,7 @@ const NOTICE_SUBJECTS = (window.LH_SUBJECTS || []).map(s => ({
        Nhờ vậy khi quay lại (nút Back / tải lại trang), trang Giáo viên mở đúng
        màn đang xem thay vì luôn rơi về màn Tổng quan. */
     function tcMarkReturnView(view) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set("view", view);
-        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      } catch (e) {
-        // Trình duyệt chặn replaceState (vd: chạy file://) — bỏ qua, không ảnh hưởng luồng chính.
-      }
+      syncViewUrl(view);
     }
 
     /* Xem chi tiết bài: mở giao diện xem chi tiết đề kiểm tra (?de=t:<uuid> → review-attempt) */
