@@ -843,6 +843,10 @@ document.addEventListener('DOMContentLoaded', function(){
         return;
       }
       if(open === 'phong-hoc' || open === 'flash' || open === 'forum' || open === 'tai-lieu'){
+        if(window.__lhGuest){
+          if(typeof showGuestDeepLinkModal === 'function') showGuestDeepLinkModal();
+          return;
+        }
         if(typeof show === 'function') show(open);
       }
     });
@@ -1867,13 +1871,17 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ==================== LOGIC ĐIỀU KHIỂN POPUP GÓC HUBIE AI ====================
 function toggleHubieChat() {
+  if (window.__lhGuest) {
+    if (typeof showGuestDeepLinkModal === "function") showGuestDeepLinkModal();
+    return;
+  }
   const frame = document.getElementById("chatbotFrame");
   const overlay = document.getElementById("chatOverlay");
   if (!frame || !overlay) return;
 
   if (frame.style.display === "none" || frame.style.display === "") {
     // Ép iframe nạp/gọi lại file AI.html trực tiếp để trị dứt điểm lỗi trắng màn hình
-    frame.src = "/pages/features/AI.html";
+    frame.src = "/pages/features/AI.html?v=2";
     positionPopupNearBubble();
 
     // Hiển thị popup góc và lớp overlay

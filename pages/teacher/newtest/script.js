@@ -2004,7 +2004,8 @@ function renderReview() {
   if (pub) pub.disabled = !testMeta.name || subtestInvalid || tfUnset > 0;
 }
 
-/* Khách chưa đăng nhập: hiện popup dùng chung TRƯỚC mọi RPC của trang này. */
+/* Khách chưa đăng nhập: hiện popup dùng chung TRƯỚC mọi RPC của trang này.
+   Đồng thời chặn tài khoản không phải Giáo viên/Admin (kể cả khi đã đăng nhập). */
 async function lhRequireLogin() {
   try {
     if (typeof window.lhGuestGate !== "function") {
@@ -2012,7 +2013,19 @@ async function lhRequireLogin() {
       return false;
     }
     var mod = await import("../../../scripts/core/supabase-config.js");
-    return await window.lhGuestGate(mod.supabase);
+    if (!(await window.lhGuestGate(mod.supabase))) return false;
+
+    var sesRes = await mod.supabase.auth.getSession();
+    var session = sesRes && sesRes.data ? sesRes.data.session : null;
+    var row = session && session.user ? await mod.getUserRow(session.user.id) : null;
+    var role = String((row && row.role) || "").trim().toLowerCase();
+    var okRole = role === "giáo viên" || role === "giao vien" || role === "giao_vien" || role === "teacher" || role === "admin";
+    if (!okRole) {
+      if (typeof setNote === "function") setNote("Chỉ tài khoản Giáo viên hoặc Admin mới được xuất bản đề.", true);
+      if (window.lhToast) window.lhToast("Chỉ tài khoản Giáo viên hoặc Admin mới được xuất bản đề.", { type: "error" });
+      return false;
+    }
+    return true;
   } catch (e) {
     console.error("[newtest] Kiểm tra đăng nhập lỗi:", e);
     return false;

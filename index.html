@@ -66,7 +66,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 
 <link rel="stylesheet" href="styles/global.css">
 <script src="version/version-check.js" defer></script>
-<script src="scripts/core/toast.js"></script>
+<script src="scripts/core/toast.js?v=2"></script>
 
 </head>
 <body class="app-ready">
@@ -889,7 +889,7 @@ function enterGuestMode(){
     document.body.classList.add("guest-mode");
     showContent();
     // Khách không mở được tab -> bỏ src iframe (tránh query DB nền & lộ nội dung)
-    document.querySelectorAll("#flashHubFrame,#forumFrame,#taiLieuFrame,#phongHocFrame").forEach(function(f){
+    document.querySelectorAll("#flashHubFrame,#forumFrame,#taiLieuFrame,#phongHocFrame,#chatbotFrame").forEach(function(f){
       if(f) f.removeAttribute("src");
     });
   }
@@ -1900,7 +1900,7 @@ window.addEventListener("message", async (event) => {
     background: transparent;
 "></div>
 
-<iframe id="chatbotFrame" src="pages/features/AI.html" style="
+<iframe id="chatbotFrame" style="
     display: none;
     position: fixed;
     bottom: 95px;
@@ -1963,6 +1963,10 @@ window.addEventListener("message", async (event) => {
 </div>
 <script>
     function openScheduleModal() {
+        if (window.__lhGuest) {
+            if (typeof showGuestDeepLinkModal === 'function') showGuestDeepLinkModal();
+            return;
+        }
         const m = document.getElementById('schedule-modal');
         document.getElementById('schedule-full-frame').src = 'pages/features/lich-hoc.html?t=' + Date.now();
         m.classList.remove('opacity-0','pointer-events-none');
@@ -2094,7 +2098,7 @@ window.addEventListener("message", async (event) => {
 <script src="scripts/features/subjects-data.js"></script>
 <script src="scripts/core/guest-login.js" defer></script>
 <script src="scripts/core/announcement-popup.js" defer></script>
-<script src="scripts/core/script.js" defer></script>
+<script src="scripts/core/script.js?v=4" defer></script>
 <script>
 /* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */
 /* Localhost: không dùng SW + dọn cache cũ để tránh nhảy trang lúc test bảo trì */

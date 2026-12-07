@@ -12,8 +12,26 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  .nt-guard{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(248,250,252,.97);backdrop-filter:blur(3px);}
+  .nt-guard[hidden]{display:none!important;}
+  .nt-guard-card{width:100%;max-width:380px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:26px 22px;box-shadow:0 18px 50px rgba(15,23,42,.18);}
+  .nt-guard-icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .nt-guard-card h2{margin:0 0 8px;font-size:19px;font-weight:800;color:#0f172a;}
+  .nt-guard-card p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#475569;}
+  .nt-guard-card .btn{display:inline-flex;align-items:center;gap:7px;}
+</style>
 </head>
 <body>
+
+<div id="ntGuard" class="nt-guard">
+  <div class="nt-guard-card">
+    <div class="nt-guard-icon" id="ntGuardIcon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+    <h2 id="ntGuardTitle">Đang kiểm tra quyền...</h2>
+    <p id="ntGuardMsg">Vui lòng chờ trong giây lát.</p>
+    <a id="ntGuardLink" class="btn btn-primary" href="/pages/auth/login.html" style="display:none"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="tb-left">
@@ -241,8 +259,97 @@ Muốn xem demo → bấm 'Nạp đề mẫu' (Tiếng Việt) hoặc 'Nạp đ�
 <script src="../../../scripts/core/guest-login.js" defer></script>
 <script src="../../../scripts/features/subjects-data.js"></script>
 <script src="../../../scripts/features/test-qr.js?v=1"></script>
-<script src="../../../scripts/core/toast.js"></script>
-<script src="script.js?v=60"></script>
+<script src="../../../scripts/core/toast.js?v=2"></script>
+<script src="script.js?v=61"></script>
+<script>
+setTimeout(function () {
+  if (window.__ntGuardReady) return;
+  var box = document.getElementById("ntGuard");
+  if (!box || box.hidden) return;
+  var icon = document.getElementById("ntGuardIcon");
+  var title = document.getElementById("ntGuardTitle");
+  var msg = document.getElementById("ntGuardMsg");
+  var link = document.getElementById("ntGuardLink");
+  if (icon) icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+  if (title) title.textContent = "Không tải được kiểm tra quyền";
+  if (msg) msg.textContent = "Không tải được dữ liệu đăng nhập. Vui lòng tải lại trang hoặc kiểm tra kết nối mạng.";
+  if (link) {
+    link.href = window.location.href;
+    link.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Tải lại trang';
+    link.style.display = "";
+  }
+}, 8000);
+</script>
+<script type="module">
+import { supabase, getUserRow } from "../../../scripts/core/supabase-config.js";
+window.__ntGuardReady = true;
+
+(function () {
+  var box = document.getElementById("ntGuard");
+  var icon = document.getElementById("ntGuardIcon");
+  var titleEl = document.getElementById("ntGuardTitle");
+  var msgEl = document.getElementById("ntGuardMsg");
+  var linkEl = document.getElementById("ntGuardLink");
+  if (!box) return;
+
+  function show(kind, title, msg) {
+    if (icon) {
+      icon.innerHTML = kind === "denied"
+        ? '<i class="fa-solid fa-user-lock"></i>'
+        : (kind === "guest" ? '<i class="fa-solid fa-right-to-bracket"></i>' : '<i class="fa-solid fa-triangle-exclamation"></i>');
+    }
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = msg;
+    if (linkEl) {
+      if (kind === "guest") {
+        linkEl.href = "/pages/auth/login.html?redirect=" + encodeURIComponent(window.location.href);
+        linkEl.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Đăng nhập';
+        linkEl.style.display = "";
+      } else if (kind === "denied") {
+        linkEl.href = "../../../index.html";
+        linkEl.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Về trang chính';
+        linkEl.style.display = "";
+      } else {
+        linkEl.href = window.location.href;
+        linkEl.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Tải lại trang';
+        linkEl.style.display = "";
+      }
+    }
+    box.hidden = false;
+  }
+
+  (async function guard() {
+    var session = null, row = null;
+    function withTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise(function (_, reject) {
+          setTimeout(function () { reject(new Error("timeout")); }, ms);
+        })
+      ]);
+    }
+    try {
+      const r = await withTimeout(supabase.auth.getSession(), 12000);
+      session = (r && r.data && r.data.session) || null;
+      if (session && session.user) row = await withTimeout(getUserRow(session.user.id), 12000);
+    } catch (e) {
+      console.error("[newtest] guard lỗi:", e);
+      show("error", "Không kiểm tra được quyền", "Không kiểm tra được phiên đăng nhập. Vui lòng tải lại trang hoặc đăng nhập lại.");
+      return;
+    }
+    if (!session || !session.user) {
+      show("guest", "Bạn chưa đăng nhập", "Đăng nhập bằng tài khoản Giáo viên hoặc Admin để tạo và quản lý đề kiểm tra.");
+      return;
+    }
+    var role = String((row && row.role) || "").trim().toLowerCase();
+    if (!(role === "giáo viên" || role === "giao vien" || role === "giao_vien" || role === "teacher" || role === "admin")) {
+      show("denied", "Không có quyền truy cập", "Tài khoản của bạn không phải Giáo viên hoặc Admin. Khu vực này chỉ dành cho giảng viên.");
+      return;
+    }
+    box.hidden = true;
+  })();
+})();
+</script>
 <script src="/scripts/core/auto-log.js"></script>
 <script src="/scripts/core/header-location.js"></script>
 </body>

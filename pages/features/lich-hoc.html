@@ -75,6 +75,7 @@ body{padding:0;}
 </style>
 <script src="../../version/version-check.js" defer></script>
 <script src="../../scripts/features/subjects-data.js"></script>
+<script src="../../scripts/core/guest-login.js" defer></script>
 </head>
 <body>
 
@@ -363,6 +364,39 @@ async function loadSchedule() {
   renderSchedule();
 }
 
+/* Khách chưa đăng nhập: không đọc schedule_settings (tránh tốn request DB). */
+async function scheduleAllowed() {
+  try {
+    const res = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 10000))
+    ]);
+    const session = res && res.data ? res.data.session : null;
+    if (session && session.user) return true;
+  } catch (e) {
+    console.error("[lich-hoc] kiểm tra đăng nhập lỗi:", e);
+  }
+  return false;
+}
+
+function scheduleReturnUrl() {
+  try {
+    if (window.self !== window.top && window.top.location.href) return window.top.location.href;
+  } catch (e) {}
+  return window.location.href;
+}
+
+function showScheduleLocked() {
+  const meta = document.getElementById("scheduleMeta");
+  const body = document.getElementById("scheduleBody");
+  if (meta) meta.textContent = "Cần đăng nhập để xem lịch";
+  if (body) {
+    body.innerHTML = '<div class="schedule-empty">Vui lòng đăng nhập để xem lịch học &amp; lịch thi.<br><a href="/pages/auth/login.html?redirect=' +
+      encodeURIComponent(scheduleReturnUrl()) + '" target="_top" rel="noopener" style="color:#2563eb;font-weight:700;text-decoration:none;">Đăng nhập ngay</a></div>';
+  }
+  postHeight();
+}
+
 function postHeight() {
   var el = document.getElementById("scheduleBox");
   if (!el) return;
@@ -387,18 +421,32 @@ window.addEventListener("message", function (event) {
   }
 });
 
-loadSchedule();
+(async function initSchedule() {
+  const allowed = await scheduleAllowed();
+  if (!allowed) {
+    showScheduleLocked();
+    /* Mở độc lập thì hiện popup đăng nhập; khi nhúng trong web chính thì
+       để trang cha tự xử lý (tránh nhiều popup chồng nhau). */
+    if (window.self === window.top && typeof window.lhGuestGate === "function") {
+      try { await window.lhGuestGate(supabase); } catch (e) {}
+    }
+    return;
+  }
+
+  loadSchedule();
+
+  if (typeof supabase.channel === "function") {
+    scheduleChannel = supabase
+      .channel("lich-hoc-schedule")
+      .on("postgres_changes", { event: "*", schema: "public", table: "schedule_settings" }, () => loadSchedule())
+      .subscribe();
+  }
+})();
+
 setTimeout(postHeight, 100);
 setTimeout(postHeight, 400);
 setTimeout(postHeight, 800);
 window.addEventListener("load", postHeight);
-
-if (typeof supabase.channel === "function") {
-  scheduleChannel = supabase
-    .channel("lich-hoc-schedule")
-    .on("postgres_changes", { event: "*", schema: "public", table: "schedule_settings" }, () => loadSchedule())
-    .subscribe();
-}
 </script>
 
 <script>

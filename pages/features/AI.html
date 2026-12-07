@@ -197,8 +197,22 @@
         .lh-rm .modal-content,
         .lh-rm .typing-dot,
         html.lh-rm body { animation: none !important; }
+
+        /* ===== KHOÁ KHI CHƯA ĐĂNG NHẬP ===== */
+        .ai-lock{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(248,250,252,.97);backdrop-filter:blur(3px);}
+        .ai-lock.show{display:flex;}
+        .ai-lock-card{width:100%;max-width:340px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px 20px;box-shadow:0 18px 50px rgba(15,23,42,.18);}
+        .ai-lock-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+        .ai-lock-card h3{margin:0 0 8px;font-size:17px;font-weight:800;color:#0f172a;}
+        .ai-lock-card p{margin:0 0 16px;font-size:13px;line-height:1.5;color:#475569;}
+        .ai-lock-btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;padding:10px 18px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28);}
+        body.dark-mode .ai-lock{background:rgba(15,23,42,.97);}
+        body.dark-mode .ai-lock-card{background:#1e293b;border-color:#334155;}
+        body.dark-mode .ai-lock-card h3{color:#f8fafc;}
+        body.dark-mode .ai-lock-card p{color:#cbd5e1;}
     </style>
-<script src="../../scripts/core/toast.js"></script>
+<script src="../../scripts/core/toast.js?v=2"></script>
+<script src="../../scripts/core/guest-login.js" defer></script>
 <script>
 /* Đồng bộ "Giảm chuyển động" từ trang chính (body.cc-reduced) hoặc hệ điều hành */
 (function () {
@@ -289,6 +303,15 @@
     </div>
 </div>
 
+<div class="ai-lock show" id="aiLock">
+    <div class="ai-lock-card">
+        <div class="ai-lock-icon"><i class="fa-solid fa-circle-notch fa-spin" id="aiLockIcon"></i></div>
+        <h3 id="aiLockTitle">Đang kiểm tra đăng nhập...</h3>
+        <p id="aiLockMsg">Vui lòng chờ trong giây lát.</p>
+        <button type="button" class="ai-lock-btn" id="aiLockBtn" onclick="lhAiAskLogin()" style="display:none"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</button>
+    </div>
+</div>
+
 <div class="modal-overlay" id="infoModal" onclick="closeInfoModalOutside(event)">
     <div class="modal-content">
         <div class="modal-title"><i class="fa-solid fa-robot"></i> Về Trợ Lý Hubie</div>
@@ -312,6 +335,54 @@
     const WORKER_URL = "https://hubie-proxy.quanhao678.workers.dev";
     // DEEPL_PROXY_URL: proxy dịch máy DeepL chạy trên Cloudflare Worker
     const DEEPL_PROXY_URL = "https://deepl-proxy.quanhao678.workers.dev";
+
+    /* ===== KHOÁ KHI CHƯA ĐĂNG NHẬP ===== */
+    function setAiLocked(locked, state) {
+        var el = document.getElementById("aiLock");
+        if (!el) return;
+        el.classList.toggle("show", !!locked);
+        document.body.classList.toggle("ai-locked", !!locked);
+        if (!locked) return;
+        var icon = document.getElementById("aiLockIcon");
+        var title = document.getElementById("aiLockTitle");
+        var msg = document.getElementById("aiLockMsg");
+        var btn = document.getElementById("aiLockBtn");
+        if (state === "guest") {
+            if (icon) icon.className = "fa-solid fa-lock";
+            if (title) title.textContent = "Đăng nhập để dùng Hubie";
+            if (msg) msg.textContent = "Trợ lý AI chỉ dành cho tài khoản LearnHub. Vui lòng đăng nhập để tiếp tục.";
+            if (btn) btn.style.display = "";
+        } else {
+            if (icon) icon.className = "fa-solid fa-circle-notch fa-spin";
+            if (title) title.textContent = "Đang kiểm tra đăng nhập...";
+            if (msg) msg.textContent = "Vui lòng chờ trong giây lát.";
+            if (btn) btn.style.display = "none";
+        }
+    }
+    window.setAiLocked = setAiLocked;
+
+    function lhAiAskLogin() {
+        if (typeof window.lhAiRequireLogin === "function") {
+            window.lhAiRequireLogin();
+            return;
+        }
+        window.location.href = "/pages/auth/login.html?redirect=" + encodeURIComponent(window.location.href);
+    }
+    window.lhAiAskLogin = lhAiAskLogin;
+
+    /* Trả về true nếu được phép gọi API. Nếu module kiểm tra đăng nhập chưa
+       tải xong thì chặn luôn (fail-closed), tránh lọt request khi mất mạng. */
+    async function aiGate() {
+        if (typeof window.lhAiRequireLogin !== "function") return false;
+        return !!(await window.lhAiRequireLogin());
+    }
+    window.aiGate = aiGate;
+
+    /* Nếu module kiểm tra đăng nhập không tải được, đừng để màn hình quay mãi:
+       hiện nút đăng nhập để người dùng còn lối thoát. */
+    setTimeout(function () {
+        if (typeof window.__lhAiLoggedIn === "undefined") setAiLocked(true, "guest");
+    }, 8000);
 
     let chatHistory = [];
     // [FIX BUG #14] Bọc try/catch quanh JSON.parse: localStorage hỏng → mảng rỗng thay vì sập script
@@ -557,6 +628,7 @@
         const text = inputEl.value.trim();
 
         if (!text && !selectedFileData) return;
+        if (!(await aiGate())) return;
 
         let currentMessageParts = [];
         let displayImgUrl = null;
@@ -591,6 +663,7 @@
 
     // 🔄 TÁCH BIỆT HÀM GỌI API ĐỂ SỬ DỤNG CHO CẢ SEND VÀ REGENERATE
     async function requestAiResponse(opts) {
+        if (!(await aiGate())) return false;
         // [FIX BUG #8] Chỉ rollback tin nhắn người dùng khi đây là lượt GỬI MỚI.
         // Với regenerate, tin người dùng đã nằm sẵn trong lịch sử nên không được xoá.
         const rollbackUserOnError = !(opts && opts.rollbackUserOnError === false);
@@ -661,6 +734,7 @@
     // 🔄 HÀM TẠO LẠI CÂU TRẢ LỜI CỦA AI (REGENERATE)
     // [FIX BUG #8] Nếu tạo lại thất bại, khôi phục câu trả lời cũ để không mất dữ liệu.
     async function regenerateAiResponse() {
+        if (!(await aiGate())) return;
         if (chatHistory.length > 0 && chatHistory[chatHistory.length - 1].role === "model") {
             const removedModel = chatHistory.pop();
             const chatBox = document.getElementById('chatBox');
@@ -825,6 +899,7 @@
     async function lookupWord() {
         const raw = document.getElementById("wordInput").value.trim();
         if (!raw) return;
+        if (!(await aiGate())) return;
 
         const btn = document.getElementById("searchBtn");
         const stateMsg = document.getElementById("stateMsg");
@@ -1008,8 +1083,44 @@
 </script>
 
 <script type="module">
-import { logAppError } from "../../scripts/core/supabase-config.js";
+import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
 window.logAppError = logAppError;
+
+function applyAiSession(session) {
+    const loggedIn = !!(session && session.user);
+    window.__lhAiLoggedIn = loggedIn;
+    if (typeof window.setAiLocked === "function") window.setAiLocked(!loggedIn, "guest");
+}
+
+window.lhAiRequireLogin = async function () {
+    if (window.__lhAiLoggedIn) return true;
+    try {
+        const { data } = await supabase.auth.getSession();
+        if (data && data.session && data.session.user) {
+            applyAiSession(data.session);
+            return true;
+        }
+    } catch (e) {
+        console.error("[AI] kiểm tra đăng nhập lỗi:", e);
+    }
+    if (typeof window.setAiLocked === "function") window.setAiLocked(true, "guest");
+    /* Mở độc lập mới hiện popup; khi nhúng trong trang chủ thì trang cha tự xử lý. */
+    if (window.self === window.top && typeof window.showGuestLoginModal === "function") {
+        window.showGuestLoginModal();
+    }
+    return false;
+};
+
+try {
+    const { data } = await supabase.auth.getSession();
+    applyAiSession(data && data.session);
+} catch (e) {
+    applyAiSession(null);
+}
+
+supabase.auth.onAuthStateChange(function (_event, session) {
+    applyAiSession(session);
+});
 </script>
 
 <script src="/scripts/core/auto-log.js"></script>

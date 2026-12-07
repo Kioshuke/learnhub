@@ -221,7 +221,17 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
   </aside>
 </main>
 
-<script src="../../scripts/core/toast.js"></script>
+<script src="../../scripts/core/toast.js?v=2"></script>
+<style>
+  /* Khi nhúng trong Phòng Học, nút "Đóng video" của trang cha nằm ở góc phải trên.
+     Đẩy toast xuống thấp hơn để không bị nút đó che mất. */
+  html.lh-embed .lh-toast-container{top:56px !important;}
+</style>
+<script>
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("lh-embed");
+  }
+</script>
 <script src="../../scripts/features/subjects-data.js"></script>
 <script type="module">
 /* ================= VIDEO HUB — dữ liệu video lấy từ Supabase =================
@@ -384,18 +394,37 @@ function buildCourses(bySubject) {
   }));
 }
 
-async function loadCourses() {
-  const { data: subjects, error } = await supabase.rpc("list_video_subjects");
-  if (error) throw error;
-  const names = (subjects || []).map(r => String(r.subject || "").trim()).filter(Boolean);
+async function fetchSubjectCards(names) {
   const entries = await Promise.all(names.map(async name => {
-    const { data, error: e2 } = await supabase.rpc("list_video_cards_by_subject", { p_subject: name });
-    if (e2) throw e2;
+    const { data, error } = await supabase.rpc("list_video_cards_by_subject", { p_subject: name });
+    if (error) throw error;
     return [name, (data || []).filter(c => c && String(c.video_url || "").trim())];
   }));
   const bySubject = {};
   entries.forEach(pair => { bySubject[pair[0]] = pair[1]; });
-  state.courses = buildCourses(bySubject);
+  return bySubject;
+}
+
+async function loadCourses() {
+  /* Chế độ nhúng (mở từ 1 card trong Phòng Học): chỉ cần đúng môn được yêu cầu,
+     không kéo toàn bộ môn/chủ đề về nữa để giảm request. */
+  const params = new URLSearchParams(location.search);
+  const onlySubject = EMBED ? String(params.get("subject") || "").trim() : "";
+
+  if (onlySubject) {
+    const bySubject = await fetchSubjectCards([onlySubject]);
+    const hasCards = Object.keys(bySubject).some(k => (bySubject[k] || []).length);
+    if (hasCards) {
+      state.courses = buildCourses(bySubject);
+      return;
+    }
+    /* Tên môn không khớp dữ liệu → fallback nạp đầy đủ bên dưới. */
+  }
+
+  const { data: subjects, error } = await supabase.rpc("list_video_subjects");
+  if (error) throw error;
+  const names = (subjects || []).map(r => String(r.subject || "").trim()).filter(Boolean);
+  state.courses = buildCourses(await fetchSubjectCards(names));
 }
 
 /* ---------- Tiến độ đã xem (watched_videos) ---------- */
@@ -806,19 +835,29 @@ function fillCoursePicker() {
 
 function pickInitialCourse() {
   const params = new URLSearchParams(location.search);
-  const subject = params.get("subject");
-  const card = params.get("card");
+  const subject = String(params.get("subject") || "").trim();
+  const card = String(params.get("card") || "").trim();
+  /* DB có thể lưu tên môn dạng alias ("Hóa Học" / "Hoá Học") trong khi hub
+     hiển thị tên chuẩn → so sánh theo tên chuẩn để deep link luôn đúng khóa. */
+  const canon = (name) => {
+    const info = typeof window.LH_SUBJECT_BY_NAME === "function" ? window.LH_SUBJECT_BY_NAME(name) : null;
+    return info ? info.name : String(name || "").trim();
+  };
   let found = null;
   if (subject) {
-    found = state.courses.find(c => c.subject === subject && (!card || c.cardTitle === card)) || null;
+    const want = canon(subject);
+    found = state.courses.find(c => canon(c.subject) === want && (!card || c.cardTitle === card)) || null;
   }
+  if (!found && card) found = state.courses.find(c => c.cardTitle === card) || null;
   if (!found && !EMBED) {
     try {
       const saved = sessionStorage.getItem(COURSE_KEY);
       if (saved) found = state.courses.find(c => c.key === saved) || null;
     } catch (e) {}
   }
-  return found || (EMBED ? null : state.courses[0] || null);
+  /* Nhúng: nếu không khớp chính xác thì vẫn mở khóa đầu tiên của môn đã nạp,
+     tránh màn hình trống. */
+  return found || state.courses[0] || null;
 }
 
 function selectCourse(key) {
