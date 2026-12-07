@@ -770,9 +770,10 @@ allTabs.forEach(t => {
   if(t === id){
     el.style.display = "block";
     if(iframeTabIds[t]){
-      // LAZY LOAD: chỉ nạp iframe tab ở lần mở đầu tiên (guest không nạp nội dung).
+      // LAZY LOAD: chỉ nạp iframe tab ở lần mở đầu tiên.
+      // Blog là trang công khai nên vẫn nạp cho khách; các tab còn lại chỉ nạp khi đã đăng nhập.
       var frame = null;
-      if(!window.__lhGuest){
+      if(!window.__lhGuest || t === "blog"){
         frame = ensureFrameLoaded(iframeTabIds[t], "Đang mở " + (pageTitleMap.get(t) || "trang") + "...", function(f){ sendUserToFrame(f); });
       } else {
         frame = document.getElementById(iframeTabIds[t]);
