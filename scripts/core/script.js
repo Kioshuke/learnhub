@@ -686,64 +686,51 @@ document.addEventListener("DOMContentLoaded", () => {
    lại KHÔNG tải lại; chỉ khi F5 / mở lại web mới lazy load lại từ đầu.
    Trong lúc chờ iframe tải, hiện màn che loading để tránh người dùng bấm lung tung.
    ============================================================================ */
-var _frameLoader = null;
-var _frameLoaderText = null;
 var _frameLoaderSafety = null;
 
-function ensureFrameLoader(){
-  if(_frameLoader) return _frameLoader;
-  var dv = document.createElement("div");
-  dv.id = "lhFrameLoader";
-  dv.innerHTML =
-    '<div class="deep-link-box">' +
-      '<div class="loading-dots">' +
-        '<span class="loading-dot"></span>' +
-        '<span class="loading-dot"></span>' +
-        '<span class="loading-dot"></span>' +
-        '<span class="loading-dot"></span>' +
-      '</div>' +
-      '<p id="lhFrameLoaderText">Đang tải...</p>' +
-    '</div>';
-  document.body.appendChild(dv);
-  _frameLoader = dv;
-  _frameLoaderText = dv.querySelector("#lhFrameLoaderText");
-  return dv;
+function _loaderTypeFor(frameId, label) {
+  var id = String(frameId || '').toLowerCase();
+  var lb = String(label || '').toLowerCase();
+  if (id.indexOf('flash') !== -1 || lb.indexOf('flashcard') !== -1 || lb.indexOf('b? th?') !== -1 || lb.indexOf('bo the') !== -1 || lb.indexOf('th?') !== -1) return 'flashcard';
+  if (id.indexOf('phonghoc') !== -1 || lb.indexOf('ph?ng h?c') !== -1 || lb.indexOf('phong hoc') !== -1) return 'room';
+  if (lb.indexOf('b?i test') !== -1 || lb.indexOf('bai test') !== -1 || lb.indexOf('test') !== -1) return 'test';
+  return 'default';
 }
 
-function showFrameLoader(text){
-  ensureFrameLoader();
-  if(text && _frameLoaderText) _frameLoaderText.textContent = text;
-  _frameLoader.style.display = "flex";
-  if(_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
-  // An toàn: nếu iframe tải lỗi/treo vẫn tự ẩn màn che để không kẹt người dùng.
+function showFrameLoader(text, frameId) {
+  var type = _loaderTypeFor(frameId, text);
+  if (typeof window.showLoader === 'function') {
+    window.showLoader(type, text || undefined);
+  }
+  if (_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
   _frameLoaderSafety = setTimeout(hideFrameLoader, 12000);
 }
 
-function hideFrameLoader(){
-  if(_frameLoader) _frameLoader.style.display = "none";
-  if(_frameLoaderSafety){ clearTimeout(_frameLoaderSafety); _frameLoaderSafety = null; }
+function hideFrameLoader() {
+  if (_frameLoaderSafety) { clearTimeout(_frameLoaderSafety); _frameLoaderSafety = null; }
+  if (typeof window.hideLoader === 'function') window.hideLoader();
 }
 window.hideFrameLoader = hideFrameLoader;
 
-/* Gán src cho iframe lazy đúng lần đầu tiên và hiện màn che tới khi tải xong.
-   - Nếu iframe đã có src (đã / đang tải) -> không làm gì: không tải lại, không che.
-   - onLoaded(frame): callback tuỳ chọn, chạy sau khi iframe load xong. */
-function ensureFrameLoaded(frameId, label, onLoaded){
+/* G?n src cho iframe lazy ??ng l?n ??u ti?n v? hi?n m?n che t?i khi t?i xong.
+   - Nếu iframe đã có src (đã / đang tải) -> không làm gì.
+   - onLoaded(frame): callback tu? ch?n, ch?y sau khi iframe load xong. */
+function ensureFrameLoaded(frameId, label, onLoaded) {
   var frame = document.getElementById(frameId);
-  if(!frame) return null;
-  if(frame.getAttribute("src")) return frame; // đã nạp rồi -> giữ nguyên
-  var src = frame.getAttribute("data-src");
-  if(!src) return frame;
-  showFrameLoader(label || "Đang tải...");
-  var done = function(){
-    frame.removeEventListener("load", done);
-    frame.removeEventListener("error", done);
+  if (!frame) return null;
+  if (frame.getAttribute('src')) return frame; // ?? n?p r?i
+  var src = frame.getAttribute('data-src');
+  if (!src) return frame;
+  showFrameLoader(label || 'Đang tải...', frameId);
+  var done = function () {
+    frame.removeEventListener('load', done);
+    frame.removeEventListener('error', done);
     hideFrameLoader();
-    if(typeof onLoaded === "function") onLoaded(frame);
+    if (typeof onLoaded === 'function') onLoaded(frame);
   };
-  frame.addEventListener("load", done);
-  frame.addEventListener("error", done);
-  frame.setAttribute("src", src);
+  frame.addEventListener('load', done);
+  frame.addEventListener('error', done);
+  frame.setAttribute('src', src);
   return frame;
 }
 window.ensureFrameLoaded = ensureFrameLoaded;
@@ -928,7 +915,7 @@ function openFlashDeepLink(setId){
   var frame = document.getElementById("flashHubFrame");
   if(!frame || !isValidFlashSetId(setId)) return;
   // LAZY LOAD: tab flash được nạp lần đầu bằng deep link -> hiện màn che tới khi tải xong.
-  showFrameLoader("Đang mở bộ thẻ...");
+  showFrameLoader('Đang mở bộ thẻ...', 'flashHubFrame');
   frame.src = "pages/flashcard/flash.html?set=" + encodeURIComponent(String(setId).trim());
   // Iframe vừa đổi src -> gửi lại thông tin user sau khi trang mới load xong.
   frame.addEventListener("load", function(){
@@ -956,31 +943,16 @@ function lhGoHome(e){
 /* === Màn che loading khi mở bài test qua deep link (?open=phong-hoc&de=...) === */
 var _dlOverlay = null;
 var _dlOverlayTimer = null;
-function showDeepLinkOverlay(on){
-  if(!_dlOverlay){
-    var dv = document.createElement("div");
-    dv.id = "deepLinkOverlay";
-    dv.innerHTML =
-      '<div class="deep-link-box">' +
-        '<div class="loading-dots">' +
-          '<span class="loading-dot"></span>' +
-          '<span class="loading-dot"></span>' +
-          '<span class="loading-dot"></span>' +
-          '<span class="loading-dot"></span>' +
-        '</div>' +
-        '<p id="deepLinkText">Đang mở bài test...</p>' +
-      '</div>';
-    document.body.appendChild(dv);
-    _dlOverlay = dv;
-  }
-  if(on){
-    _dlOverlay.style.display = "flex";
-    if(_dlOverlayTimer) { clearTimeout(_dlOverlayTimer); _dlOverlayTimer = null; }
-    // An toàn: nếu mở lỗi vẫn tự ẩn sau 6s để không kẹt màn che
-    _dlOverlayTimer = setTimeout(function(){ showDeepLinkOverlay(false); }, 6000);
+function showDeepLinkOverlay(on) {
+  if (on) {
+    if (typeof window.showLoader === 'function') {
+      window.showLoader('test', 'Đang mở bài test...');
+    }
+    if (_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
+    _frameLoaderSafety = setTimeout(function () { showDeepLinkOverlay(false); }, 6000);
   } else {
-    _dlOverlay.style.display = "none";
-    if(_dlOverlayTimer) { clearTimeout(_dlOverlayTimer); _dlOverlayTimer = null; }
+    if (_frameLoaderSafety) { clearTimeout(_frameLoaderSafety); _frameLoaderSafety = null; }
+    if (typeof window.hideLoader === 'function') window.hideLoader();
   }
 }
 

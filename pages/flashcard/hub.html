@@ -444,102 +444,6 @@
       transform: translateY(-2px);
     }
 
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(20px) saturate(1.15);
-      -webkit-backdrop-filter: blur(20px) saturate(1.15);
-    }
-
-    .loading-overlay.show {
-      display: flex;
-      animation: overlayFade 0.25s ease;
-    }
-
-    .loading-box {
-      position: relative;
-      overflow: hidden;
-      width: min(340px, 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.92));
-      padding: 36px 24px 28px;
-      text-align: center;
-      animation: popupIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
-    }
-
-    .loading-box::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 4px;
-      background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6, #f59e0b);
-      background-size: 300% 100%;
-      animation: loadingBarShimmer 1.8s ease-in-out infinite;
-    }
-
-    @keyframes loadingBarShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .loading-emoji {
-      font-size: 48px;
-      display: block;
-      margin: 0 auto 14px;
-      animation: loadingBounce 0.8s ease-in-out infinite alternate;
-    }
-
-    @keyframes loadingBounce {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-10px) scale(1.08); }
-    }
-
-    .loading-title {
-      margin: 0 0 6px;
-      color: #f1f5f9;
-      font-size: 19px;
-      font-weight: 700;
-    }
-
-    .loading-text {
-      margin: 0 0 14px;
-      color: #94a3b8;
-      line-height: 1.5;
-      font-weight: 500;
-      font-size: 14px;
-    }
-
-    .loading-dots {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-    }
-
-    .loading-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #3b82f6;
-      animation: dotPulse 1.2s ease-in-out infinite;
-    }
-
-    .loading-dots span:nth-child(2) { animation-delay: 0.15s; background: #8b5cf6; }
-    .loading-dots span:nth-child(3) { animation-delay: 0.3s; background: #ec4899; }
-
-    @keyframes dotPulse {
-      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
-    }
-
     @keyframes dropdownIn {
       from { opacity: 0; transform: translateY(-6px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1082,17 +986,7 @@
     </main>
   </div>
 
-  <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
-    <div class="loading-box" role="status" aria-live="polite">
-      <span class="loading-emoji">📚</span>
-      <p class="loading-title">Đang mở bài học</p>
-      <p id="loadingText" class="loading-text">Chuẩn bị flashcard...</p>
-      <div class="loading-dots">
-        <span></span><span></span><span></span>
-      </div>
-    </div>
-  </div>
-
+  <script src="../../scripts/core/app-loader.js"></script>
   <script>
     // Chỉ cần sửa/chèn item trong mảng sections này.
     const sections = [
@@ -1155,8 +1049,6 @@
     const filterBtn = document.getElementById("filterBtn");
     const filterMenu = document.getElementById("filterMenu");
     const filterLabel = document.getElementById("filterLabel");
-    const loadingOverlay = document.getElementById("loadingOverlay");
-    const loadingText = document.getElementById("loadingText");
     const sectionSlides = {};
     let isLoadingLesson = false;
     // Bấm Back thì trình duyệt khôi phục nguyên trạng trang (bfcache) -> phải reset cờ, nếu không các nút "Vào học" bị khóa
@@ -1290,6 +1182,10 @@
         isLoadingLesson = false;
         window.open(topic.href, "_blank");
         return;
+      }
+
+      if (typeof window.showLoader === 'function') {
+        window.showLoader('flashcard', 'Đang mở flashcard...');
       }
 
       // Cập nhật title của iframe

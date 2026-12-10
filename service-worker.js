@@ -5,7 +5,7 @@
    - Bỏ qua mọi request cross-origin (Supabase, CDN, YouTube...)
    ============================================================ */
 
-const CACHE_VERSION = "learnhub-v107";
+const CACHE_VERSION = "learnhub-v108";
 
 const CORE_ASSETS = [
   "/",
