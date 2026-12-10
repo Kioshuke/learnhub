@@ -818,6 +818,13 @@ document.addEventListener('DOMContentLoaded', function(){
       var tab = reverseNavMap[href];
       if(tab){
         e.preventDefault();
+        // Khách chưa đăng nhập: không mở tab tính năng (tránh iframe tự redirect sang signin).
+        var guestBlockedTabs = ['phong-hoc','flash','forum','tai-lieu'];
+        if(window.__lhGuest && guestBlockedTabs.indexOf(tab) !== -1){
+          var redirectUrl = window.location.origin + window.location.pathname + '?open=' + encodeURIComponent(tab);
+          if(typeof showGuestDeepLinkModal === 'function') showGuestDeepLinkModal(redirectUrl);
+          return;
+        }
         // Nếu đang xem 1 bộ thẻ qua deep link, bấm "FlashCard" trên menu = quay về Hub.
         if(tab === 'flash'){
           var fr = document.getElementById('flashHubFrame');
@@ -845,7 +852,8 @@ document.addEventListener('DOMContentLoaded', function(){
       }
       if(open === 'phong-hoc' || open === 'flash' || open === 'forum' || open === 'tai-lieu'){
         if(window.__lhGuest){
-          if(typeof showGuestDeepLinkModal === 'function') showGuestDeepLinkModal();
+          var redirectUrl = window.location.origin + window.location.pathname + '?open=' + encodeURIComponent(open);
+          if(typeof showGuestDeepLinkModal === 'function') showGuestDeepLinkModal(redirectUrl);
           return;
         }
         if(typeof show === 'function') show(open);

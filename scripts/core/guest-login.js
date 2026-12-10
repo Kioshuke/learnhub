@@ -13,8 +13,30 @@
     return window.location.href;
   }
 
+  // Nếu đích là trang con (flashcard/phòng học/forum/tài liệu/...), đổi sang mở
+  // trong web chính (index.html?open=...) để sau khi đăng nhập không bị "nhảy"
+  // riêng qua trang con.
+  function resolveGuestRedirect(target) {
+    try {
+      var u = new URL(target, window.location.origin);
+      var p = u.pathname.replace(/\\/g, "/").toLowerCase();
+      if (/\/pages\/flashcard\/(hub|flash)\.html$/.test(p)) {
+        var set = u.searchParams.get("set") || u.searchParams.get("id") || "";
+        return window.location.origin + "/index.html?open=flash" + (set ? "&set=" + encodeURIComponent(set) : "");
+      }
+      if (/\/pages\/features\/phong-hoc\.html$/.test(p)) {
+        var de = u.searchParams.get("de") || "";
+        return window.location.origin + "/index.html?open=phong-hoc" + (de ? "&de=" + encodeURIComponent(de) : "");
+      }
+      if (/\/pages\/blog\/forum\.html$/.test(p)) return window.location.origin + "/index.html?open=forum";
+      if (/\/pages\/features\/hubfile\.html$/.test(p)) return window.location.origin + "/index.html?open=tai-lieu";
+      if (/\/pages\/blog\/blog\.html$/.test(p)) return window.location.origin + "/index.html?open=blog";
+    } catch (e) {}
+    return target;
+  }
+
   window.showGuestLoginModal = function (redirectUrl) {
-    var target = redirectUrl || topHref();
+    var target = resolveGuestRedirect(redirectUrl || topHref());
 
     /* Nếu đang nhúng trong iframe của web chính -> nhờ trang cha hiện popup
        full màn hình thay vì hiện trong khung nhỏ. */
