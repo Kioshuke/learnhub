@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 
 <head>
@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon.png">
 <link rel="apple-touch-icon" href="assets/images/favicon.png">
 
-<!-- PWA: cÃ i web nhÆ° á»©ng dá»¥ng -->
+<!-- PWA: cài web như ứng dụng -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a73e8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,17 +18,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LearnHub">
 <script>
-/* Báº¯t sá»›m sá»± kiá»‡n cÃ i app Ä‘á»ƒ nÃºt trong Control Center dÃ¹ng Ä‘Æ°á»£c */
+/* Bắt sớm sự kiện cài app để nút trong Control Center dùng được */
 window.addEventListener("beforeinstallprompt", function (e) {
   e.preventDefault();
   window.__lhInstallPrompt = e;
 });
 </script>
 <title>LearnHub Platform </title>
-<meta name="description" content="LearnHub - Há»‡ sinh thÃ¡i há»c táº­p trá»±c tuyáº¿n dÃ nh cho há»c sinh vÃ  sinh viÃªn. Cung cáº¥p tÃ i liá»‡u, bÃ i kiá»ƒm tra, cÃ´ng cá»¥ Ã´n táº­p vÃ  nhiá»u tiá»‡n Ã­ch há»— trá»£ há»c táº­p hiá»‡n Ä‘áº¡i trÃªn má»™t ná»n táº£ng duy nháº¥t.">
+<meta name="description" content="LearnHub - Hệ sinh thái học tập trực tuyến dành cho học sinh và sinh viên. Cung cấp tài liệu, bài kiểm tra, công cụ ôn tập và nhiều tiện ích hỗ trợ học tập hiện đại trên một nền tảng duy nhất.">
 
 <meta property="og:title" content="LearnHub Platform">
-<meta property="og:description" content="Há»‡ thá»‘ng há»— trá»£ há»c táº­p vÃ  thi cá»­ trá»±c tuyáº¿n cho há»c sinh THPT.">
+<meta property="og:description" content="Hệ thống hỗ trợ học tập và thi cử trực tuyến cho học sinh THPT.">
 <meta property="og:image" content="https://learnhubpf.pages.dev/assets/images/newlogo-600.jpg">
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="600">
@@ -37,7 +37,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="LearnHub Platform">
-<meta name="twitter:description" content="Há»‡ thá»‘ng há»— trá»£ há»c táº­p vÃ  thi cá»­ trá»±c tuyáº¿n cho há»c sinh THPT.">
+<meta name="twitter:description" content="Hệ thống hỗ trợ học tập và thi cử trực tuyến cho học sinh THPT.">
 <meta name="twitter:image" content="https://learnhubpf.pages.dev/assets/images/newlogo-600.jpg">
 <script type="application/ld+json">
 {
@@ -47,12 +47,12 @@ window.addEventListener("beforeinstallprompt", function (e) {
   "alternateName": "LearnHub Platform",
   "url": "https://learnhubpf.pages.dev/",
   "image": "assets/images/favicon.png",
-  "description": "LearnHub - Há»‡ sinh thÃ¡i há»c táº­p trá»±c tuyáº¿n dÃ nh cho há»c sinh vÃ  sinh viÃªn. Cung cáº¥p tÃ i liá»‡u, bÃ i kiá»ƒm tra, cÃ´ng cá»¥ Ã´n táº­p vÃ  nhiá»u tiá»‡n Ã­ch há»— trá»£ há»c táº­p hiá»‡n Ä‘áº¡i trÃªn má»™t ná»n táº£ng duy nháº¥t.",
+  "description": "LearnHub - Hệ sinh thái học tập trực tuyến dành cho học sinh và sinh viên. Cung cấp tài liệu, bài kiểm tra, công cụ ôn tập và nhiều tiện ích hỗ trợ học tập hiện đại trên một nền tảng duy nhất.",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web, Android",
   "author": {
     "@type": "Organization",
-    "name": "THPT TÃ¢n Há»“ng"
+    "name": "THPT Tân Hồng"
   }
 }
 </script>
@@ -77,8 +77,8 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <audio id="thongbaoSound" src="assets/sounds/thongbao.mp3" preload="none" hidden></audio>
 <audio id="realtimeSound" src="assets/sounds/realtimesound.mp3" preload="auto" hidden></audio>
 <script>
-/* 3 audio phá»¥ chá»‰ táº£i khi ngÆ°á»i dÃ¹ng tÆ°Æ¡ng tÃ¡c láº§n Ä‘áº§u; realtimeSound giá»¯ preload="auto"
-   Ä‘á»ƒ toast "ChÃ o má»«ng trá»Ÿ láº¡i" phÃ¡t ngay, khÃ´ng trá»…. */
+/* 3 audio phụ chỉ tải khi người dùng tương tác lần đầu; realtimeSound giữ preload="auto"
+   để toast "Chào mừng trở lại" phát ngay, không trễ. */
 (function () {
   var ids = ["offtest", "openpopup", "thongbaoSound"];
   var warmed = false;
@@ -98,12 +98,12 @@ window.addEventListener("beforeinstallprompt", function (e) {
   });
 })();
 </script>
-<!-- Popup thÃ´ng bÃ¡o (/scripts/core/announcement-popup.js) tá»± inject markup vÃ o Ä‘Ã¢y -->
-<!-- loginBox Ä‘Ã£ Ä‘Æ°á»£c tÃ¡ch sang login.html -->
+<!-- Popup thông báo (/scripts/core/announcement-popup.js) tự inject markup vào đây -->
+<!-- loginBox đã được tách sang login.html -->
 
 
 <div class="menu" id="lhMenu">
-<div class="menu-brand" id="lhLogo" role="button" tabindex="0" title="Vá» trang chá»§ LearnHub" aria-label="Vá» trang chá»§ LearnHub" onclick="if(typeof lhGoHome==='function'){lhGoHome(event);}else{location.href='/index.html';}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+<div class="menu-brand" id="lhLogo" role="button" tabindex="0" title="Về trang chủ LearnHub" aria-label="Về trang chủ LearnHub" onclick="if(typeof lhGoHome==='function'){lhGoHome(event);}else{location.href='/index.html';}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
   <img src="assets/images/logoweb.webp" width="60" height="60" alt="Logo LearnHub">
 </div>
 <div class="menu-buttons" id="menuButtons">
@@ -111,21 +111,21 @@ window.addEventListener("beforeinstallprompt", function (e) {
   <a href="pages/flashcard/hub.html" class="nav-link" style="--accent:#16a34a">FlashCard</a>
   <a href="pages/blog/forum.html" class="nav-link" style="--accent:#7c3aed">Forum</a>
   <a href="pages/blog/blog.html" class="nav-link" style="--accent:#db2777">Blog</a>
-  <a href="pages/features/hubfile.html" class="nav-link" style="--accent:#0891b2">TÃ i liá»‡u</a>
-  <a href="pages/features/phong-hoc.html" class="nav-link" style="--accent:#ff6b35">PhÃ²ng há»c</a>
+  <a href="pages/features/hubfile.html" class="nav-link" style="--accent:#0891b2">Tài liệu</a>
+  <a href="pages/features/phong-hoc.html" class="nav-link" style="--accent:#ff6b35">Phòng học</a>
 </div>
 <div class="header-user">
-  <span class="header-location" id="lhHeaderLocation"><i class="fa-solid fa-location-dot"></i> TÃ¢n Há»“ng - Äá»“ng ThÃ¡p</span>
+  <span class="header-location" id="lhHeaderLocation"><i class="fa-solid fa-location-dot"></i> Tân Hồng - Đồng Tháp</span>
   <span class="header-time" id="currentTime"></span>
   <div class="notif-bell-wrap" id="notifBellWrap">
-    <button class="notif-bell" id="notifBell" title="Há»™p ThÆ°">
+    <button class="notif-bell" id="notifBell" title="Hộp Thư">
       <i class="fa-solid fa-bell"></i>
       <span class="notif-badge" id="notifBadge" style="display:none"></span>
     </button>
     <div class="notif-dropdown" id="notifDropdown">
       <div class="notif-dd-head">
-        <span>Há»™p ThÆ°</span>
-        <button class="notif-dd-clear" id="notifClearBtn" onclick="clearNotifBadge()" title="ÄÃ¡nh dáº¥u Ä‘Ã£ Ä‘á»c"><i class="fa-solid fa-check-double"></i></button>
+        <span>Hộp Thư</span>
+        <button class="notif-dd-clear" id="notifClearBtn" onclick="clearNotifBadge()" title="Đánh dấu đã đọc"><i class="fa-solid fa-check-double"></i></button>
       </div>
       <div class="notif-dd-list" id="notifList"></div>
     </div>
@@ -136,15 +136,15 @@ window.addEventListener("beforeinstallprompt", function (e) {
       <span id="userName"></span>
     </div>
     <div class="avatar-box" onclick="toggleUserPopup()">
-      <img id="userAvatar" alt="áº¢nh Ä‘áº¡i diá»‡n ngÆ°á»i dÃ¹ng">
+      <img id="userAvatar" alt="Ảnh đại diện người dùng">
       <span id="onlineDot" class="online-pulse"></span>
     </div>
   </div>
 </div>
 </div>
 <div class="ticker-container">
-<span class="lh-new-badge"><i class="fa-solid fa-bullhorn"></i> Äá»€ Má»šI</span>
-<div class="ticker-viewport"><div class="ticker-text"><span class="ticker-track">ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i Há»‡ sinh thÃ¡i LearnHub Platform. Vui lÃ²ng Ä‘Äƒng nháº­p/Ä‘Äƒng kÃ½ Ä‘á»ƒ Ä‘Æ°á»£c tráº£i nhiá»‡m tá»‘i Ä‘a cÃ¡c tÃ­nh nÄƒng!&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ticker-track" aria-hidden="true">ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i Há»‡ sinh thÃ¡i LearnHub Platform. Vui lÃ²ng Ä‘Äƒng nháº­p/Ä‘Äƒng kÃ½ Ä‘á»ƒ Ä‘Æ°á»£c tráº£i nhiá»‡m tá»‘i Ä‘a cÃ¡c tÃ­nh nÄƒng!&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div></div>
+<span class="lh-new-badge"><i class="fa-solid fa-bullhorn"></i> ĐỀ MỚI</span>
+<div class="ticker-viewport"><div class="ticker-text"><span class="ticker-track">Chào mừng bạn đến với Hệ sinh thái LearnHub Platform. Vui lòng đăng nhập/đăng ký để được trải nhiệm tối đa các tính năng!&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="ticker-track" aria-hidden="true">Chào mừng bạn đến với Hệ sinh thái LearnHub Platform. Vui lòng đăng nhập/đăng ký để được trải nhiệm tối đa các tính năng!&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div></div>
 </div>
 <div class="notif-detail-overlay" id="notifDetailOverlay">
   <div class="notif-detail-box">
@@ -154,7 +154,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
       <div class="notif-detail-meta">
         <div class="notif-detail-sender">
           <img class="notif-detail-sender-avatar" id="notifDetailIcon" src="assets/images/newlogo.png" alt="Admin" width="42" height="42" loading="lazy" decoding="async">
-          <span class="notif-detail-sender-name">Ban Quáº£n Trá»‹ LearnHub</span>
+          <span class="notif-detail-sender-name">Ban Quản Trị LearnHub</span>
         </div>
         <span class="notif-detail-date" id="notifDetailDate"></span>
       </div>
@@ -172,7 +172,7 @@ document.addEventListener('click',function(e){
 </script>
 
 <script>
-  // Náº¿u trang Ä‘ang á»Ÿ guest mode (chÆ°a Ä‘Äƒng nháº­p) -> Ã¡p láº¡i UI "ChÆ°a Ä‘Äƒng nháº­p"
+  // Nếu trang đang ở guest mode (chưa đăng nhập) -> áp lại UI "Chưa đăng nhập"
   if(window.__lhGuest && typeof window.enterGuestMode === 'function') window.enterGuestMode();
   const active = 'home';
   const map = {'home':'/index.html','flash':'pages/flashcard/hub.html','forum':'pages/blog/forum.html','blog':'pages/blog/blog.html','tai-lieu':'pages/features/hubfile.html','phong-hoc':'pages/features/phong-hoc.html'};
@@ -219,12 +219,12 @@ document.addEventListener('click',function(e){
     function openNotifDetail(nd) {
       var overlay = document.getElementById("notifDetailOverlay");
       if (!overlay) {
-        if (window.logAppError) window.logAppError({ source: "mailbox", category: "ui", level: "error", code: "OVERLAY_MISSING", message: "notifDetailOverlay element not found â€” popup khong mo duoc." });
-        if (window.lhToast) window.lhToast("KhÃ´ng má»Ÿ Ä‘Æ°á»£c thÆ°. Vui lÃ²ng táº£i láº¡i trang.", { type: "error", title: "Lá»—i há»™p thÆ°" });
+        if (window.logAppError) window.logAppError({ source: "mailbox", category: "ui", level: "error", code: "OVERLAY_MISSING", message: "notifDetailOverlay element not found — popup khong mo duoc." });
+        if (window.lhToast) window.lhToast("Không mở được thư. Vui lòng tải lại trang.", { type: "error", title: "Lỗi hộp thư" });
         return;
       }
       try {
-        document.getElementById("notifDetailTitle").textContent = nd.title || "Há»™p ThÆ°";
+        document.getElementById("notifDetailTitle").textContent = nd.title || "Hộp Thư";
         document.getElementById("notifDetailMsg").innerHTML = nd.message || "";
         document.getElementById("notifDetailIcon").src = "assets/images/newlogo.png";
         var dateStr = "";
@@ -239,7 +239,7 @@ document.addEventListener('click',function(e){
         dropdown.classList.remove("open");
       } catch(e) {
         if (window.logAppError) window.logAppError({ source: "mailbox", category: "ui", level: "error", code: "OPEN_FAIL", message: "Loi khi mo popup thu: " + (e.message || e), detail: { title: nd.title } });
-        if (window.lhToast) window.lhToast("Lá»—i hiá»ƒn thá»‹ ná»™i dung thÆ°.", { type: "error", title: "Lá»—i há»™p thÆ°" });
+        if (window.lhToast) window.lhToast("Lỗi hiển thị nội dung thư.", { type: "error", title: "Lỗi hộp thư" });
       }
     }
 
@@ -266,10 +266,10 @@ document.addEventListener('click',function(e){
 
     function timeAgo(date) {
       var diff = Math.floor((Date.now() - date.getTime()) / 1000);
-      if (diff < 60) return "Vá»«a xong";
-      if (diff < 3600) return Math.floor(diff / 60) + " phÃºt trÆ°á»›c";
-      if (diff < 86400) return Math.floor(diff / 3600) + " giá» trÆ°á»›c";
-      return Math.floor(diff / 86400) + " ngÃ y trÆ°á»›c";
+      if (diff < 60) return "Vừa xong";
+      if (diff < 3600) return Math.floor(diff / 60) + " phút trước";
+      if (diff < 86400) return Math.floor(diff / 3600) + " giờ trước";
+      return Math.floor(diff / 86400) + " ngày trước";
     }
 
     let unreadCount = 0;
@@ -304,8 +304,8 @@ document.addEventListener('click',function(e){
       el.onclick = function() {
         var self = this;
         window.openNotifDetail({
-          title: "ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i LearnHub Platform!",
-          message: "ChÃ o báº¡n,<br><br>ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i LearnHub Platform - Há»‡ sinh thÃ¡i há»c táº­p trá»±c tuyáº¿n dÃ nh cho há»c sinh vÃ  sinh viÃªn.<br>ÄÃ¢y lÃ  há»™p thÆ° nÆ¡i báº¡n nháº­n Ä‘Æ°á»£c cÃ¡c thÃ´ng bÃ¡o quan trá»ng tá»« Ban Quáº£n Trá»‹ nhÆ° cáº­p nháº­t tÃ­nh nÄƒng má»›i, lá»‹ch thi, thÃ´ng bÃ¡o há»‡ thá»‘ng vÃ  nhiá»u tin tá»©c khÃ¡c.<br><br>HÃ£y nháº¥n vÃ o biá»ƒu tÆ°á»£ng chuÃ´ng á»Ÿ header báº¥t cá»© lÃºc nÃ o Ä‘á»ƒ kiá»ƒm tra há»™p thÆ° nhÃ©!<br><br><p style=\"margin-top:24px\">TrÃ¢n trá»ng,<br><strong>Äá»™i ngÅ© phÃ¡t triá»ƒn!</strong></p>",
+          title: "Chào mừng bạn đến với LearnHub Platform!",
+          message: "Chào bạn,<br><br>Chào mừng bạn đến với LearnHub Platform - Hệ sinh thái học tập trực tuyến dành cho học sinh và sinh viên.<br>Đây là hộp thư nơi bạn nhận được các thông báo quan trọng từ Ban Quản Trị như cập nhật tính năng mới, lịch thi, thông báo hệ thống và nhiều tin tức khác.<br><br>Hãy nhấn vào biểu tượng chuông ở header bất cứ lúc nào để kiểm tra hộp thư nhé!<br><br><p style=\"margin-top:24px\">Trân trọng,<br><strong>Đội ngũ phát triển!</strong></p>",
           created_at: welcomeDate.toISOString()
         });
         if (self.classList.contains("unread")) {
@@ -322,8 +322,8 @@ document.addEventListener('click',function(e){
       var iconHtml = isRead ? "fa-envelope-open" : "fa-envelope";
       el.innerHTML = '<div class="notif-dd-item-icon" style="background:' + iconBg + ';color:#2563eb"><i class="fa-solid ' + iconHtml + '"></i></div>'
         + '<div class="notif-dd-item-body">'
-        + '<div class="notif-dd-item-title">ThÆ° ChÃ o Má»«ng</div>'
-        + '<div class="notif-dd-item-msg">ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i LearnHub!</div>'
+        + '<div class="notif-dd-item-title">Thư Chào Mừng</div>'
+        + '<div class="notif-dd-item-msg">Chào mừng bạn đến với LearnHub!</div>'
         + '<div class="notif-dd-item-time">' + dateStr + '</div>'
         + '</div>';
       return el;
@@ -331,7 +331,7 @@ document.addEventListener('click',function(e){
 
     async function loadMailboxNow() {
       try {
-        if(window.__lhGuest) return; // khÃ¡ch chÆ°a Ä‘Äƒng nháº­p: khÃ´ng táº£i há»™p thÆ°
+        if(window.__lhGuest) return; // khách chưa đăng nhập: không tải hộp thư
         var userCreatedAt = null;
         try {
           var sessResult = await window.supabaseClient.auth.getSession();
@@ -358,7 +358,7 @@ document.addEventListener('click',function(e){
             item.setAttribute("data-id", msg.id);
             item.innerHTML = '<div class="notif-dd-item-icon" style="background:' + (isUnread ? 'linear-gradient(135deg,#dbeafe,#bfdbfe)' : '#eff6ff') + ';color:#2563eb"><i class="fa-solid fa-envelope' + (isUnread ? '' : '-open') + '"></i></div>'
               + '<div class="notif-dd-item-body">'
-              + '<div class="notif-dd-item-title">' + window.escapeHtml(msg.title || "ThÃ´ng bÃ¡o") + '</div>'
+              + '<div class="notif-dd-item-title">' + window.escapeHtml(msg.title || "Thông báo") + '</div>'
               + '<div class="notif-dd-item-msg">' + stripHtml((msg.message || "").substring(0, 80)) + '</div>'
               + (msg.created_at ? '<div class="notif-dd-item-time">' + timeAgo(new Date(msg.created_at)) + '</div>' : '')
               + '</div>';
@@ -391,15 +391,15 @@ document.addEventListener('click',function(e){
         if (!firstMailboxLoad) {
           console.warn("Mailbox load error:", e);
           if (window.logAppError) window.logAppError({ source: "mailbox", category: "load", level: "warning", code: "LOAD_FAIL", message: "Khong tai duoc mailbox: " + (e.message || e) });
-          if (window.lhToast) window.lhToast("KhÃ´ng táº£i Ä‘Æ°á»£c há»™p thÆ°. Äang hiá»ƒn thá»‹ máº·c Ä‘á»‹nh.", { type: "warning", title: "Há»™p thÆ°" });
+          if (window.lhToast) window.lhToast("Không tải được hộp thư. Đang hiển thị mặc định.", { type: "warning", title: "Hộp thư" });
         }
         if (list.children.length === 0) list.appendChild(createWelcomeEl());
         firstMailboxLoad = false;
       }
     }
-    /* Chá»‘ng trÃ¹ng request: nhiá»u nguá»“n cÃ¹ng gá»i loadMailbox (load Ä‘áº§u trang,
-       sau Ä‘Äƒng nháº­p, poll 30s, quay láº¡i tab). Náº¿u Ä‘ang cÃ³ request thÃ¬ dÃ¹ng láº¡i,
-       vÃ  bá» qua cÃ¡c láº§n gá»i sÃ¡t nhau (< 2s). */
+    /* Chống trùng request: nhiều nguồn cùng gọi loadMailbox (load đầu trang,
+       sau đăng nhập, poll 30s, quay lại tab). Nếu đang có request thì dùng lại,
+       và bỏ qua các lần gọi sát nhau (< 2s). */
     var _mailboxInFlight = null;
     var _mailboxLastAt = 0;
     function loadMailbox() {
@@ -447,15 +447,15 @@ document.addEventListener('click',function(e){
           setTimeout(function() {
             if (res.error) {
               if (window.logAppError) window.logAppError({ source: "mailbox", category: "action", level: "warning", code: "CLEAR_FAIL", message: "Danh dau da doc that bai: " + (res.error.message || res.error) });
-              if (window.lhToast) window.lhToast("KhÃ´ng Ä‘Ã¡nh dáº¥u Ä‘Æ°á»£c Ä‘Ã£ Ä‘á»c.", { type: "error", title: "Lá»—i" });
+              if (window.lhToast) window.lhToast("Không đánh dấu được đã đọc.", { type: "error", title: "Lỗi" });
             } else {
-              if (window.lhToast) window.lhToast("ÄÃ£ Ä‘Ã¡nh dáº¥u táº¥t cáº£ thÆ° lÃ  Ä‘Ã£ Ä‘á»c.", { type: "success", title: "Há»™p thÆ°" });
+              if (window.lhToast) window.lhToast("Đã đánh dấu tất cả thư là đã đọc.", { type: "success", title: "Hộp thư" });
             }
           }, 100);
         });
       } catch(e) {
         if (window.logAppError) window.logAppError({ source: "mailbox", category: "action", level: "warning", code: "CLEAR_EXCEPTION", message: "Loi khi danh dau da doc: " + (e.message || e) });
-        if (window.lhToast) window.lhToast("KhÃ´ng Ä‘Ã¡nh dáº¥u Ä‘Æ°á»£c Ä‘Ã£ Ä‘á»c.", { type: "error", title: "Lá»—i" });
+        if (window.lhToast) window.lhToast("Không đánh dấu được đã đọc.", { type: "error", title: "Lỗi" });
       }
     };
   })();
@@ -467,69 +467,69 @@ document.addEventListener('click',function(e){
 <div id="home">
   <section class="featured-section reveal-item" id="featuredFeatures">
     <div class="featured-header">
-      <h2><i class="fa-solid fa-rocket"></i> TÃ­nh NÄƒng Ná»•i Báº­t</h2>
-      <p>KhÃ¡m phÃ¡ nhá»¯ng cÃ´ng cá»¥ giÃºp viá»‡c há»c cá»§a báº¡n trá»Ÿ nÃªn hiá»‡u quáº£ vÃ  thÃº vá»‹ hÆ¡n</p>
+      <h2><i class="fa-solid fa-rocket"></i> Tính Năng Nổi Bật</h2>
+      <p>Khám phá những công cụ giúp việc học của bạn trở nên hiệu quả và thú vị hơn</p>
     </div>
     <div class="feature-grid">
       <a class="feature-card" href="pages/features/phong-hoc.html" data-open="phong-hoc" style="--feat-color:#2563eb;">
         <div class="feature-icon"><i class="fa-solid fa-pen-to-square"></i></div>
         <h3>LearnHub Test</h3>
-        <p>Há»‡ thá»‘ng kiá»ƒm tra trá»±c tuyáº¿n vá»›i báº¥m giá», cháº¥m Ä‘iá»ƒm tá»± Ä‘á»™ng vÃ  lÆ°u káº¿t quáº£ Ä‘á»ƒ theo dÃµi tiáº¿n bá»™ cá»§a báº¡n.</p>
-        <span class="feature-link">Tráº£i nghiá»‡m ngay <i class="fa-solid fa-arrow-right"></i></span>
+        <p>Hệ thống kiểm tra trực tuyến với bấm giờ, chấm điểm tự động và lưu kết quả để theo dõi tiến bộ của bạn.</p>
+        <span class="feature-link">Trải nghiệm ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/flashcard/hub.html" data-open="flash" style="--feat-color:#f59e0b;">
         <div class="feature-icon"><i class="fa-solid fa-layer-group"></i></div>
         <h3>Smart Flashcard</h3>
-        <p>Há»c tá»« vá»±ng siÃªu tá»‘c vá»›i 4 cháº¿ Ä‘á»™: GhÃ©p Tháº», Blast, Äiá»n tá»« vÃ  Chiáº¿n Tháº§n cÃ¹ng kho tá»« vá»±ng Ä‘a dáº¡ng.</p>
-        <span class="feature-link">KhÃ¡m phÃ¡ ngay <i class="fa-solid fa-arrow-right"></i></span>
+        <p>Học từ vựng siêu tốc với 4 chế độ: Ghép Thẻ, Blast, Điền từ và Chiến Thần cùng kho từ vựng đa dạng.</p>
+        <span class="feature-link">Khám phá ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/hubfile.html" data-open="tai-lieu" style="--feat-color:#0891b2;">
         <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
-        <h3>ThÆ° viá»‡n TÃ i liá»‡u</h3>
-        <p>Tá»•ng há»£p tÃ i liá»‡u, Ä‘á» kiá»ƒm tra vÃ  bÃ i giáº£ng tá»« Google Drive, file trá»±c tiáº¿p vÃ  nhiá»u kho lÆ°u trá»¯, cÃ³ tÃ¬m kiáº¿m nhanh theo tÃªn.</p>
+        <h3>Thư viện Tài liệu</h3>
+        <p>Tổng hợp tài liệu, đề kiểm tra và bài giảng từ Google Drive, file trực tiếp và nhiều kho lưu trữ, có tìm kiếm nhanh theo tên.</p>
         <span class="feature-link">Xem ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/blog/forum.html" data-open="forum" style="--feat-color:#16a34a;">
         <div class="feature-icon"><i class="fa-solid fa-comments"></i></div>
         <h3>LearnHub Forum</h3>
-        <p>Máº¡ng xÃ£ há»™i há»c táº­p ná»™i bá»™: há»i Ä‘Ã¡p, tháº£o luáº­n bÃ i táº­p vÃ  chia sáº» tÃ i liá»‡u cÃ¹ng báº¡n bÃ¨.</p>
-        <span class="feature-link">Sá»­ dá»¥ng ngay <i class="fa-solid fa-arrow-right"></i></span>
+        <p>Mạng xã hội học tập nội bộ: hỏi đáp, thảo luận bài tập và chia sẻ tài liệu cùng bạn bè.</p>
+        <span class="feature-link">Sử dụng ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/phong-hoc.html" data-open="phong-hoc" style="--feat-color:#7c3aed;">
         <div class="feature-icon"><i class="fa-solid fa-school"></i></div>
-        <h3>PhÃ²ng há»c áº£o</h3>
-        <p>Ã”n táº­p kiáº¿n thá»©c theo mÃ´n há»c káº¿t há»£p cÃ¹ng ná»n táº£ng LearnHub Test ngay trÃªn ná»n táº£ng.</p>
+        <h3>Phòng học ảo</h3>
+        <p>Ôn tập kiến thức theo môn học kết hợp cùng nền tảng LearnHub Test ngay trên nền tảng.</p>
         <span class="feature-link">Tham gia ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/phong-hoc.html" data-open="schedule" onclick="event.preventDefault(); openScheduleModal(); return false;" style="--feat-color:#0d9488;">
         <div class="feature-icon"><i class="fa-solid fa-calendar-days"></i></div>
-        <h3>Lá»‹ch há»c &amp; Thi</h3>
-        <p>Lá»‹ch há»c vÃ  lá»‹ch thi cáº­p nháº­t trá»±c tiáº¿p tá»« ban quáº£n trá»‹.</p>
-        <span class="feature-link">Xem lá»‹ch <i class="fa-solid fa-arrow-right"></i></span>
+        <h3>Lịch học &amp; Thi</h3>
+        <p>Lịch học và lịch thi cập nhật trực tiếp từ ban quản trị.</p>
+        <span class="feature-link">Xem lịch <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/AI.html" data-open="chat" style="--feat-color:#dc2626;">
         <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
-        <h3>Trá»£ lÃ½ áº£o Hubie</h3>
-        <p>Trá»£ lÃ½ AI 24/7 giáº£i Ä‘Ã¡p tháº¯c máº¯c kiáº¿n thá»©c, kÃ¨m tÃ­nh nÄƒng tra tá»« Ä‘iá»ƒn Anh - Viá»‡t ngay trong popup.</p>
-        <span class="feature-link">TrÃ² chuyá»‡n ngay <i class="fa-solid fa-arrow-right"></i></span>
+        <h3>Trợ lý ảo Hubie</h3>
+        <p>Trợ lý AI 24/7 giải đáp thắc mắc kiến thức, kèm tính năng tra từ điển Anh - Việt ngay trong popup.</p>
+        <span class="feature-link">Trò chuyện ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/user/profile.html" style="--feat-color:#ec4899;">
         <div class="feature-icon"><i class="fa-solid fa-user"></i></div>
-        <h3>Há»“ sÆ¡ há»c viÃªn</h3>
-        <p>Xem há»“ sÆ¡ chi tiáº¿t cá»§a báº£n thÃ¢n &amp; ngÆ°á»i khÃ¡c: thÃ´ng tin cÃ¡ nhÃ¢n, thá»‘ng kÃª há»c táº­p, tráº¡ng thÃ¡i trá»±c tuyáº¿n.</p>
-        <span class="feature-link">Xem há»“ sÆ¡ <i class="fa-solid fa-arrow-right"></i></span>
+        <h3>Hồ sơ học viên</h3>
+        <p>Xem hồ sơ chi tiết của bản thân &amp; người khác: thông tin cá nhân, thống kê học tập, trạng thái trực tuyến.</p>
+        <span class="feature-link">Xem hồ sơ <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/leaderboard.html" onclick="event.preventDefault(); openLeaderboard(); return false;" style="--feat-color:#f59e0b;">
         <div class="feature-icon"><i class="fa-solid fa-trophy"></i></div>
-        <h3>Báº£ng Xáº¿p Háº¡ng</h3>
-        <p>Vinh danh há»c viÃªn cÃ³ Ä‘iá»ƒm trung bÃ¬nh cao nháº¥t vÃ  thá»i gian online nhiá»u nháº¥t trong thÃ¡ng.</p>
+        <h3>Bảng Xếp Hạng</h3>
+        <p>Vinh danh học viên có điểm trung bình cao nhất và thời gian online nhiều nhất trong tháng.</p>
         <span class="feature-link">Xem ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
       <a class="feature-card" href="pages/features/qr-code.html" onclick="event.preventDefault(); openQrModal();" style="--feat-color:#10b981;">
         <div class="feature-icon"><i class="fa-solid fa-qrcode"></i></div>
-        <h3>Táº¡o mÃ£ QR</h3>
-        <p>Táº¡o mÃ£ QR cho Ä‘Æ°á»ng link hoáº·c vÄƒn báº£n, tÃ¹y chá»‰nh mÃ u sáº¯c vÃ  kÃ­ch thÆ°á»›c rá»“i táº£i áº£nh PNG.</p>
-        <span class="feature-link">Táº¡o mÃ£ ngay <i class="fa-solid fa-arrow-right"></i></span>
+        <h3>Tạo mã QR</h3>
+        <p>Tạo mã QR cho đường link hoặc văn bản, tùy chỉnh màu sắc và kích thước rồi tải ảnh PNG.</p>
+        <span class="feature-link">Tạo mã ngay <i class="fa-solid fa-arrow-right"></i></span>
       </a>
     </div>
   </section>
@@ -543,43 +543,43 @@ document.addEventListener('click',function(e){
     </div>
 
     <div class="slide-info-side">
-      <div class="slide-kicker">Báº£n tin LearnHub</div>
+      <div class="slide-kicker">Bản tin LearnHub</div>
       <div class="slide-text-block active" data-text-color="#2563eb">
-        <h2>LearnHub Platform:<br>Bá»©t PhÃ¡ Lá»™ TrÃ¬nh Tá»± Há»c</h2>
-        <p>NÃ¢ng cáº¥p cÃ¡ch báº¡n tiáº¿p cáº­n kiáº¿n thá»©c vá»›i khÃ´ng gian trá»±c tuyáº¿n toÃ n diá»‡n, giao diá»‡n hiá»‡n Ä‘áº¡i vÃ  tráº£i nghiá»‡m há»c táº­p tá»‘i Æ°u. Äáº·c biá»‡t, chÃºng tÃ´i thiáº¿t káº¿ riÃªng há»‡ thá»‘ng LearnHub Test phá»¥c vá»¥ lÃ m bÃ i kiá»ƒm tra vÃ  Ã´n táº­p trá»±c tuyáº¿n.</p>
+        <h2>LearnHub Platform:<br>Bứt Phá Lộ Trình Tự Học</h2>
+        <p>Nâng cấp cách bạn tiếp cận kiến thức với không gian trực tuyến toàn diện, giao diện hiện đại và trải nghiệm học tập tối ưu. Đặc biệt, chúng tôi thiết kế riêng hệ thống LearnHub Test phục vụ làm bài kiểm tra và ôn tập trực tuyến.</p>
       </div>
       <div class="slide-text-block" data-text-color="#16a34a">
-        <h2>Giao Diá»‡n ChÃ­nh:<br>Trá»£ LÃ½ áº¢o Hubie AI</h2>
-        <p>LÃ m quen vá»›i ngÆ°á»i báº¡n má»›i Hubie - Trá»£ lÃ½ trÃ­ tuá»‡ nhÃ¢n táº¡o thÃ´ng minh tÃ­ch há»£p trá»±c tiáº¿p, luÃ´n sáºµn sÃ ng Ä‘á»“ng hÃ nh vÃ  giáº£i Ä‘Ã¡p tháº¯c máº¯c kiáº¿n thá»©c 24/7 trong má»i bÃ i kiá»ƒm tra vÃ  quÃ¡ trÃ¬nh Ã´n táº­p. Hubie cÃ²n cÃ³ tab Tra tá»« Ä‘á»ƒ báº¡n tra nhanh nghÄ©a Anh - Viá»‡t kÃ¨m phiÃªn Ã¢m, audio vÃ  vÃ­ dá»¥.</p>
+        <h2>Giao Diện Chính:<br>Trợ Lý Ảo Hubie AI</h2>
+        <p>Làm quen với người bạn mới Hubie - Trợ lý trí tuệ nhân tạo thông minh tích hợp trực tiếp, luôn sẵn sàng đồng hành và giải đáp thắc mắc kiến thức 24/7 trong mọi bài kiểm tra và quá trình ôn tập. Hubie còn có tab Tra từ để bạn tra nhanh nghĩa Anh - Việt kèm phiên âm, audio và ví dụ.</p>
       </div>
       <div class="slide-text-block" data-text-color="#f59e0b">
-        <h2>LearnHub Forum:<br>Máº¡ng XÃ£ Há»™i Há»c Táº­p</h2>
-        <p>KhÃ´ng gian tháº£o luáº­n, trao Ä‘á»•i, Ä‘áº·t cÃ¢u há»i giáº£i bÃ i táº­p vÃ  káº¿t ná»‘i cÃ¡c thÃ nh viÃªn nhÆ° má»™t máº¡ng xÃ£ há»™i ná»™i bá»™ vá»›i Ä‘áº§y Ä‘á»§ tÃ­nh nÄƒng nhÆ° tháº£ cáº£m xÃºc, tráº£ lá»i vÃ  xem chi tiáº¿t bÃ i viáº¿t.</p>
+        <h2>LearnHub Forum:<br>Mạng Xã Hội Học Tập</h2>
+        <p>Không gian thảo luận, trao đổi, đặt câu hỏi giải bài tập và kết nối các thành viên như một mạng xã hội nội bộ với đầy đủ tính năng như thả cảm xúc, trả lời và xem chi tiết bài viết.</p>
       </div>
       <div class="slide-text-block" data-text-color="#7c3aed">
-        <h2>Smart Flashcard:<br>Ghi Nhá»› Tá»« Vá»±ng</h2>
-        <p>Há»c tá»« vá»±ng tiáº¿ng Anh siÃªu tá»‘c qua phÆ°Æ¡ng phÃ¡p láº­t tháº» trá»±c quan vá»›i nhiá»u cháº¿ Ä‘á»™ há»c táº­p phong phÃº nhÆ° GhÃ©p Tháº» - Blast - Chiáº¿n tháº§n cÃ¹ng kho tá»« vá»±ng theo chá»§ Ä‘á» Ä‘a dáº¡ng, khÃ´ng ngá»«ng Ä‘Æ°á»£c cáº­p nháº­t.</p>
+        <h2>Smart Flashcard:<br>Ghi Nhớ Từ Vựng</h2>
+        <p>Học từ vựng tiếng Anh siêu tốc qua phương pháp lật thẻ trực quan với nhiều chế độ học tập phong phú như Ghép Thẻ - Blast - Chiến thần cùng kho từ vựng theo chủ đề đa dạng, không ngừng được cập nhật.</p>
       </div>
     </div>
   </div>
 
   <div class="home-welcome-box reveal-item">
-    <h1>ChÃ o má»«ng báº¡n Ä‘áº¿n vá»›i LearnHub Platform!</h1>
-    <p class="subtitle">Há»‡ sinh thÃ¡i há»c táº­p vÃ  rÃ¨n luyá»‡n trá»±c tuyáº¿n tÃ­ch há»£p cÃ´ng nghá»‡ thÃ´ng minh, Ä‘Æ°á»£c xÃ¢y dá»±ng nháº±m mang láº¡i khÃ´ng gian tá»± há»c linh hoáº¡t, cÃ¡ nhÃ¢n hÃ³a vÃ  tá»‘i Æ°u nháº¥t cho há»c sinh - sinh viÃªn.</p>
+    <h1>Chào mừng bạn đến với LearnHub Platform!</h1>
+    <p class="subtitle">Hệ sinh thái học tập và rèn luyện trực tuyến tích hợp công nghệ thông minh, được xây dựng nhằm mang lại không gian tự học linh hoạt, cá nhân hóa và tối ưu nhất cho học sinh - sinh viên.</p>
 
     <div class="hubie-row">
       <div class="hubie-introduce">
         <div class="hubie-avatar"><i class="fa-solid fa-robot"></i></div>
         <div class="hubie-content">
-          <h2>Gáº·p gá»¡ <strong>Trá»£ lÃ½ áº£o Hubie</strong></h2>
-          <p>MÃ¬nh lÃ  Hubie, AI tÃ­ch há»£p trÃªn há»‡ thá»‘ng. HÃ£y nháº¥n vÃ o biá»ƒu tÆ°á»£ng bong bÃ³ng chat á»Ÿ gÃ³c mÃ n hÃ¬nh báº¥t cá»© lÃºc nÃ o Ä‘á»ƒ trao Ä‘á»•i cÃ¹ng mÃ¬nh nhÃ©! MÃ¬nh cÃ²n cÃ³ tab Tra tá»« Ä‘á»ƒ báº¡n tra nhanh nghÄ©a Anh - Viá»‡t ná»¯a Ä‘Ã³!</p>
+          <h2>Gặp gỡ <strong>Trợ lý ảo Hubie</strong></h2>
+          <p>Mình là Hubie, AI tích hợp trên hệ thống. Hãy nhấn vào biểu tượng bong bóng chat ở góc màn hình bất cứ lúc nào để trao đổi cùng mình nhé! Mình còn có tab Tra từ để bạn tra nhanh nghĩa Anh - Việt nữa đó!</p>
         </div>
       </div>
       <div class="hubie-feature-card">
         <div class="hubie-feat-icon"><i class="fa-solid fa-layer-group"></i></div>
         <div class="hubie-feat-content">
           <h3>Smart Flashcard</h3>
-          <p>Há»c tá»« vá»±ng siÃªu tá»‘c vá»›i 4 cháº¿ Ä‘á»™: GhÃ©p Tháº», Blast, Äiá»n tá»« vÃ  Chiáº¿n Tháº§n cÃ¹ng kho tá»« vá»±ng Ä‘a dáº¡ng.</p>
+          <p>Học từ vựng siêu tốc với 4 chế độ: Ghép Thẻ, Blast, Điền từ và Chiến Thần cùng kho từ vựng đa dạng.</p>
         </div>
       </div>
     </div>
@@ -587,38 +587,38 @@ document.addEventListener('click',function(e){
 
   <div class="home-details-full">
     <div class="info-card reveal-item">
-      <h3><i class="fa-solid fa-thumbtack"></i> Má»¥c ÄÃ­ch &amp; Ã NghÄ©a Há»‡ Thá»‘ng</h3>
-      <p>LearnHub lÃ  má»™t ná»n táº£ng há»— trá»£ há»c táº­p trá»±c tuyáº¿n, Ä‘Æ°á»£c xÃ¢y dá»±ng nháº±m cung cáº¥p khÃ´ng gian tá»± há»c vÃ  Ã´n luyá»‡n táº­p trung. Há»‡ thá»‘ng cung cáº¥p cÃ¡c cÃ´ng cá»¥ thiáº¿t thá»±c giÃºp há»c sinh tá»‘i Æ°u hÃ³a quy trÃ¬nh chuáº©n bá»‹ cho ká»³ thi, Ã´n táº­p:</p>
+      <h3><i class="fa-solid fa-thumbtack"></i> Mục Đích &amp; Ý Nghĩa Hệ Thống</h3>
+      <p>LearnHub là một nền tảng hỗ trợ học tập trực tuyến, được xây dựng nhằm cung cấp không gian tự học và ôn luyện tập trung. Hệ thống cung cấp các công cụ thiết thực giúp học sinh tối ưu hóa quy trình chuẩn bị cho kỳ thi, ôn tập:</p>
       <ul class="purpose-list">
-        <li><strong>LÆ°u trá»¯ tÃ i liá»‡u táº­p trung:</strong> Gom toÃ n bá»™ Ä‘á» kiá»ƒm tra, file lÃ½ thuyáº¿t tá»« nhiá»u nguá»“n tin cáº­y vá» má»™t nÆ¡i Ä‘á»ƒ dá»… tra cá»©u.</li>
-        <li><strong>Há»‡ thá»‘ng lÃ m bÃ i trá»±c tuyáº¿n:</strong> Há»— trá»£ thá»±c hÃ nh tráº¯c nghiá»‡m vá»›i tÃ­nh nÄƒng báº¥m giá» vÃ  cháº¥m Ä‘iá»ƒm tá»± Ä‘á»™ng.</li>
-        <li><strong>Ghi nháº­n hoáº¡t Ä‘á»™ng:</strong> Theo dÃµi táº§n suáº¥t Ä‘Äƒng nháº­p vÃ  tiáº¿n Ä‘á»™ Ã´n táº­p dá»±a trÃªn dá»¯ liá»‡u Ä‘Æ°á»£c lÆ°u trá»¯ trÃªn cÆ¡ sá»Ÿ dá»¯ liá»‡u Ä‘Ã¡m mÃ¢y.</li>
+        <li><strong>Lưu trữ tài liệu tập trung:</strong> Gom toàn bộ đề kiểm tra, file lý thuyết từ nhiều nguồn tin cậy về một nơi để dễ tra cứu.</li>
+        <li><strong>Hệ thống làm bài trực tuyến:</strong> Hỗ trợ thực hành trắc nghiệm với tính năng bấm giờ và chấm điểm tự động.</li>
+        <li><strong>Ghi nhận hoạt động:</strong> Theo dõi tần suất đăng nhập và tiến độ ôn tập dựa trên dữ liệu được lưu trữ trên cơ sở dữ liệu đám mây.</li>
       </ul>
     </div>
 
     <div class="info-card reveal-item">
-      <h3><i class="fa-solid fa-laptop-code"></i> ThÃ´ng Tin Website</h3>
-      <p>ÄÃ¢y lÃ  má»™t dá»± Ã¡n cÃ´ng nghá»‡ cÃ¡ nhÃ¢n phi lá»£i nhuáº­n, Ä‘Æ°á»£c nghiÃªn cá»©u, thiáº¿t káº¿ giao diá»‡n vÃ  phÃ¡t triá»ƒn mÃ£ nguá»“n cÃ³ sá»± káº¿t há»£p cÃ¹ng AI. Ná»n táº£ng sá»­ dá»¥ng cÃ¡c cÃ´ng nghá»‡ web hiá»‡n Ä‘áº¡i káº¿t há»£p cÆ¡ sá»Ÿ dá»¯ liá»‡u Ä‘Ã¡m mÃ¢y Supabase.</p>
-      <p>Há»‡ sinh thÃ¡i nÃ y Ä‘Æ°á»£c láº­p ra vá»›i má»¥c tiÃªu cá»‘t lÃµi lÃ  phá»¥c vá»¥ riÃªng cho hoáº¡t Ä‘á»™ng há»c táº­p, chia sáº» tÃ i liá»‡u. ToÃ n bá»™ tÃ­nh nÄƒng Ä‘á»u miá»…n phÃ­, báº£o máº­t cao thÃ´ng qua cá»•ng kiá»ƒm soÃ¡t danh sÃ¡ch thÃ nh viÃªn nghiÃªm ngáº·t.</p>
+      <h3><i class="fa-solid fa-laptop-code"></i> Thông Tin Website</h3>
+      <p>Đây là một dự án công nghệ cá nhân phi lợi nhuận, được nghiên cứu, thiết kế giao diện và phát triển mã nguồn có sự kết hợp cùng AI. Nền tảng sử dụng các công nghệ web hiện đại kết hợp cơ sở dữ liệu đám mây Supabase.</p>
+      <p>Hệ sinh thái này được lập ra với mục tiêu cốt lõi là phục vụ riêng cho hoạt động học tập, chia sẻ tài liệu. Toàn bộ tính năng đều miễn phí, bảo mật cao thông qua cổng kiểm soát danh sách thành viên nghiêm ngặt.</p>
       
       <div class="dev-warning-text">
         <span><i class="fa-solid fa-screwdriver-wrench" style="color:#d97706"></i></span> 
-        <span><strong>LÆ°u Ã½:</strong> Há»‡ thá»‘ng Ä‘ang trong quÃ¡ trÃ¬nh phÃ¡t triá»ƒn vÃ  hoÃ n thiá»‡n. Má»i Ä‘Ã³ng gÃ³p Ã½ kiáº¿n hoáº·c bÃ¡o lá»—i vui lÃ²ng liÃªn há»‡ Admin thÃ´ng qua nÃºt <i>GÃ³p Ã½ Ã½ kiáº¿n</i> á»Ÿ pháº§n chÃ¢n trang Ä‘á»ƒ pháº£n há»“i.</span>
+        <span><strong>Lưu ý:</strong> Hệ thống đang trong quá trình phát triển và hoàn thiện. Mọi đóng góp ý kiến hoặc báo lỗi vui lòng liên hệ Admin thông qua nút <i>Góp ý ý kiến</i> ở phần chân trang để phản hồi.</span>
       </div>
     </div>
   </div>
 
 </div>
 
-<button id="tabScrollTopBtn" type="button" aria-label="Cuá»™n lÃªn Ä‘áº§u"><i class="fa-solid fa-circle-up"></i></button>
+<button id="tabScrollTopBtn" type="button" aria-label="Cuộn lên đầu"><i class="fa-solid fa-circle-up"></i></button>
 
 <!-- ===== IFRAME TABS: flash, forum, blog, tai-lieu, phong-hoc ===== -->
-<!-- LAZY LOAD: iframe tab chá»‰ gÃ¡n src (tá»« data-src) khi ngÆ°á»i dÃ¹ng má»Ÿ tab láº§n Ä‘áº§u. -->
+<!-- LAZY LOAD: iframe tab chỉ gán src (từ data-src) khi người dùng mở tab lần đầu. -->
 <div id="flash" style="display:none;width:100%;margin:0;padding:0;"><iframe id="flashHubFrame" data-src="pages/flashcard/hub.html" title="Flashcard" style="width:100%;height:100vh;border:none;"></iframe></div>
 <div id="forum" style="display:none;width:100%;margin:0;padding:0;"><iframe id="forumFrame" data-src="pages/blog/forum.html" title="Forum" style="width:100%;height:100vh;border:none;"></iframe></div>
 <div id="blog" style="display:none;width:100%;margin:0;padding:0;"><iframe id="blogFrame" data-src="pages/blog/blog.html" title="Blog" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" data-src="pages/features/hubfile.html" title="TÃ i liá»‡u" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" data-src="pages/features/phong-hoc.html" title="PhÃ²ng há»c" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" data-src="pages/features/hubfile.html" title="Tài liệu" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" data-src="pages/features/phong-hoc.html" title="Phòng học" style="width:100%;height:100vh;border:none;"></iframe></div>
 
 <div id="quiz"></div>
 
@@ -635,8 +635,8 @@ window.logAppError = logAppError;
 window.supabaseClient = supabase;
 window.escapeHtml = escapeHtml;
 
-/* Ticker trang chá»§: guest = chá»¯ cá»‘ Ä‘á»‹nh, Ä‘Ã£ login = 5 Ä‘á» má»›i nháº¥t.
-   Gá»i láº¡i má»—i khi session Ä‘á»•i (Ä‘Äƒng nháº­p / Ä‘Äƒng xuáº¥t ngay trÃªn tab). */
+/* Ticker trang chủ: guest = chữ cố định, đã login = 5 đề mới nhất.
+   Gọi lại mỗi khi session đổi (đăng nhập / đăng xuất ngay trên tab). */
 let tickerInitChain = Promise.resolve();
 function refreshTickerForSession(){
   tickerInitChain = tickerInitChain
@@ -653,7 +653,7 @@ let onlineTimerInterval = null;
 let mailboxPollInterval = null;
 
 async function sendHeartbeat(uid) {
-  // LÆ°á»£t xem blog Ä‘ang chá» -> gá»­i CHUNG trong cÃ¹ng 1 request vá»›i nhá»‹p "online".
+  // Lượt xem blog đang chờ -> gửi CHUNG trong cùng 1 request với nhịp "online".
   const views = (typeof window.takePendingBlogViews === "function") ? window.takePendingBlogViews() : [];
   if (views.length) {
     try {
@@ -661,20 +661,20 @@ async function sendHeartbeat(uid) {
       if (error) throw error;
       return; // xong trong 1 request
     } catch (e) {
-      // RPC gá»™p chÆ°a Ä‘Æ°á»£c cÃ i -> tráº£ lÆ°á»£t xem láº¡i Ä‘á»ƒ watchdog gá»­i riÃªng.
+      // RPC gộp chưa được cài -> trả lượt xem lại để watchdog gửi riêng.
       if (typeof window.pushPendingBlogViews === "function") window.pushPendingBlogViews(views);
     }
   }
-  try { await supabase.rpc("users_heartbeat", { p_uid: uid }); } catch (e) { /* im láº·ng */ }
+  try { await supabase.rpc("users_heartbeat", { p_uid: uid }); } catch (e) { /* im lặng */ }
 }
 
-// ================= MAINTENANCE MODE (realtime, Ä‘á»c tá»« Supabase maintenance_settings) =================
+// ================= MAINTENANCE MODE (realtime, đọc từ Supabase maintenance_settings) =================
 let maintenanceState = { enabled: false, message: "", initialized: false };
 let previousMaintenanceEnabled = false;
 let maintenanceRedirecting = false;
 let maintenanceRealtimeSeen = false;
 
-// Chá»‰ redirect má»™t láº§n, báº¥t ká»ƒ sá»± kiá»‡n Ä‘áº¿n tá»« getMaintenance / realtime / auth.
+// Chỉ redirect một lần, bất kể sự kiện đến từ getMaintenance / realtime / auth.
 function redirectToMaintenance(){
   if (maintenanceRedirecting) return;
   if (/maintenance\.html$/.test(location.pathname)) return;
@@ -707,7 +707,7 @@ function applyMaintenanceUI(){
     const statusEl = document.getElementById("maintenanceStatusText");
     
     if(statusEl){
-      statusEl.innerHTML = '<i class="fa-solid fa-screwdriver-wrench"></i> ' + String(maintenanceState.message || "Äang cáº­p nháº­t...").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      statusEl.innerHTML = '<i class="fa-solid fa-screwdriver-wrench"></i> ' + String(maintenanceState.message || "Đang cập nhật...").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
     
     overlay.style.display = "flex";
@@ -720,11 +720,11 @@ function applyMaintenanceUI(){
 
 applyMaintenanceUI();
 
-// Láº¯ng nghe realtime Ä‘á»ƒ: (1) cháº·n ngay láº­p tá»©c má»i truy cáº­p má»›i, (2) Ä‘Ã¡ vÄƒng
-// (signOut) táº¥t cáº£ user Ä‘ang Ä‘Äƒng nháº­p ngay khi admin báº­t báº£o trÃ¬ lÃªn.
+// Lắng nghe realtime để: (1) chặn ngay lập tức mọi truy cập mới, (2) đá văng
+// (signOut) tất cả user đang đăng nhập ngay khi admin bật bảo trì lên.
 try {
   getMaintenance().then((_m) => {
-    // Realtime Ä‘Ã£ nháº­n thÃ¬ khÃ´ng cho response REST cÅ© Ä‘Ã¨ láº¡i tráº¡ng thÃ¡i.
+    // Realtime đã nhận thì không cho response REST cũ đè lại trạng thái.
     if (maintenanceRealtimeSeen) return;
     maintenanceState = { enabled: _m.enabled, message: _m.message, initialized: true };
     handleMaintenanceTransition(maintenanceState.enabled);
@@ -734,7 +734,7 @@ try {
 } catch (e) {
   maintenanceState = { enabled: true, message: "", initialized: true };
   applyMaintenanceUI();
-  console.warn("KhÃ´ng thá»ƒ láº¯ng nghe tráº¡ng thÃ¡i báº£o trÃ¬:", e);
+  console.warn("Không thể lắng nghe trạng thái bảo trì:", e);
 }
 
 try {
@@ -745,27 +745,27 @@ try {
     // handle transition-based sign out (only when it turns on)
     handleMaintenanceTransition(newEnabled);
     applyMaintenanceUI();
-    // redirect gated á»Ÿ redirectToMaintenance(): má»™t láº§n, khÃ´ng trÃ¹ng auth/REST.
+    // redirect gated ở redirectToMaintenance(): một lần, không trùng auth/REST.
     if (newEnabled) redirectToMaintenance();
   });
 } catch (e) {
   maintenanceState = { enabled: true, message: "", initialized: true };
   applyMaintenanceUI();
-  console.warn("KhÃ´ng thá»ƒ láº¯ng nghe tráº¡ng thÃ¡i báº£o trÃ¬:", e);
+  console.warn("Không thể lắng nghe trạng thái bảo trì:", e);
 }
 
-// ================= DÃ’NG CHá»® CHáº Y (ticker, text cá»‘ Ä‘á»‹nh â€” bá» setting admin & realtime) =================
+// ================= DÒNG CHỮ CHẠY (ticker, text cố định — bỏ setting admin & realtime) =================
 let tickerApplied = false;
 let tickerLastSpeed = null;
 let tickerResizeTimer = null;
 
-// Ná»™i dung cá»‘ Ä‘á»‹nh (Ä‘Ã£ bá» setting admin, khÃ´ng query DB ná»¯a).
+// Nội dung cố định (đã bỏ setting admin, không query DB nữa).
 const TICKER_DEFAULT_SPEED = 12;
 
-// Mobile mÃ n háº¹p => quÃ£ng Ä‘Æ°á»ng 1 vÃ²ng ngáº¯n hÆ¡n desktop nÃªn cÃ¹ng sá»‘ giÃ¢y sáº½
-// tháº¥y chá»¯ cháº¡y cháº­m háº³n. Co thá»i lÆ°á»£ng theo quÃ£ng Ä‘Æ°á»ng thá»±c táº¿ Ä‘á»ƒ tá»‘c Ä‘á»™
-// cáº£m giÃ¡c (px/s) â‰ˆ desktop.
-const TICKER_REF_DIST = 1700; // quÃ£ng Ä‘Æ°á»ng tham chiáº¿u 1 vÃ²ng trÃªn desktop (px)
+// Mobile màn hẹp => quãng đường 1 vòng ngắn hơn desktop nên cùng số giây sẽ
+// thấy chữ chạy chậm hẳn. Co thời lượng theo quãng đường thực tế để tốc độ
+// cảm giác (px/s) ≈ desktop.
+const TICKER_REF_DIST = 1700; // quãng đường tham chiếu 1 vòng trên desktop (px)
 
 function setTickerDuration(el, secs) {
   if (!window.matchMedia("(max-width:768px)").matches) {
@@ -773,7 +773,7 @@ function setTickerDuration(el, secs) {
     el.style.setProperty("--ticker-dur", secs + "s");
     return;
   }
-  // offsetWidth Ä‘Ã£ gá»“m padding-left:100% (bá» ngang khung) + chiá»u dÃ i chá»¯
+  // offsetWidth đã gồm padding-left:100% (bề ngang khung) + chiều dài chữ
   const dist = Math.max(1, el.offsetWidth);
   const scaled = Math.round(secs * dist / TICKER_REF_DIST * 10) / 10;
   const dur = Math.min(90, Math.max(5, scaled)) + "s";
@@ -792,7 +792,7 @@ function applyTicker(text, speedSeconds) {
   return true;
 }
 
-// Xoay ngang / kÃ©o cá»­a sá»•: tÃ­nh láº¡i thá»i lÆ°á»£ng cho khá»›p tá»‘c Ä‘á»™ desktop
+// Xoay ngang / kéo cửa sổ: tính lại thời lượng cho khớp tốc độ desktop
 window.addEventListener("resize", () => {
   clearTimeout(tickerResizeTimer);
   tickerResizeTimer = setTimeout(() => {
@@ -821,17 +821,17 @@ let greeting = "";
 let quote = "";
 
 if (hour >= 5 && hour < 11) {
-greeting = '<i class="fa-solid fa-sun" style="color:#f59e0b"></i> ChÃ o buá»•i sÃ¡ng,';
-quote = "ChÃºc báº¡n má»™t ngÃ y há»c táº­p nÄƒng suáº¥t!";
+greeting = '<i class="fa-solid fa-sun" style="color:#f59e0b"></i> Chào buổi sáng,';
+quote = "Chúc bạn một ngày học tập năng suất!";
 } else if (hour >= 11 && hour < 14) {
-greeting = '<i class="fa-solid fa-cloud-sun" style="color:#0ea5e9"></i> Nghá»‰ trÆ°a thÃ´i,';
-quote = "Náº¡p nÄƒng lÆ°á»£ng Ä‘á»ƒ chiáº¿n Ä‘áº¥u tiáº¿p nhÃ©!";
+greeting = '<i class="fa-solid fa-cloud-sun" style="color:#0ea5e9"></i> Nghỉ trưa thôi,';
+quote = "Nạp năng lượng để chiến đấu tiếp nhé!";
 } else if (hour >= 14 && hour < 18) {
-greeting = '<i class="fa-solid fa-mug-hot" style="color:#f97316"></i> ChÃ o buá»•i chiá»u,';
-quote = "Sáº¯p háº¿t ngÃ y rá»“i, cá»‘ gáº¯ng lÃªn nÃ o!";
+greeting = '<i class="fa-solid fa-mug-hot" style="color:#f97316"></i> Chào buổi chiều,';
+quote = "Sắp hết ngày rồi, cố gắng lên nào!";
 } else {
-greeting = '<i class="fa-solid fa-moon" style="color:#6366f1"></i> ChÃ o buá»•i tá»‘i,';
-quote = "Äá»«ng thá»©c quÃ¡ khuya, giá»¯ sá»©c khá»e nhÃ©!";
+greeting = '<i class="fa-solid fa-moon" style="color:#6366f1"></i> Chào buổi tối,';
+quote = "Đừng thức quá khuya, giữ sức khỏe nhé!";
 }
 
 const greetingEl = document.getElementById("greetingText");
@@ -840,7 +840,7 @@ greetingEl.innerHTML = greeting;
 }
 
 const nameEl = document.getElementById("popupName");
-if(nameEl) nameEl.innerText = user.displayName || "Báº¡n";
+if(nameEl) nameEl.innerText = user.displayName || "Bạn";
 
 const emailEl = document.getElementById("popupEmail");
 if(emailEl) emailEl.innerText = user.email || "";
@@ -848,8 +848,8 @@ if(emailEl) emailEl.innerText = user.email || "";
 const quoteEl = document.getElementById("popupQuote");
 if(quoteEl) quoteEl.innerText = quote;
 
-document.getElementById("welcomeText").innerText = "ChÃºc báº¡n má»™t ngÃ y tá»‘t lÃ nh,";
-document.getElementById("userName").innerText = user.displayName || "Báº¡n";
+document.getElementById("welcomeText").innerText = "Chúc bạn một ngày tốt lành,";
+document.getElementById("userName").innerText = user.displayName || "Bạn";
 
 const avatar = user.photoURL || "https://i.imgur.com/6VBx3io.png";
 
@@ -857,16 +857,16 @@ const userAvatar = document.getElementById("userAvatar");
 if(userAvatar){
 userAvatar.src = avatar;
 userAvatar.alt = user.displayName
-  ? `áº¢nh Ä‘áº¡i diá»‡n cá»§a ${user.displayName}`
-  : "áº¢nh Ä‘áº¡i diá»‡n ngÆ°á»i dÃ¹ng";
+  ? `Ảnh đại diện của ${user.displayName}`
+  : "Ảnh đại diện người dùng";
 }
 
 const popupAvatar = document.getElementById("popupAvatar");
 if (popupAvatar) {
   popupAvatar.src = avatar;
   popupAvatar.alt = user.displayName
-    ? `áº¢nh Ä‘áº¡i diá»‡n cá»§a ${user.displayName}`
-    : "áº¢nh Ä‘áº¡i diá»‡n ngÆ°á»i dÃ¹ng";
+    ? `Ảnh đại diện của ${user.displayName}`
+    : "Ảnh đại diện người dùng";
 }
 }
 
@@ -875,24 +875,24 @@ function showContent(){
   appLoadingComplete = true;
 }
 
-// ======================== GUEST MODE (chÆ°a Ä‘Äƒng nháº­p: á»Ÿ láº¡i trang chá»§) ========================
+// ======================== GUEST MODE (chưa đăng nhập: ở lại trang chủ) ========================
 let guestHeaderTimer = null;
 
 function applyGuestHeader(){
   var wt = document.getElementById("welcomeText");
-  if(wt) wt.innerHTML = ""; // bá» cÃ¢u chÃºc
+  if(wt) wt.innerHTML = ""; // bỏ câu chúc
   var un = document.getElementById("userName");
-  if(un) un.innerHTML = '<i class="fa-solid fa-lock" style="opacity:.6;font-size:12px;margin-right:2px"></i>ChÆ°a Ä‘Äƒng nháº­p';
+  if(un) un.innerHTML = '<i class="fa-solid fa-lock" style="opacity:.6;font-size:12px;margin-right:2px"></i>Chưa đăng nhập';
   var av = document.getElementById("userAvatar");
-  if(av){ av.alt = "ChÆ°a Ä‘Äƒng nháº­p"; if(!av.getAttribute("src") || av.getAttribute("src").indexOf("data:") === 0){ av.src = "assets/images/newlogo.png"; } }
+  if(av){ av.alt = "Chưa đăng nhập"; if(!av.getAttribute("src") || av.getAttribute("src").indexOf("data:") === 0){ av.src = "assets/images/newlogo.png"; } }
   var avBox = document.querySelector(".avatar-box");
-  if(avBox) avBox.style.display = "none"; // áº©n avatar khi chÆ°a Ä‘Äƒng nháº­p
+  if(avBox) avBox.style.display = "none"; // ẩn avatar khi chưa đăng nhập
   var gn = document.getElementById("greetingText");
   if(gn) gn.innerHTML = "";
   var pn = document.getElementById("popupName");
-  if(pn) pn.textContent = "ChÆ°a Ä‘Äƒng nháº­p";
+  if(pn) pn.textContent = "Chưa đăng nhập";
   var pe = document.getElementById("popupEmail");
-  if(pe) pe.textContent = "ÄÄƒng nháº­p Ä‘á»ƒ sá»­ dá»¥ng Ä‘áº§y Ä‘á»§ tÃ­nh nÄƒng";
+  if(pe) pe.textContent = "Đăng nhập để sử dụng đầy đủ tính năng";
   var pq = document.getElementById("popupQuote");
   if(pq) pq.textContent = "";
 }
@@ -926,7 +926,7 @@ function enterGuestMode(){
     window.__lhGuest = true;
     document.body.classList.add("guest-mode");
     showContent();
-    // KhÃ¡ch khÃ´ng má»Ÿ Ä‘Æ°á»£c tab -> bá» src iframe (trÃ¡nh query DB ná»n & lá»™ ná»™i dung)
+    // Khách không mở được tab -> bỏ src iframe (tránh query DB nền & lộ nội dung)
     document.querySelectorAll("#flashHubFrame,#forumFrame,#taiLieuFrame,#phongHocFrame,#chatbotFrame").forEach(function(f){
       if(f) f.removeAttribute("src");
     });
@@ -936,7 +936,7 @@ function enterGuestMode(){
 }
 window.enterGuestMode = enterGuestMode;
 
-// Guest: cho kÃ©o bong bÃ³ng Hubie, chá»‰ cháº·n CLICK (khÃ´ng pháº£i kÃ©o tháº£)
+// Guest: cho kéo bong bóng Hubie, chỉ chặn CLICK (không phải kéo thả)
 (function(){
   var gsx = 0, gsy = 0, gmoved = false, gdown = false;
   function isBubble(t){ return t && t.closest && !!t.closest("#accessibilityButton"); }
@@ -956,12 +956,12 @@ window.enterGuestMode = enterGuestMode;
   }, true);
 })();
 
-// ====== Guest: má»i nÃºt tÃ­nh nÄƒng báº¥m -> Ä‘áº©y qua login.html, trá»« footer & Home ======
+// ====== Guest: mọi nút tính năng bấm -> đẩy qua login.html, trừ footer & Home ======
 document.addEventListener("click", function(e){
   if(!window.__lhGuest) return;
   var t = e.target;
   if(!t || !t.closest) return;
-  // Cho phÃ©p kÃ©o bong bÃ³ng Hubie (khÃ´ng pháº£i click)
+  // Cho phép kéo bong bóng Hubie (không phải click)
   var bubble = t.closest("#accessibilityButton");
   if(bubble){
     if(window.__lhBubbleDragged){
@@ -973,7 +973,7 @@ document.addEventListener("click", function(e){
   }
   var el = t.closest('.nav-link, .feature-card, .avatar-box, .user-right, #notifBellWrap, [onclick*="openFeedbackModal"]');
   if(!el) return;
-  // Link Home giá»¯ nguyÃªn hoáº¡t Ä‘á»™ng; Blog cho khÃ¡ch Ä‘á»c tá»± do (khÃ´ng cáº§n Ä‘Äƒng nháº­p)
+  // Link Home giữ nguyên hoạt động; Blog cho khách đọc tự do (không cần đăng nhập)
   if(el.classList && el.classList.contains("nav-link")){
     var gHref = el.getAttribute("href");
     if(gHref === "/index.html" || gHref === "pages/blog/blog.html") return;
@@ -990,7 +990,7 @@ function lockGuestClick(e){
   var el = t && t.closest ? t.closest("a[href]") : null;
   if (el && el.href) target = el.href;
 
-  // Card tÃ­nh nÄƒng trÃªn trang chá»§ má»Ÿ tab ná»™i bá»™ -> quay láº¡i Ä‘Ãºng tab sau login.
+  // Card tính năng trên trang chủ mở tab nội bộ -> quay lại đúng tab sau login.
   var card = t && t.closest ? t.closest(".feature-card[data-open]") : null;
   if (card) {
     var open = card.getAttribute("data-open");
@@ -1007,14 +1007,14 @@ function lockGuestClick(e){
   window.location.href = "pages/auth/login.html?redirect=" + encodeURIComponent(target);
 }
 
-// ====== Reset láº¡i cá» guest khi Ä‘Äƒng nháº­p (gá»i á»Ÿ onAuthChange user branch) ======
+// ====== Reset lại cờ guest khi đăng nhập (gọi ở onAuthChange user branch) ======
 function exitGuestMode(){
   if(!window.__lhGuest) return;
   window.__lhGuest = false;
   if(guestHeaderTimer){ clearInterval(guestHeaderTimer); guestHeaderTimer = null; }
   document.body.classList.remove("guest-mode");
   var avBox = document.querySelector(".avatar-box");
-  if(avBox) avBox.style.display = ""; // hiá»‡n láº¡i avatar khi Ä‘Ã£ Ä‘Äƒng nháº­p
+  if(avBox) avBox.style.display = ""; // hiện lại avatar khi đã đăng nhập
 }
 window.exitGuestMode = exitGuestMode;
 
@@ -1027,7 +1027,7 @@ let welcomeChannel = null;
 let appLoadingComplete = false;
 let welcomeShown = false;
 
-/* broadcast_welcome.items = máº£ng nhiá»u thÃ´ng bÃ¡o. Row cÅ© 1 popup váº«n Ä‘á»c Ä‘Æ°á»£c. */
+/* broadcast_welcome.items = mảng nhiều thông báo. Row cũ 1 popup vẫn đọc được. */
 function normalizeWelcomeRow(d){
   if(!d) return [];
   if(Array.isArray(d.items)){
@@ -1044,7 +1044,7 @@ function normalizeWelcomeRow(d){
   if(d.title || d.message){
     return [{
       id: "welcome-legacy",
-      title: String(d.title || "ThÃ´ng bÃ¡o"),
+      title: String(d.title || "Thông báo"),
       message: String(d.message || ""),
       imageUrl: "",
       active: d.active !== false,
@@ -1088,9 +1088,9 @@ function forceLogoutWithCountdown(message, title, redirectMs = 5000, icon, block
   let remaining = Math.ceil(redirectMs / 1000);
   let toast = null;
   if(window.lhToast){
-    toast = lhToast(`${message} Äang Ä‘Äƒng xuáº¥t sau ${remaining}s...`, {
+    toast = lhToast(`${message} Đang đăng xuất sau ${remaining}s...`, {
       type: "error",
-      title: title || "PhiÃªn Ä‘Äƒng nháº­p Ä‘Ã£ háº¿t hiá»‡u lá»±c",
+      title: title || "Phiên đăng nhập đã hết hiệu lực",
       durationMs: redirectMs,
       icon: icon || undefined
     });
@@ -1107,12 +1107,12 @@ function forceLogoutWithCountdown(message, title, redirectMs = 5000, icon, block
         window.location.href = "pages/auth/login.html?blocked=" + encodeURIComponent(String(blockCode || "1"));
       });
     } else if(toast){
-      toast.update(`${message} Äang Ä‘Äƒng xuáº¥t sau ${remaining}s...`);
+      toast.update(`${message} Đang đăng xuất sau ${remaining}s...`);
     }
   }, 1000);
 }
 
-async function forceLogoutNow(message, title = "PhiÃªn Ä‘Äƒng nháº­p Ä‘Ã£ háº¿t hiá»‡u lá»±c", icon, blockCode = "1"){
+async function forceLogoutNow(message, title = "Phiên đăng nhập đã hết hiệu lực", icon, blockCode = "1"){
   forceLogoutWithCountdown(message, title, 5000, icon, blockCode);
 }
 
@@ -1120,20 +1120,20 @@ async function startAccessGuards(user){
   stopAccessGuards();
   if(!user || !user.uid || !user.email) return;
 
-  // Whitelist guard: khÃ´ng cÃ³ realtime trÃªn access_list (RLS chá»‰ admin Ä‘á»c),
-  // nÃªn poll RPC is_email_allowed Ä‘á»‹nh ká»³ Ä‘á»ƒ phÃ¡t hiá»‡n bá»‹ gá»¡ quyá»n.
-  // NghÄ©a toggle (Ä‘Ã£ Ä‘áº£o): web Má»ž (enabled=true) -> ai cÅ©ng Ä‘Æ°á»£c; web ÄÃ“NG -> chá»‰ whitelist.
-  // Poll 5s Ä‘á»ƒ Ä‘Ã¡ ra NGAY khi web bá»‹ Ä‘Ã³ng / email bá»‹ gá»¡ quyá»n.
+  // Whitelist guard: không có realtime trên access_list (RLS chỉ admin đọc),
+  // nên poll RPC is_email_allowed định kỳ để phát hiện bị gỡ quyền.
+  // Nghĩa toggle (đã đảo): web MỞ (enabled=true) -> ai cũng được; web ĐÓNG -> chỉ whitelist.
+  // Poll 5s để đá ra NGAY khi web bị đóng / email bị gỡ quyền.
   try {
     accessGuardInterval = setInterval(async () => {
       if(authGuardTriggered) return;
-      if(document.hidden) return; // tab áº©n: bá» qua poll
+      if(document.hidden) return; // tab ẩn: bỏ qua poll
       const ok = await emailAllowed(user.email);
       if(!ok){
-        logAppError({ source: "index-guard", category: "whitelist", level: "warning", code: "WHITELIST_REVOKED", message: "User Ä‘ang dÃ¹ng web bá»‹ gá»¡ whitelist (phÃ¡t hiá»‡n qua poll 5s).", email: user.email, detail: { uid: user.uid } });
+        logAppError({ source: "index-guard", category: "whitelist", level: "warning", code: "WHITELIST_REVOKED", message: "User đang dùng web bị gỡ whitelist (phát hiện qua poll 5s).", email: user.email, detail: { uid: user.uid } });
         forceLogoutNow(
-          "Quyá»n truy cáº­p cá»§a báº¡n vá»«a bá»‹ thu há»“i. Vui lÃ²ng liÃªn há»‡ admin náº¿u cáº§n há»— trá»£.",
-          "ÄÃ£ bá»‹ gá»¡ whitelist",
+          "Quyền truy cập của bạn vừa bị thu hồi. Vui lòng liên hệ admin nếu cần hỗ trợ.",
+          "Đã bị gỡ whitelist",
           "fa-user-xmark",
           "whitelist"
         );
@@ -1141,17 +1141,17 @@ async function startAccessGuards(user){
     }, 30000);
   } catch (e) {}
 
-  // User guard: realtime theo dÃµi há»“ sÆ¡ cá»§a chÃ­nh user (disabled / bá»‹ xÃ³a).
+  // User guard: realtime theo dõi hồ sơ của chính user (disabled / bị xóa).
   try {
     userGuardChannel = supabase.channel("guard-user-" + user.uid)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "users", filter: "id=eq." + user.uid }, (payload) => {
         if(authGuardTriggered) return;
         const data = payload.new || {};
         if(data.disabled){
-          logAppError({ source: "index-guard", category: "disabled", level: "warning", code: "DISABLED", message: "User Ä‘ang dÃ¹ng web bá»‹ khÃ³a tÃ i khoáº£n (realtime).", email: user.email, detail: { uid: user.uid } });
+          logAppError({ source: "index-guard", category: "disabled", level: "warning", code: "DISABLED", message: "User đang dùng web bị khóa tài khoản (realtime).", email: user.email, detail: { uid: user.uid } });
           forceLogoutNow(
-            "TÃ i khoáº£n cá»§a báº¡n vá»«a bá»‹ vÃ´ hiá»‡u hÃ³a. Vui lÃ²ng liÃªn há»‡ admin.",
-            "TÃ i khoáº£n bá»‹ khÃ³a",
+            "Tài khoản của bạn vừa bị vô hiệu hóa. Vui lòng liên hệ admin.",
+            "Tài khoản bị khóa",
             "fa-user-lock",
             "disabled"
           );
@@ -1160,8 +1160,8 @@ async function startAccessGuards(user){
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "users", filter: "id=eq." + user.uid }, () => {
         if(authGuardTriggered) return;
         forceLogoutNow(
-          "Há»“ sÆ¡ ngÆ°á»i dÃ¹ng cá»§a báº¡n vá»«a bá»‹ xÃ³a khá»i há»‡ thá»‘ng.",
-          "Há»“ sÆ¡ Ä‘Ã£ bá»‹ xÃ³a",
+          "Hồ sơ người dùng của bạn vừa bị xóa khỏi hệ thống.",
+          "Hồ sơ đã bị xóa",
           "fa-user-xmark",
           "deleted"
         );
@@ -1169,7 +1169,7 @@ async function startAccessGuards(user){
       .subscribe();
   } catch (e) {}
 
-  // Broadcast guard: thÃ´ng bÃ¡o hiá»‡n táº¡i.
+  // Broadcast guard: thông báo hiện tại.
   try {
     broadcastGuardChannel = supabase.channel("guard-broadcast")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "broadcast_current" }, (payload) => {
@@ -1184,7 +1184,7 @@ async function startAccessGuards(user){
         const lastSeen = localStorage.getItem(seenKey);
         if(lastSeen === broadcastId) return;
 
-        const title = data.title ? `${data.title}` : "ThÃ´ng bÃ¡o";
+        const title = data.title ? `${data.title}` : "Thông báo";
         const safeMessage = String(data.message || "").trim();
         if(!safeMessage) return;
 
@@ -1206,7 +1206,7 @@ async function startAccessGuards(user){
 
   // (mailbox bell moved into header fetch callback above)
 
-  // Popup thÃ´ng bÃ¡o: máº£ng items (tÆ°Æ¡ng thÃ­ch row cÅ© 1 popup) + realtime khi admin sá»­a.
+  // Popup thông báo: mảng items (tương thích row cũ 1 popup) + realtime khi admin sửa.
   try {
     const { data: welcomeData } = await supabase
       .from("broadcast_welcome")
@@ -1235,8 +1235,8 @@ if(isPasswordRecovery(event)) return;
 
 if(user){
   exitGuestMode();
-  // LAZY LOAD: khÃ´ng náº¡p sáºµn iframe tab khi Ä‘Äƒng nháº­p.
-  // CÃ¡c tab chá»‰ Ä‘Æ°á»£c gÃ¡n src khi ngÆ°á»i dÃ¹ng thá»±c sá»± má»Ÿ (xem hÃ m show() trong script.js).
+  // LAZY LOAD: không nạp sẵn iframe tab khi đăng nhập.
+  // Các tab chỉ được gán src khi người dùng thực sự mở (xem hàm show() trong script.js).
   if (maintenanceState.initialized && maintenanceState.enabled) {
     applyMaintenanceUI();
     try { await finalizeOnlineSession(user.id); } catch (e) {}
@@ -1245,10 +1245,10 @@ if(user){
   }
 
   if (!await emailAllowed(user.email)) {
-    logAppError({ source: "index-guard", category: "whitelist", level: "warning", code: "NOT_ALLOWED", message: "User má»Ÿ web nhÆ°ng khÃ´ng náº±m trong whitelist hiá»‡n táº¡i.", email: user.email, detail: { uid: user.id } });
+    logAppError({ source: "index-guard", category: "whitelist", level: "warning", code: "NOT_ALLOWED", message: "User mở web nhưng không nằm trong whitelist hiện tại.", email: user.email, detail: { uid: user.id } });
     forceLogoutWithCountdown(
-      "TÃ i khoáº£n nÃ y khÃ´ng náº±m trong whitelist hiá»‡n táº¡i.",
-      "KhÃ´ng cÃ³ quyá»n truy cáº­p",
+      "Tài khoản này không nằm trong whitelist hiện tại.",
+      "Không có quyền truy cập",
       5000,
       "fa-user-xmark",
       "whitelist"
@@ -1260,7 +1260,7 @@ if(user){
   if (typeof window.loadMailbox === 'function') window.loadMailbox();
   refreshTickerForSession();
 
-  // âœ… Láº¤Y Dá»® LIá»†U USER Tá»ª SUPABASE (Ä‘á»ƒ cÃ³ tÃªn cho email/password user)
+  // ✅ LẤY DỮ LIỆU USER TỪ SUPABASE (để có tên cho email/password user)
   let userData = {
     uid: user.id,
     email: user.email,
@@ -1271,17 +1271,17 @@ if(user){
     const supabaseRow = await getUserRow(user.id);
     if (supabaseRow) {
       if (supabaseRow.disabled) {
-        logAppError({ source: "index-guard", category: "disabled", level: "warning", code: "DISABLED", message: "User bá»‹ khÃ³a tÃ i khoáº£n cá»‘ má»Ÿ web.", email: user.email, detail: { uid: user.id, name: supabaseRow.name || "" } });
+        logAppError({ source: "index-guard", category: "disabled", level: "warning", code: "DISABLED", message: "User bị khóa tài khoản cố mở web.", email: user.email, detail: { uid: user.id, name: supabaseRow.name || "" } });
         forceLogoutWithCountdown(
-          "TÃ i khoáº£n cá»§a báº¡n Ä‘ang bá»‹ vÃ´ hiá»‡u hÃ³a. Vui lÃ²ng liÃªn há»‡ admin.",
-          "TÃ i khoáº£n bá»‹ khÃ³a",
+          "Tài khoản của bạn đang bị vô hiệu hóa. Vui lòng liên hệ admin.",
+          "Tài khoản bị khóa",
           5000,
           "fa-user-lock",
           "disabled"
         );
         return;
       }
-      // Merge Supabase data (Æ°u tiÃªn name/photo/role tá»« báº£ng users)
+      // Merge Supabase data (ưu tiên name/photo/role từ bảng users)
       if (supabaseRow.name) {
         userData.displayName = supabaseRow.name;
       }
@@ -1293,19 +1293,19 @@ if(user){
       }
       userData.onlineStartTime = supabaseRow.online_start_time || 0;
       userData.onlineTimer = Number(supabaseRow.online_timer || 0);
-      // Ghi log khi há»‡ thá»‘ng tá»± reset thá»i gian online sang thÃ¡ng má»›i
+      // Ghi log khi hệ thống tự reset thời gian online sang tháng mới
       try {
         const currentPeriod = getPeriodKey();
         if (supabaseRow.online_week_key && supabaseRow.online_week_key !== currentPeriod) {
-          if (typeof logAppError === "function") logAppError({ source: "online-timer", category: "reset", level: "info", code: "AUTO_RESET_MONTH", message: "Tá»± reset thá»i gian online sang ká»³ " + currentPeriod + " (ká»³ cÅ©: " + supabaseRow.online_week_key + ")", email: user.email, detail: { uid: user.id } });
+          if (typeof logAppError === "function") logAppError({ source: "online-timer", category: "reset", level: "info", code: "AUTO_RESET_MONTH", message: "Tự reset thời gian online sang kỳ " + currentPeriod + " (kỳ cũ: " + supabaseRow.online_week_key + ")", email: user.email, detail: { uid: user.id } });
         }
       } catch (_) {}
     }
   } catch (e) {
-    console.log("KhÃ´ng thá»ƒ láº¥y dá»¯ liá»‡u Supabase:", e);
+    console.log("Không thể lấy dữ liệu Supabase:", e);
   }
 
-  // âœ… Gá»¬I USER SANG IFRAME TABS
+  // ✅ GỬI USER SANG IFRAME TABS
   function sendUserToAllFrames(){
     window.currentLearnHubUser = {
       uid: userData.uid,
@@ -1333,12 +1333,12 @@ if(user){
     displayName: userData.displayName
   };
 
-  // ðŸ†• [LearnHub Test] Náº¿u quizFrame Ä‘ang má»Ÿ sáºµn (trÆ°á»ng há»£p hiáº¿m), gá»­i luÃ´n
+  // 🆕 [LearnHub Test] Nếu quizFrame đang mở sẵn (trường hợp hiếm), gửi luôn
   if(typeof window.sendUserToQuizFrame === "function"){
     window.sendUserToQuizFrame();
   }
 
-  // âœ… UPDATE ONLINE STATUS â€” heartbeat qua RPC (server time, chá»‘ng gian láº­n giá»)
+  // ✅ UPDATE ONLINE STATUS — heartbeat qua RPC (server time, chống gian lận giờ)
   if(!activeInterval){
     activeInterval = setInterval(()=>{
       const u = currentSupabaseUser;
@@ -1349,36 +1349,36 @@ if(user){
       }, 30000);
   }
 
-  // âœ… MAILBOX â€” polling 30s (thay cho realtime channel Ä‘á»ƒ giáº£m WebSocket connections)
+  // ✅ MAILBOX — polling 30s (thay cho realtime channel để giảm WebSocket connections)
   if(!mailboxPollInterval && typeof window.loadMailbox === "function"){
     mailboxPollInterval = setInterval(()=>{
-      if(document.hidden) return; // tab áº©n: khÃ´ng gá»i Supabase
+      if(document.hidden) return; // tab ẩn: không gọi Supabase
       if(window.loadMailbox) window.loadMailbox();
     }, 30000);
   }
 
-  // âœ… ONLINE TIMER - begin phiÃªn (atomic trÃªn DB, chá»‘ng cá»™ng khoáº£ng offline / double-count)
+  // ✅ ONLINE TIMER - begin phiên (atomic trên DB, chống cộng khoảng offline / double-count)
   try {
     if(user.id){
       await beginOnlineSession(user.id);
     }
   } catch(e){}
 
-  // âœ… START LISTENER
+  // ✅ START LISTENER
   startListening();
   startAccessGuards({ uid: user.id, email: user.email });
 
-  // vÃ¬ bÃªn trong Ä‘Ã£ cÃ³:
+  // vì bên trong đã có:
 
   applyUserToUI(userData);
 
-  // âœ… WELCOME BACK POPUP â€” hiá»‡n 1 láº§n má»—i láº§n má»Ÿ trang
+  // ✅ WELCOME BACK POPUP — hiện 1 lần mỗi lần mở trang
   if (!welcomeShown) {
     welcomeShown = true;
-    const welcomeName = userData.displayName || "báº¡n";
+    const welcomeName = userData.displayName || "bạn";
     const rtSound = document.getElementById("realtimeSound");
     const canPlay = rtSound && !rtSound.muted && rtSound.volume > 0;
-    showAuthNotice(`Xin chÃ o ${welcomeName}`, "info", "ChÃ o má»«ng trá»Ÿ láº¡i!", 4000, canPlay ? "realtimeSound" : "", "fa-solid fa-hand lh-wave");
+    showAuthNotice(`Xin chào ${welcomeName}`, "info", "Chào mừng trở lại!", 4000, canPlay ? "realtimeSound" : "", "fa-solid fa-hand lh-wave");
   }
 
 } else {
@@ -1393,7 +1393,7 @@ if(user){
 
 
 
-// Xá»­ lÃ½ khi áº©n tab hoáº·c Ä‘Ã³ng trÃ¬nh duyá»‡t
+// Xử lý khi ẩn tab hoặc đóng trình duyệt
 const updateStatus = (isOnline) => {
 const user = currentSupabaseUser;
 if (user) {
@@ -1407,7 +1407,7 @@ if (user) {
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
-    // Tab áº©n: dá»«ng háº³n má»i poll Supabase (heartbeat + há»™p thÆ°), bÃ¡o offline.
+    // Tab ẩn: dừng hẳn mọi poll Supabase (heartbeat + hộp thư), báo offline.
     if(activeInterval){ clearInterval(activeInterval); activeInterval = null; }
     if(mailboxPollInterval){ clearInterval(mailboxPollInterval); mailboxPollInterval = null; }
     updateStatus(false);
@@ -1422,8 +1422,8 @@ document.addEventListener("visibilitychange", () => {
         }
     }, 30000);
     }
-    // Quay láº¡i tab: khá»Ÿi Ä‘á»™ng láº¡i poll há»™p thÆ° 30s + cáº­p nháº­t ngay 1 láº§n
-    // (khÃ´ng trÃ¹ng request nhá» dedupe trong loadMailbox).
+    // Quay lại tab: khởi động lại poll hộp thư 30s + cập nhật ngay 1 lần
+    // (không trùng request nhờ dedupe trong loadMailbox).
     if(currentSupabaseUser && typeof window.loadMailbox === "function"){
       if(!mailboxPollInterval){
         mailboxPollInterval = setInterval(()=>{
@@ -1436,8 +1436,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// pagehide: báº¯n khi Ä‘Ã³ng tab / rá»i trang â€” finalize ká»ƒ cáº£ khi visibilitychange bá»‹ bá» lá»¡.
-// RPC finalize idempotent nÃªn gá»i trÃ¹ng vá»›i visibilitychange váº«n an toÃ n.
+// pagehide: bắn khi đóng tab / rời trang — finalize kể cả khi visibilitychange bị bỏ lỡ.
+// RPC finalize idempotent nên gọi trùng với visibilitychange vẫn an toàn.
 window.addEventListener("pagehide", () => {
   if(activeInterval){ clearInterval(activeInterval); activeInterval = null; }
   if(mailboxPollInterval){ clearInterval(mailboxPollInterval); mailboxPollInterval = null; }
@@ -1473,8 +1473,8 @@ async function refreshOnlineList(){
   const list = document.getElementById("onlineList");
   if (!list) return;
 
-  // Heartbeat 30s -> cá»­a sá»• "Ä‘ang trá»±c tuyáº¿n" pháº£i rá»™ng hÆ¡n 2 nhá»‹p (65s)
-  // Ä‘á»ƒ user khÃ´ng nháº¥p nhÃ¡y offline giá»¯a 2 láº§n gá»­i.
+  // Heartbeat 30s -> cửa sổ "đang trực tuyến" phải rộng hơn 2 nhịp (65s)
+  // để user không nhấp nháy offline giữa 2 lần gửi.
   const ACTIVE_THRESHOLD = 65000;
   const thresholdTime = Date.now() - ACTIVE_THRESHOLD;
 
@@ -1491,7 +1491,7 @@ async function refreshOnlineList(){
       newIds.add(u.id);
     }
 
-    // XÃ³a user offline khá»i DOM + map
+    // Xóa user offline khỏi DOM + map
     for (const [uid, el] of onlineUsersMap) {
       if (!newIds.has(uid)) {
         el.remove();
@@ -1499,7 +1499,7 @@ async function refreshOnlineList(){
       }
     }
 
-    // ThÃªm user má»›i vÃ o DOM
+    // Thêm user mới vào DOM
     for (const u of (data || [])) {
       if (!onlineUsersMap.has(u.id)) {
         const el = buildOnlineUserRow(u);
@@ -1510,7 +1510,7 @@ async function refreshOnlineList(){
 
     const label = document.querySelector(".online-count-label");
     if (label) {
-      label.textContent = `Äang trá»±c tuyáº¿n (${newIds.size})`;
+      label.textContent = `Đang trực tuyến (${newIds.size})`;
     }
   } catch(e) {}
 }
@@ -1539,12 +1539,12 @@ function startListening(){
 window.logout = async function(){
 const user = currentSupabaseUser;
 
-// cáº­p nháº­t offline + lÆ°u timer (atomic trÃªn DB)
+// cập nhật offline + lưu timer (atomic trên DB)
 if(user){
   await finalizeOnlineSession(user.id);
 }
 
-// ðŸ”¥ Táº®T táº¥t cáº£ intervals & guards
+// 🔥 TẮT tất cả intervals & guards
 stopAccessGuards();
 if(activeInterval){
   clearInterval(activeInterval);
@@ -1563,7 +1563,7 @@ if(typeof authSlideTimer !== "undefined" && authSlideTimer){
   authSlideTimer = null;
 }
 
-// ðŸ”¥ táº¯t realtime listener
+// 🔥 tắt realtime listener
 if(usersChannel){
   supabase.removeChannel(usersChannel);
   usersChannel = null;
@@ -1574,12 +1574,12 @@ if(refreshOnlineListTimer){
 }
 onlineUsersMap.clear();
 
-// logout (tá»± nguyá»‡n) -> vá» trang chá»§ á»Ÿ tráº¡ng thÃ¡i khÃ¡ch
+// logout (tự nguyện) -> về trang chủ ở trạng thái khách
 supabase.auth.signOut().then(()=>{
-logAppError({ source: "index", category: "auth", level: "info", code: "LOGOUT_OK", message: "ÄÄƒng xuáº¥t thÃ nh cÃ´ng", email: (user && user.email) || "" });
+logAppError({ source: "index", category: "auth", level: "info", code: "LOGOUT_OK", message: "Đăng xuất thành công", email: (user && user.email) || "" });
 window.location.href = 'index.html?loggedout=1';
 }).catch((e)=>{
-logAppError({ source: "index", category: "auth", level: "error", code: "LOGOUT_FAIL", message: "ÄÄƒng xuáº¥t tháº¥t báº¡i: " + String((e && e.message) || e) });
+logAppError({ source: "index", category: "auth", level: "error", code: "LOGOUT_FAIL", message: "Đăng xuất thất bại: " + String((e && e.message) || e) });
 window.location.href = 'index.html?loggedout=1';
 });
 }
@@ -1598,9 +1598,9 @@ popup.style.display = "none";
   window.supabaseClient = supabase;
   window.getCurrentLearnHubUser = () => window.currentLearnHubUser || null;
 
-  // ðŸ†• [LearnHub Test - Giai Ä‘oáº¡n 1] Gá»­i thÃ´ng tin user sang iframe #quizFrame (features/filetest.html)
-  // - Chá»‰ gá»­i khi quizFrame Ä‘Ã£ load xong vÃ  Ä‘Ã£ cÃ³ user Ä‘Äƒng nháº­p (window.currentLearnHubUser).
-  // - ÄÆ°á»£c gá»i tá»« script.js má»—i khi iframe.onload báº¯n lÃªn (loadQuiz), nÃªn tá»± gá»­i láº¡i má»—i khi má»Ÿ/reload Ä‘á».
+  // 🆕 [LearnHub Test - Giai đoạn 1] Gửi thông tin user sang iframe #quizFrame (features/filetest.html)
+  // - Chỉ gửi khi quizFrame đã load xong và đã có user đăng nhập (window.currentLearnHubUser).
+  // - Được gọi từ script.js mỗi khi iframe.onload bắn lên (loadQuiz), nên tự gửi lại mỗi khi mở/reload đề.
   window.sendUserToQuizFrame = function(){
     const quizFrame = document.getElementById("quizFrame");
     const u = window.currentLearnHubUser;
@@ -1631,14 +1631,14 @@ popup.style.display = "none";
 
   if (u && u.uid && Number.isFinite(score)) {
     try {
-      // [Lá»‹ch sá»­ lÃ m bÃ i] lÆ°u snapshot Ä‘á» + bÃ i lÃ m (náº¿u iframe gá»­i kÃ¨m)
+      // [Lịch sử làm bài] lưu snapshot đề + bài làm (nếu iframe gửi kèm)
       if (event.data.attempt) {
         await insertTestAttempt(u.uid, { ...event.data.attempt, score });
       }
     } catch (e) {
-      console.log("KhÃ´ng thá»ƒ lÆ°u káº¿t quáº£ tá»« iframe:", e);
+      console.log("Không thể lưu kết quả từ iframe:", e);
       logAppError({ source: "index", category: "test", level: "error", code: "TEST_ATTEMPT_SAVE_FAIL",
-        message: "LÆ°u lá»‹ch sá»­ lÃ m bÃ i tháº¥t báº¡i: " + String((e && e.message) || e) });
+        message: "Lưu lịch sử làm bài thất bại: " + String((e && e.message) || e) });
     }
   }
 
@@ -1651,19 +1651,19 @@ window.addEventListener("message", (event) => {
   var fromPhongHoc = !!(phFrame && event.source === phFrame.contentWindow);
 
   if (event.data && event.data.type === "LOCK_PAGE_SCROLL") {
-    // PhÃ²ng Há»c: Ã©p khung vá» Ä‘Ãºng 1 mÃ n hÃ¬nh rá»“i táº¡m ngÆ°ng auto-height.
-    // Náº¿u váº«n Ä‘á»ƒ khung cao báº±ng ná»™i dung thÃ¬ .quiz-box {height:100vh} bÃªn trong bá»‹ phÃ¬nh
-    // theo khung -> bÃ i test khÃ´ng cÃ²n vÃ¹ng Ä‘á»ƒ cuá»™n (scroll "máº¥t" háº¿t).
+    // Phòng Học: ép khung về đúng 1 màn hình rồi tạm ngưng auto-height.
+    // Nếu vẫn để khung cao bằng nội dung thì .quiz-box {height:100vh} bên trong bị phình
+    // theo khung -> bài test không còn vùng để cuộn (scroll "mất" hết).
     if (fromPhongHoc) {
       window.__phScrollLocked = true;
       phFrame.style.height = window.innerHeight + "px";
-      // Giá»¯ nguyÃªn chiá»u cao khung chá»©a: khi iframe vÃ o TOÃ€N MÃ€N HÃŒNH nÃ³ thÃ nh position:fixed,
-      // rá»i khá»i luá»“ng trang -> trang co láº¡i vÃ  trÃ¬nh duyá»‡t tá»± káº¹p scroll vá» Ä‘áº§u trang.
+      // Giữ nguyên chiều cao khung chứa: khi iframe vào TOÀN MÀN HÌNH nó thành position:fixed,
+      // rời khỏi luồng trang -> trang co lại và trình duyệt tự kẹp scroll về đầu trang.
       if (phFrame.parentElement) phFrame.parentElement.style.minHeight = phFrame.style.height;
     }
-    // keepSticky: cÃ¡c tab cÃ³ header GHIM (tÃ i liá»‡u/forum/blog) chá»‰ khoÃ¡ á»Ÿ <html>. Náº¿u Ä‘áº·t
-    // overflow:hidden lÃªn <body> thÃ¬ <body> thÃ nh scroll container -> header sticky báº­t khá»i
-    // vá»‹ trÃ­ (giáº­t). PhÃ²ng há»c khÃ´ng cÃ³ header ghim nÃªn váº«n khoÃ¡ cáº£ hai nhÆ° cÅ©.
+    // keepSticky: các tab có header GHIM (tài liệu/forum/blog) chỉ khoá ở <html>. Nếu đặt
+    // overflow:hidden lên <body> thì <body> thành scroll container -> header sticky bật khỏi
+    // vị trí (giật). Phòng học không có header ghim nên vẫn khoá cả hai như cũ.
     if (event.data.keepSticky) {
       document.documentElement.style.overflow = 'hidden';
     } else {
@@ -1674,7 +1674,7 @@ window.addEventListener("message", (event) => {
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
     if (fromPhongHoc) {
-      // Má»Ÿ láº¡i auto-height vÃ  báº¯t PhÃ²ng Há»c Ä‘o láº¡i chiá»u cao danh sÃ¡ch mÃ´n.
+      // Mở lại auto-height và bắt Phòng Học đo lại chiều cao danh sách môn.
       window.__phScrollLocked = false;
       phFrame.style.height = window.innerHeight + "px";
       if (phFrame.parentElement) phFrame.parentElement.style.minHeight = "";
@@ -1689,12 +1689,12 @@ window.addEventListener("message", (event) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
-/* Fix: khi iframe con (video / bÃ i test) vÃ o rá»“i thoÃ¡t TOÃ€N MÃ€N HÃŒNH, trÃ¬nh duyá»‡t cÃ³
-   thá»ƒ tá»± cuá»™n web chÃ­nh vá» Ä‘áº§u trang. LÆ°u vá»‹ trÃ­ cuá»™n lÃºc vÃ o fullscreen vÃ  khÃ´i phá»¥c
-   láº¡i ngay khi thoÃ¡t Ä‘á»ƒ ná»™i dung khÃ´ng bá»‹ "nháº£y" lÃªn trÃªn cÃ¹ng. */
+/* Fix: khi iframe con (video / bài test) vào rồi thoát TOÀN MÀN HÌNH, trình duyệt có
+   thể tự cuộn web chính về đầu trang. Lưu vị trí cuộn lúc vào fullscreen và khôi phục
+   lại ngay khi thoát để nội dung không bị "nhảy" lên trên cùng. */
 (function () {
-  // Vá»‹ trÃ­ cuá»™n "an toÃ n" = giÃ¡ trá»‹ cuá»‘i cÃ¹ng khi KHÃ”NG á»Ÿ fullscreen. KhÃ´ng thá»ƒ lÆ°u lÃºc
-  // fullscreenchange vÃ¬ lÃºc Ä‘Ã³ trang Ä‘Ã£ bá»‹ co láº¡i vÃ  scroll Ä‘Ã£ bá»‹ káº¹p vá» Ä‘áº§u.
+  // Vị trí cuộn "an toàn" = giá trị cuối cùng khi KHÔNG ở fullscreen. Không thể lưu lúc
+  // fullscreenchange vì lúc đó trang đã bị co lại và scroll đã bị kẹp về đầu.
   var lhLastY = window.scrollY || 0;
   var lhWasFs = false;
   function lhFsElement() {
@@ -1732,7 +1732,7 @@ window.addEventListener("message", async (event) => {
 </script>
 <div id="lh-footer-placeholder"></div>
 <script>
-// Hiá»‡n toast "ÄÄƒng xuáº¥t thÃ nh cÃ´ng" khi quay vá» trang chá»§ á»Ÿ tráº¡ng thÃ¡i khÃ¡ch
+// Hiện toast "Đăng xuất thành công" khi quay về trang chủ ở trạng thái khách
 (function(){
   try {
     var params = new URLSearchParams(window.location.search);
@@ -1740,7 +1740,7 @@ window.addEventListener("message", async (event) => {
       window.history.replaceState(null, "", window.location.pathname);
       setTimeout(function(){
         if(window.lhToast){
-          window.lhToast("Báº¡n Ä‘Ã£ Ä‘Äƒng xuáº¥t. Háº¹n gáº·p láº¡i!", { type: "success", title: "ThÃ nh cÃ´ng", icon: "fa-right-from-bracket", sound: "thongbao" });
+          window.lhToast("Bạn đã đăng xuất. Hẹn gặp lại!", { type: "success", title: "Thành công", icon: "fa-right-from-bracket", sound: "thongbao" });
         }
       }, 600);
     }
@@ -1755,63 +1755,63 @@ window.addEventListener("message", async (event) => {
         <img src="/assets/images/favicon.png" alt="LearnHub Logo" width="44" height="44" loading="lazy" decoding="async">
         <h3>LearnHub Platform</h3>
       </div>
-      <p>Ná»n táº£ng há»c táº­p trá»±c tuyáº¿n Ä‘á»™t phÃ¡, Ä‘á»“ng hÃ nh cÃ¹ng há»c sinh vÃ  sinh viÃªn trÃªn con Ä‘Æ°á»ng chinh phá»¥c tri thá»©c.</p>
+      <p>Nền tảng học tập trực tuyến đột phá, đồng hành cùng học sinh và sinh viên trên con đường chinh phục tri thức.</p>
     </div>
 
     <div class="lh-footer-col">
-      <h4>Káº¿t ná»‘i</h4>
+      <h4>Kết nối</h4>
       <div class="lh-social-icons">
         <a href="https://www.facebook.com/learnhubpf" class="fb" target="_blank" rel="noopener" title="Facebook Fanpage"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="https://zalo.me/0335925257" class="zl" target="_blank" rel="noopener" title="Zalo há»— trá»£"><span class="zl-z">Z</span></a>
-        <a href="https://www.youtube.com" class="yt" target="_blank" rel="noopener" title="KÃªnh Youtube"><i class="fa-brands fa-youtube"></i></a>
-        <a href="https://www.tiktok.com" class="tk" target="_blank" rel="noopener" title="KÃªnh TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://zalo.me/0335925257" class="zl" target="_blank" rel="noopener" title="Zalo hỗ trợ"><span class="zl-z">Z</span></a>
+        <a href="https://www.youtube.com" class="yt" target="_blank" rel="noopener" title="Kênh Youtube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://www.tiktok.com" class="tk" target="_blank" rel="noopener" title="Kênh TikTok"><i class="fa-brands fa-tiktok"></i></a>
       </div>
     </div>
 
     <div class="lh-footer-col">
-      <h4>Há»— trá»£</h4>
+      <h4>Hỗ trợ</h4>
       <ul class="lh-footer-links">
-        <li><a href="/pages/legal_info/faq.html">Trung tÃ¢m trá»£ giÃºp</a></li>
-        <li><button type="button" onclick="openFeedbackModal()">GÃ³p Ã½ Ã½ kiáº¿n</button></li>
+        <li><a href="/pages/legal_info/faq.html">Trung tâm trợ giúp</a></li>
+        <li><button type="button" onclick="openFeedbackModal()">Góp ý ý kiến</button></li>
       </ul>
     </div>
 
     <div class="lh-footer-col">
-      <h4>LiÃªn há»‡</h4>
+      <h4>Liên hệ</h4>
       <ul class="lh-footer-links lh-contact-info">
         <li><strong>Email:</strong> learnhubplatform@gmail.com</li>
         <li><strong>Hotline:</strong> 0335 925 257 (8h00 - 21h00)</li>
-        <li><strong>Äá»‹a chá»‰:</strong> XÃ£ TÃ¢n Há»“ng, Äá»“ng ThÃ¡p, Viá»‡t Nam</li>
+        <li><strong>Địa chỉ:</strong> Xã Tân Hồng, Đồng Tháp, Việt Nam</li>
       </ul>
     </div>
 
   </div>
 
   <div class="lh-footer-bottom">
-    <span>Â© 2026 LearnHub Platform. Táº¥t cáº£ quyá»n Ä‘Æ°á»£c báº£o lÆ°u.</span>
+    <span>© 2026 LearnHub Platform. Tất cả quyền được bảo lưu.</span>
     <div class="lh-footer-bottom-links">
-      <a href="/pages/legal_info/dieu-khoan.html">Äiá»u khoáº£n sá»­ dá»¥ng</a>
-      <a href="/pages/legal_info/chinh-sach-bao-mat.html">ChÃ­nh sÃ¡ch báº£o máº­t</a>
-      <button type="button" class="lh-version-btn" title="Xem thÃ´ng tin phiÃªn báº£n" onclick="document.getElementById('lh-version-popup').classList.add('lh-version-show')">PhiÃªn báº£n v1.26.8.2</button>
+      <a href="/pages/legal_info/dieu-khoan.html">Điều khoản sử dụng</a>
+      <a href="/pages/legal_info/chinh-sach-bao-mat.html">Chính sách bảo mật</a>
+      <button type="button" class="lh-version-btn" title="Xem thông tin phiên bản" onclick="document.getElementById('lh-version-popup').classList.add('lh-version-show')">Phiên bản v1.26.8.2</button>
     </div>
   </div>
 </footer>
 
-<!-- POPUP THÃ”NG TIN PHIÃŠN Báº¢N -->
-<div class="lh-version-popup" id="lh-version-popup" role="dialog" aria-modal="true" aria-label="ThÃ´ng tin phiÃªn báº£n" onclick="if(event.target===this)this.classList.remove('lh-version-show')">
+<!-- POPUP THÔNG TIN PHIÊN BẢN -->
+<div class="lh-version-popup" id="lh-version-popup" role="dialog" aria-modal="true" aria-label="Thông tin phiên bản" onclick="if(event.target===this)this.classList.remove('lh-version-show')">
   <div class="lh-version-card">
-    <button type="button" class="lh-version-close" aria-label="ÄÃ³ng" onclick="document.getElementById('lh-version-popup').classList.remove('lh-version-show')">&times;</button>
+    <button type="button" class="lh-version-close" aria-label="Đóng" onclick="document.getElementById('lh-version-popup').classList.remove('lh-version-show')">&times;</button>
     <img class="lh-version-logo" src="/assets/images/newlogo.png" alt="LearnHub" width="52" height="52" loading="lazy" decoding="async">
     <p class="lh-version-name">LearnHub Platform</p>
     <div class="lh-version-badge"><i class="fa-solid fa-code-branch"></i> v1.26.8.2</div>
-    <div class="lh-version-date"><i class="fa-regular fa-calendar-check"></i> Cáº­p nháº­t ngÃ y 21/08/2026</div>
-    <p class="lh-version-note">Báº¡n Ä‘ang sá»­ dá»¥ng phiÃªn báº£n má»›i nháº¥t cá»§a LearnHub Platform.</p>
+    <div class="lh-version-date"><i class="fa-regular fa-calendar-check"></i> Cập nhật ngày 21/08/2026</div>
+    <p class="lh-version-note">Bạn đang sử dụng phiên bản mới nhất của LearnHub Platform.</p>
   </div>
 </div>
 <div id="lh-feedback-overlay" class="lh-popup-overlay" onclick="closeFeedbackModalByOverlay(event)">
   <div class="lh-popup-content">
-    <button class="lh-popup-close" onclick="closeFeedbackModal()" title="ÄÃ³ng">&times;</button>
-    <iframe id="lhFeedbackFrame" data-src="pages/legal_info/gop-y.html" title="GÃ³p Ã½" class="lh-popup-iframe"></iframe>
+    <button class="lh-popup-close" onclick="closeFeedbackModal()" title="Đóng">&times;</button>
+    <iframe id="lhFeedbackFrame" data-src="pages/legal_info/gop-y.html" title="Góp ý" class="lh-popup-iframe"></iframe>
   </div>
 </div>
 
@@ -1821,19 +1821,19 @@ window.addEventListener("message", async (event) => {
   <div class="cc-shell">
     <nav class="cc-rail" id="ccRail">
       <span class="cc-pill" id="ccPill"></span>
-      <button class="cc-nav cc-active" type="button" data-tab="home" data-tooltip="Trang chá»§" aria-label="Trang chá»§"><span class="cc-ico"><i class="fa-solid fa-house"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="profile" data-tooltip="Há»“ sÆ¡" aria-label="Há»“ sÆ¡"><span class="cc-ico"><i class="fa-solid fa-user"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="appearance" data-tooltip="Giao diá»‡n" aria-label="Giao diá»‡n"><span class="cc-ico"><i class="fa-solid fa-palette"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="qr" data-tooltip="Táº¡o mÃ£ QR" aria-label="Táº¡o mÃ£ QR"><span class="cc-ico"><i class="fa-solid fa-qrcode"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="music" data-tooltip="Ã‚m nháº¡c" aria-label="Ã‚m nháº¡c"><span class="cc-ico"><i class="fa-solid fa-music"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="install" data-tooltip="CÃ i á»©ng dá»¥ng" aria-label="CÃ i á»©ng dá»¥ng" id="ccNavInstall" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-download"></i></span></button>
+      <button class="cc-nav cc-active" type="button" data-tab="home" data-tooltip="Trang chủ" aria-label="Trang chủ"><span class="cc-ico"><i class="fa-solid fa-house"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="profile" data-tooltip="Hồ sơ" aria-label="Hồ sơ"><span class="cc-ico"><i class="fa-solid fa-user"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="appearance" data-tooltip="Giao diện" aria-label="Giao diện"><span class="cc-ico"><i class="fa-solid fa-palette"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="qr" data-tooltip="Tạo mã QR" aria-label="Tạo mã QR"><span class="cc-ico"><i class="fa-solid fa-qrcode"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="music" data-tooltip="Âm nhạc" aria-label="Âm nhạc"><span class="cc-ico"><i class="fa-solid fa-music"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="install" data-tooltip="Cài ứng dụng" aria-label="Cài ứng dụng" id="ccNavInstall" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-download"></i></span></button>
       <button class="cc-nav" type="button" data-tab="admin" data-tooltip="Administrator" aria-label="Administrator" id="ccNavAdmin"><span class="cc-ico"><i class="fa-solid fa-shield-halved"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="teacher" data-tooltip="GiÃ¡o viÃªn" aria-label="GiÃ¡o viÃªn" id="ccNavTeacher" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-chalkboard-user"></i></span></button>
-      <button class="cc-nav cc-nav-logout" type="button" data-tab="logout" data-tooltip="ÄÄƒng xuáº¥t" aria-label="ÄÄƒng xuáº¥t"><span class="cc-ico"><i class="fa-solid fa-right-from-bracket"></i></span></button>
+      <button class="cc-nav" type="button" data-tab="teacher" data-tooltip="Giáo viên" aria-label="Giáo viên" id="ccNavTeacher" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-chalkboard-user"></i></span></button>
+      <button class="cc-nav cc-nav-logout" type="button" data-tab="logout" data-tooltip="Đăng xuất" aria-label="Đăng xuất"><span class="cc-ico"><i class="fa-solid fa-right-from-bracket"></i></span></button>
     </nav>
 
     <section class="cc-body" id="ccBody">
-      <button class="cc-close" type="button" onclick="toggleUserPopup()" aria-label="ÄÃ³ng">âœ•</button>
+      <button class="cc-close" type="button" onclick="toggleUserPopup()" aria-label="Đóng">✕</button>
 
       <div class="cc-pane cc-pane-active" data-pane="home">
         <div class="cc-home-top">
@@ -1849,55 +1849,55 @@ window.addEventListener("message", async (event) => {
         <p id="popupEmail" class="cc-email"></p>
         <p id="popupQuote" class="cc-quote"></p>
         <div class="cc-card cc-online">
-          <div class="cc-online-label"><span class="online-count-label">Äang trá»±c tuyáº¿n (0)</span></div>
+          <div class="cc-online-label"><span class="online-count-label">Đang trực tuyến (0)</span></div>
           <div id="onlineList" class="cc-online-list"></div>
         </div>
         <div class="cc-version" id="ccVersionText"></div>
       </div>
 
       <div class="cc-pane" data-pane="appearance">
-        <div class="cc-section-title">Giao diá»‡n</div>
+        <div class="cc-section-title">Giao diện</div>
         <label class="cc-row">
           <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-moon" style="color:#6366f1"></i></span> Cháº¿ Ä‘á»™ tá»‘i</span>
-            <span class="cc-row-desc">Giao diá»‡n tá»‘i, dá»‹u máº¯t khi há»c vÃ o ban Ä‘Ãªm.</span>
+            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-moon" style="color:#6366f1"></i></span> Chế độ tối</span>
+            <span class="cc-row-desc">Giao diện tối, dịu mắt khi học vào ban đêm.</span>
           </span>
           <span class="cc-switch"><input type="checkbox" id="darkModeToggle"><span class="cc-thumb"></span></span>
         </label>
         <label class="cc-row">
           <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i></span> Hiá»‡u á»©ng kÃ­nh má»</span>
-            <span class="cc-row-desc">LÃ m má» ná»n phÃ­a sau cÃ¡c há»™p thoáº¡i.</span>
+            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i></span> Hiệu ứng kính mờ</span>
+            <span class="cc-row-desc">Làm mờ nền phía sau các hộp thoại.</span>
           </span>
           <span class="cc-switch"><input type="checkbox" id="ccGlassToggle"><span class="cc-thumb"></span></span>
         </label>
         <label class="cc-row">
           <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-compress" style="color:#0d9488"></i></span> Giáº£m chuyá»ƒn Ä‘á»™ng</span>
-            <span class="cc-row-desc">GiÃºp mÆ°á»£t hÆ¡n (tá»± báº­t trÃªn Ä‘iá»‡n thoáº¡i).</span>
+            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-compress" style="color:#0d9488"></i></span> Giảm chuyển động</span>
+            <span class="cc-row-desc">Giúp mượt hơn (tự bật trên điện thoại).</span>
           </span>
           <span class="cc-switch"><input type="checkbox" id="ccReduceToggle"><span class="cc-thumb"></span></span>
         </label>
       </div>
 
       <div class="cc-pane" data-pane="music">
-        <div class="cc-section-title">Ã‚m nháº¡c</div>
+        <div class="cc-section-title">Âm nhạc</div>
         <div class="cc-track-list" id="ccTrackList"></div>
         <div class="cc-player">
           <div class="cc-player-top">
             <span class="cc-now-icon" id="ccNowIcon"><i class="fa-solid fa-headphones" style="color:#f43f5e"></i></span>
             <div style="min-width:0;">
               <div class="cc-now-title" id="ccNowTitle">Lofi Beats</div>
-              <div class="cc-now-sub" id="ccNowSub">Radio 24/7 Â· Chillhop</div>
+              <div class="cc-now-sub" id="ccNowSub">Radio 24/7 · Chillhop</div>
             </div>
           </div>
           <div class="cc-progress" id="ccProgress"><div class="cc-progress-fill" id="ccProgressFill"></div></div>
           <div class="cc-progress-times"><span id="ccCurTime">00:00</span><span id="ccDurTime">--:--</span></div>
           <div class="cc-player-controls">
             <div class="cc-player-btns">
-              <button class="cc-pb" id="ccPrevBtn" type="button" aria-label="BÃ i trÆ°á»›c"><i class="fa-solid fa-backward-step"></i></button>
-              <button class="cc-pb cc-pb-main" id="ccPlayBtn" type="button" aria-label="PhÃ¡t / Táº¡m dá»«ng"><i class="fa-solid fa-play"></i></button>
-              <button class="cc-pb" id="ccNextBtn" type="button" aria-label="BÃ i káº¿ tiáº¿p"><i class="fa-solid fa-forward-step"></i></button>
+              <button class="cc-pb" id="ccPrevBtn" type="button" aria-label="Bài trước"><i class="fa-solid fa-backward-step"></i></button>
+              <button class="cc-pb cc-pb-main" id="ccPlayBtn" type="button" aria-label="Phát / Tạm dừng"><i class="fa-solid fa-play"></i></button>
+              <button class="cc-pb" id="ccNextBtn" type="button" aria-label="Bài kế tiếp"><i class="fa-solid fa-forward-step"></i></button>
             </div>
             <div class="cc-volume">
               <i class="fa-solid fa-volume-high" id="ccVolumeIcon" style="font-size:12px;color:var(--text-sub);flex-shrink:0;transition:color 0.2s;"></i>
@@ -1908,10 +1908,10 @@ window.addEventListener("message", async (event) => {
         </div>
         <div class="cc-custom-url">
           <div class="cc-custom-wrap">
-            <input class="cc-custom-input" id="ccCustomUrl" type="text" placeholder="DÃ¡n link YouTube hoáº·c link nháº¡c..." autocomplete="off">
-            <button class="cc-custom-clear" id="ccCustomClear" type="button" title="XoÃ¡ link" aria-label="XoÃ¡ link"><i class="fa-solid fa-xmark"></i></button>
+            <input class="cc-custom-input" id="ccCustomUrl" type="text" placeholder="Dán link YouTube hoặc link nhạc..." autocomplete="off">
+            <button class="cc-custom-clear" id="ccCustomClear" type="button" title="Xoá link" aria-label="Xoá link"><i class="fa-solid fa-xmark"></i></button>
           </div>
-          <button class="cc-custom-play" id="ccCustomPlay" type="button">PhÃ¡t</button>
+          <button class="cc-custom-play" id="ccCustomPlay" type="button">Phát</button>
         </div>
         <div id="ccYtPlayer" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;"></div>
         <audio id="ccCustomAudio" preload="none"></audio>
@@ -1922,27 +1922,27 @@ window.addEventListener("message", async (event) => {
 </div>
 
 <div id="lh-qr-overlay" class="lh-qr-overlay" onclick="closeQrModalByOverlay(event)" aria-hidden="true">
-  <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Táº¡o mÃ£ QR">
-    <button class="lh-qr-close" type="button" onclick="closeQrModal()" aria-label="ÄÃ³ng">&times;</button>
-    <iframe id="lhQrFrame" data-src="/pages/features/qr-code.html" title="Táº¡o mÃ£ QR"></iframe>
+  <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Tạo mã QR">
+    <button class="lh-qr-close" type="button" onclick="closeQrModal()" aria-label="Đóng">&times;</button>
+    <iframe id="lhQrFrame" data-src="/pages/features/qr-code.html" title="Tạo mã QR"></iframe>
   </div>
 </div>
 
 <div id="lh-lb-overlay" class="lh-qr-overlay" onclick="closeLeaderboardByOverlay(event)" aria-hidden="true">
-  <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Báº£ng xáº¿p háº¡ng">
-    <button class="lh-qr-close" type="button" onclick="closeLeaderboard()" aria-label="ÄÃ³ng">&times;</button>
-    <iframe id="lhLbFrame" data-src="/pages/features/leaderboard.html" title="Báº£ng xáº¿p háº¡ng"></iframe>
+  <div class="lh-qr-dialog" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng">
+    <button class="lh-qr-close" type="button" onclick="closeLeaderboard()" aria-label="Đóng">&times;</button>
+    <iframe id="lhLbFrame" data-src="/pages/features/leaderboard.html" title="Bảng xếp hạng"></iframe>
   </div>
 </div>
 
 <div id="ccLogoutOverlay" class="cc-logout-overlay">
   <div class="cc-logout-card">
     <div class="cc-logout-icon"><i class="fa-solid fa-right-from-bracket" style="color:#ef4444;"></i></div>
-    <div class="cc-logout-title">ÄÄƒng xuáº¥t</div>
-    <p class="cc-logout-msg">Náº¿u cháº¯c cháº¯n muá»‘n Ä‘Äƒng xuáº¥t, nháº¥n nÃºt bÃªn dÆ°á»›i nhÃ©!</p>
+    <div class="cc-logout-title">Đăng xuất</div>
+    <p class="cc-logout-msg">Nếu chắc chắn muốn đăng xuất, nhấn nút bên dưới nhé!</p>
     <div class="cc-logout-btns">
-      <button class="cc-btn-ghost" id="ccLogoutCancel" type="button">Huá»·</button>
-      <button class="cc-btn-danger" id="ccLogoutOk" type="button">ÄÄƒng xuáº¥t</button>
+      <button class="cc-btn-ghost" id="ccLogoutCancel" type="button">Huỷ</button>
+      <button class="cc-btn-danger" id="ccLogoutOk" type="button">Đăng xuất</button>
     </div>
   </div>
 </div>
@@ -1972,7 +1972,7 @@ window.addEventListener("message", async (event) => {
     z-index: 9999;
     background: white;
     overflow: hidden;
-" title="Trá»£ lÃ½ Hubie AI" loading="lazy"></iframe>
+" title="Trợ lý Hubie AI" loading="lazy"></iframe>
 
 <style>
     @media (max-width: 768px) {
@@ -1980,7 +1980,7 @@ window.addEventListener("message", async (event) => {
         #accessibilityButton img { width: 52px !important; height: 52px !important; }
     }
 </style>
-<!-- NÃšT HUBIE (1 bong bÃ³ng duy nháº¥t) -->
+<!-- NÚT HUBIE (1 bong bóng duy nhất) -->
 <div id="accessibilityButton" style="
   position: fixed;
   width: 68px;
@@ -2009,12 +2009,12 @@ window.addEventListener("message", async (event) => {
 <div id="schedule-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2000] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300">
     <div class="bg-white rounded-2xl w-full max-w-7xl mx-4 shadow-2xl transform scale-95 transition-transform duration-300 relative border border-gray-100 flex flex-col" style="height:60vh">
         <div class="flex items-center justify-end px-3 py-2 border-b border-gray-100">
-            <button onclick="closeScheduleModal()" class="text-gray-400 hover:text-gray-600 transition-colors" aria-label="ÄÃ³ng">
+            <button onclick="closeScheduleModal()" class="text-gray-400 hover:text-gray-600 transition-colors" aria-label="Đóng">
                 <i class="fas fa-times text-base"></i>
             </button>
         </div>
         <div class="flex-1 overflow-hidden">
-            <iframe id="schedule-full-frame" title="Lá»‹ch há»c" class="w-full h-full border-0 no-scrollbar" style="width:100%;height:100%;"></iframe>
+            <iframe id="schedule-full-frame" title="Lịch học" class="w-full h-full border-0 no-scrollbar" style="width:100%;height:100%;"></iframe>
         </div>
     </div>
 </div>
@@ -2043,7 +2043,7 @@ window.addEventListener("message", async (event) => {
 </script>
 
 <script>
-// ==================== HIá»†U á»¨NG REVEAL KHI CUá»˜N (tá»‘i Æ°u hiá»‡u nÄƒng mobile) ====================
+// ==================== HIỆU ỨNG REVEAL KHI CUỘN (tối ưu hiệu năng mobile) ====================
 (function () {
   var items = document.querySelectorAll('.reveal-item');
   if (!items.length) return;
@@ -2069,7 +2069,7 @@ window.addEventListener("message", async (event) => {
 </script>
 
 <script>
-// ==================== CAROUSEL TÃNH NÄ‚NG Ná»”I Báº¬T (tá»± Ä‘á»™ng phÃ³ng to tá»«ng card, mÃ u ná»•i quanh card active) ====================
+// ==================== CAROUSEL TÍNH NĂNG NỔI BẬT (tự động phóng to từng card, màu nổi quanh card active) ====================
 (function () {
   var section = document.getElementById('featuredFeatures');
   var grid = section ? section.querySelector('.feature-grid') : null;
@@ -2079,7 +2079,7 @@ window.addEventListener("message", async (event) => {
 
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Táº¡o dáº¥u cháº¥m Ä‘iá»u hÆ°á»›ng (dot indicator)
+  // Tạo dấu chấm điều hướng (dot indicator)
   var dotsWrap = document.createElement('div');
   dotsWrap.className = 'feature-dots';
   for (var d = 0; d < cards.length; d++) {
@@ -2087,7 +2087,7 @@ window.addEventListener("message", async (event) => {
       var dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'dot';
-      dot.setAttribute('aria-label', 'Trang tÃ­nh nÄƒng ' + (idx + 1));
+      dot.setAttribute('aria-label', 'Trang tính năng ' + (idx + 1));
       dot.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
       dot.addEventListener('click', function () { setActive(idx); start(); });
       dotsWrap.appendChild(dot);
@@ -2160,8 +2160,8 @@ window.addEventListener("message", async (event) => {
 <script src="scripts/core/app-loader.js?v=2" defer></script>
 <script src="scripts/core/script.js?v=5" defer></script>
 <script>
-/* PWA: Ä‘Äƒng kÃ½ service worker (bá» qua im láº·ng náº¿u mÃ´i trÆ°á»ng khÃ´ng há»— trá»£) */
-/* Localhost: khÃ´ng dÃ¹ng SW + dá»n cache cÅ© Ä‘á»ƒ trÃ¡nh nháº£y trang lÃºc test báº£o trÃ¬ */
+/* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */
+/* Localhost: không dùng SW + dọn cache cũ để tránh nhảy trang lúc test bảo trì */
 if ("serviceWorker" in navigator) {
   var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
   window.addEventListener("load", function () {
@@ -2183,10 +2183,10 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script>
-  // Nháº­n tin nháº¯n tá»« iframe Ä‘á»ƒ cáº­p nháº­t title trang chÃ­nh + tá»± co giÃ£n khung PhÃ²ng Há»c
+  // Nhận tin nhắn từ iframe để cập nhật title trang chính + tự co giãn khung Phòng Học
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'PHONGHOC_HEIGHT') {
-      // Äang má»Ÿ bÃ i test/video thÃ¬ bá» qua: khung Ä‘Ã£ bá»‹ Ã©p vá» 1 mÃ n hÃ¬nh Ä‘á»ƒ giá»¯ scroll bÃªn trong.
+      // Đang mở bài test/video thì bỏ qua: khung đã bị ép về 1 màn hình để giữ scroll bên trong.
       if (window.__phScrollLocked) return;
       var phFrame = document.getElementById('phongHocFrame');
       if (!phFrame || (event.source && phFrame.contentWindow && event.source !== phFrame.contentWindow)) return;
@@ -2204,7 +2204,7 @@ if ("serviceWorker" in navigator) {
       let title = event.data.title || "LearnHub Platform";
       document.title = title;
     } else if (event.data && event.data.type === 'phonghoc-title') {
-      document.title = event.data.title || "PhÃ²ng Há»c - LearnHub Platform";
+      document.title = event.data.title || "Phòng Học - LearnHub Platform";
     }
   });
 </script>

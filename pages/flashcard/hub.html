@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -473,7 +473,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ===== SKELETON LOADING (cho lÆ°á»›i tháº» chá»§ Ä‘á», trÃ¡nh giáº­t khi dá»±ng DOM náº·ng) ===== */
+    /* ===== SKELETON LOADING (cho lưới thẻ chủ đề, tránh giật khi dựng DOM nặng) ===== */
     .skel-bar {
       background: linear-gradient(90deg, #e2e9f5 25%, #f2f6fc 37%, #e2e9f5 63%);
       background-size: 400% 100%;
@@ -656,7 +656,7 @@
         font-size: 12px;
       }
     }
-    /* ===== NÃšT SHARE (cáº¡nh nÃºt VÃ o há»c) + MODAL CHIA Sáºº ===== */
+    /* ===== NÚT SHARE (cạnh nút Vào học) + MODAL CHIA SẺ ===== */
     .card-actions {
       display: flex;
       align-items: center;
@@ -858,7 +858,7 @@
     }
 
     /* ===== DARK MODE ===== */
-    /* Pháº§n lá»›n Ä‘Ã£ cÃ³ trong global.css (body.dark-mode) â€” bá»• sung riÃªng cho popup chia sáº» */
+    /* Phần lớn đã có trong global.css (body.dark-mode) — bổ sung riêng cho popup chia sẻ */
     body.dark-mode .share-box {
       background: var(--card, #1e293b);
       border-color: var(--border-strong, #334155);
@@ -872,7 +872,7 @@
       border-color: var(--border-strong, #334155);
     }
     body.dark-mode .share-link-row input:focus { background: var(--input-bg, #0f172a); }
-    /* Khung QR giá»¯ ná»n tráº¯ng Ä‘á»ƒ quÃ©t Ä‘Æ°á»£c, chá»‰ Ä‘á»•i viá»n */
+    /* Khung QR giữ nền trắng để quét được, chỉ đổi viền */
     body.dark-mode .share-qr { border-color: rgba(148, 163, 184, 0.35); }
     body.dark-mode .share-qr-hint { color: var(--text-faint, #64748b); }
 
@@ -881,10 +881,10 @@
 <script src="../../scripts/core/toast.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script>
-  // Äáº£m báº£o title Ä‘Ãºng khi page load (trÃ¡nh conflict JS)
+  // Đảm bảo title đúng khi page load (tránh conflict JS)
   document.title = "FlashCard - LearnHub Platform";
 
-  // Deep link: náº¿u má»Ÿ hub kÃ¨m id bá»™ tháº» (?set= / ?id=) -> chuyá»ƒn tháº³ng sang trang há»c.
+  // Deep link: nếu mở hub kèm id bộ thẻ (?set= / ?id=) -> chuyển thẳng sang trang học.
   (function () {
     var p = new URLSearchParams(location.search);
     var id = p.get("set") || p.get("id") || p.get("setId") || p.get("flashcardId");
@@ -892,7 +892,7 @@
     id = String(id).trim();
     var ok = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || /^\d+$/.test(id);
     if (!ok) return;
-    // Má»Ÿ á»Ÿ tab riÃªng -> Ä‘i qua web chÃ­nh; Ä‘ang náº±m trong iframe -> má»Ÿ trang há»c ngay trong iframe.
+    // Mở ở tab riêng -> đi qua web chính; đang nằm trong iframe -> mở trang học ngay trong iframe.
     if (window.top === window.self) {
       location.replace("/?open=flash&set=" + encodeURIComponent(id));
     } else {
@@ -905,21 +905,21 @@
   <div class="wrap">
     <header class="hero">
       <h1>LearnHub Flashcard</h1>
-      <p>Chá»n nhÃ³m ná»™i dung phÃ¹ há»£p Ä‘á»ƒ há»c tá»« vá»±ng nhanh hÆ¡n. Má»—i bá»™ Ä‘Æ°á»£c thiáº¿t káº¿ Ä‘á»ƒ luyá»‡n ghi nhá»›, pháº£n xáº¡ vÃ  dÃ¹ng tá»« tá»± nhiÃªn trong ngá»¯ cáº£nh.</p>
+      <p>Chọn nhóm nội dung phù hợp để học từ vựng nhanh hơn. Mỗi bộ được thiết kế để luyện ghi nhớ, phản xạ và dùng từ tự nhiên trong ngữ cảnh.</p>
     </header>
 
     <div class="toolbar">
       <div id="categoryFilter" class="filter">
         <button id="filterBtn" class="filter-btn" type="button">
-          <span id="filterLabel">Hiá»‡n táº¥t cáº£ nhÃ³m</span>
-          <span class="filter-caret">â–¼</span>
+          <span id="filterLabel">Hiện tất cả nhóm</span>
+          <span class="filter-caret">▼</span>
         </button>
         <ul id="filterMenu" class="filter-menu">
-          <li><button type="button" class="filter-item active" data-value="all">Hiá»‡n táº¥t cáº£ nhÃ³m</button></li>
-          <li><button type="button" class="filter-item" data-value="foundation800">800 Tá»« Vá»±ng Ná»n Táº£ng</button></li>
-          <li><button type="button" class="filter-item" data-value="elite300">300 Tá»« Vá»±ng Tá»§ 9+</button></li>
-          <li><button type="button" class="filter-item" data-value="topic">Tá»« vá»±ng theo chá»§ Ä‘á»</button></li>
-          <li><button type="button" class="filter-item" data-value="exam">Tá»« vá»±ng nháº­p mÃ´n</button></li>
+          <li><button type="button" class="filter-item active" data-value="all">Hiện tất cả nhóm</button></li>
+          <li><button type="button" class="filter-item" data-value="foundation800">800 Từ Vựng Nền Tảng</button></li>
+          <li><button type="button" class="filter-item" data-value="elite300">300 Từ Vựng Tủ 9+</button></li>
+          <li><button type="button" class="filter-item" data-value="topic">Từ vựng theo chủ đề</button></li>
+          <li><button type="button" class="filter-item" data-value="exam">Từ vựng nhập môn</button></li>
         </ul>
       </div>
     </div>
@@ -988,11 +988,11 @@
 
   <script src="../../scripts/core/app-loader.js?v=2"></script>
   <script>
-    // Chá»‰ cáº§n sá»­a/chÃ¨n item trong máº£ng sections nÃ y.
+    // Chỉ cần sửa/chèn item trong mảng sections này.
     const sections = [
       {
         key: "foundation800",
-        title: "800 Tá»« Vá»±ng Ná»n Táº£ng",
+        title: "800 Từ Vựng Nền Tảng",
         theme: {
           accent: "#ec4899",
           accentDark: "#db2777",
@@ -1000,13 +1000,13 @@
           border: "rgba(236, 72, 153, 0.34)",
           glow: "rgba(244, 114, 182, 0.38)"
         },
-        note: "0 bá»™",
+        note: "0 bộ",
         items: []
       },
       {
         key: "elite300",
-        title: "300 Tá»« Vá»±ng Tá»§ ChuyÃªn SÃ¢u NÃ¢ng Cao 9+",
-        note: "0 bá»™",
+        title: "300 Từ Vựng Tủ Chuyên Sâu Nâng Cao 9+",
+        note: "0 bộ",
         theme: {
           accent: "#f59e0b",
           accentDark: "#d97706",
@@ -1018,8 +1018,8 @@
       },
       {
         key: "topic",
-        title: "Tá»« Vá»±ng Theo Chá»§ Äá»",
-        note: "0 bá»™",
+        title: "Từ Vựng Theo Chủ Đề",
+        note: "0 bộ",
         theme: {
           accent: "#2563eb",
           accentDark: "#1d4ed8",
@@ -1031,8 +1031,8 @@
       },
       {
         key: "exam",
-        title: "Tá»« Vá»±ng Nháº­p MÃ´n",
-        note: "0 bá»™",
+        title: "Từ Vựng Nhập Môn",
+        note: "0 bộ",
         theme: {
           accent: "#0891b2",
           accentDark: "#0e7490",
@@ -1051,30 +1051,30 @@
     const filterLabel = document.getElementById("filterLabel");
     const sectionSlides = {};
     let isLoadingLesson = false;
-    // Báº¥m Back thÃ¬ trÃ¬nh duyá»‡t khÃ´i phá»¥c nguyÃªn tráº¡ng trang (bfcache) -> pháº£i reset cá», náº¿u khÃ´ng cÃ¡c nÃºt "VÃ o há»c" bá»‹ khÃ³a
+    // Bấm Back thì trình duyệt khôi phục nguyên trạng trang (bfcache) -> phải reset cờ, nếu không các nút "Vào học" bị khóa
     window.addEventListener("pageshow", () => { isLoadingLesson = false; });
     let currentHubFilter = "all";
     let dbSectionAdded = false;
 
-    // Hiá»‡n lá»—i táº£i bá»™ tá»« DB ngay trÃªn trang (kÃ¨m code HTTP) Ä‘á»ƒ dá»… cháº©n Ä‘oÃ¡n.
+    // Hiện lỗi tải bộ từ DB ngay trên trang (kèm code HTTP) để dễ chẩn đoán.
     window.__hubLoadError = function(e) {
       const status = (e && e.status) ? ` [HTTP ${e.status}]` : "";
       const code = (e && e.code) ? ` (${e.code})` : "";
-      const msg = (e && (e.message || e.error_description)) || String(e || "Lá»—i khÃ´ng xÃ¡c Ä‘á»‹nh");
+      const msg = (e && (e.message || e.error_description)) || String(e || "Lỗi không xác định");
       const el = document.createElement("div");
       el.style.cssText = "margin:14px auto;max-width:760px;padding:14px 16px;border:1px solid rgba(239,68,68,.35);border-radius:14px;background:rgba(254,242,242,.85);color:#b91c1c;font-size:13px;line-height:1.6;";
       const title = document.createElement("b");
-      title.textContent = "KhÃ´ng táº£i Ä‘Æ°á»£c bá»™ tá»« tá»« dá»¯ liá»‡u";
+      title.textContent = "Không tải được bộ từ từ dữ liệu";
       const detail = document.createElement("code");
       detail.style.cssText = "font-size:12px;color:#9a3412";
-      detail.textContent = `${new Date().toISOString()}${status}${code} â€” ${msg}`;
+      detail.textContent = `${new Date().toISOString()}${status}${code} — ${msg}`;
       el.appendChild(title);
       el.appendChild(document.createElement("br"));
       el.appendChild(detail);
       (document.querySelector(".wrap") || document.body).appendChild(el);
     };
 
-    // Máº£ng theme xoay vÃ²ng cho tá»«ng nhÃ³m do giÃ¡o viÃªn táº¡o.
+    // Mảng theme xoay vòng cho từng nhóm do giáo viên tạo.
     const DB_THEMES = [
       { accent: "#10b981", accentDark: "#059669", soft: "rgba(16,185,129,0.13)", border: "rgba(16,185,129,0.36)", glow: "rgba(52,211,153,0.4)" },
       { accent: "#8b5cf6", accentDark: "#7c3aed", soft: "rgba(139,92,246,0.13)", border: "rgba(139,92,246,0.36)", glow: "rgba(167,139,250,0.4)" },
@@ -1084,8 +1084,8 @@
       { accent: "#ec4899", accentDark: "#db2777", soft: "rgba(236,72,153,0.13)", border: "rgba(236,72,153,0.36)", glow: "rgba(244,114,182,0.4)" }
     ];
 
-    // Hook nháº­n bá»™ tá»« tá»« DB (do script module á»Ÿ dÆ°á»›i cÃ¹ng gá»i sau khi fetch xong).
-    // NhÃ³m cÃ¡c bá»™ tá»« theo cá»™t "category" â€” má»—i nhÃ³m thÃ nh 1 section riÃªng.
+    // Hook nhận bộ từ từ DB (do script module ở dưới cùng gọi sau khi fetch xong).
+    // Nhóm các bộ từ theo cột "category" — mỗi nhóm thành 1 section riêng.
     window.__hubAddDbSets = function(dbSets, groupStatus) {
       if (dbSectionAdded) return;
       dbSectionAdded = true;
@@ -1097,13 +1097,13 @@
 
       const groups = {};
       list.forEach(s => {
-        const cat = String(s.category || "").trim() || "Bá»™ Tháº» GiÃ¡o ViÃªn";
+        const cat = String(s.category || "").trim() || "Bộ Thẻ Giáo Viên";
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push({
-          name: s.name || "Bá»™ tá»«",
-          description: s.description || "Bá»™ tá»« vá»±ng do giÃ¡o viÃªn soáº¡n.",
+          name: s.name || "Bộ từ",
+          description: s.description || "Bộ từ vựng do giáo viên soạn.",
           words: Number(s.card_count || 0),
-          level: s.level || "GiÃ¡o viÃªn",
+          level: s.level || "Giáo viên",
           href: `flash.html?set=${s.set_id}`,
           isComplete: s.is_complete === true,
           dbSetId: s.set_id
@@ -1113,17 +1113,17 @@
       let gi = 0;
       Object.keys(groups).forEach(cat => {
         const theme = DB_THEMES[gi % DB_THEMES.length];
-        // Náº¿u trÃ¹ng tÃªn nhÃ³m tÄ©nh cÃ³ sáºµn (vd "Tá»« Vá»±ng Theo Chá»§ Äá»") â†’ gá»™p vÃ o nhÃ³m Ä‘Ã³ luÃ´n.
+        // Nếu trùng tên nhóm tĩnh có sẵn (vd "Từ Vựng Theo Chủ Đề") → gộp vào nhóm đó luôn.
         const existing = sections.find(sec => sec.title === cat);
         if (existing) {
           existing.items = groups[cat].concat(existing.items);
-          existing.note = `${existing.items.length} bá»™`;
+          existing.note = `${existing.items.length} bộ`;
           existing.groupComplete = groupComplete[cat] === true;
         } else {
           sections.push({
             key: "teacher_" + gi,
             title: cat,
-            note: `${groups[cat].length} bá»™`,
+            note: `${groups[cat].length} bộ`,
             theme: theme,
             items: groups[cat],
             groupComplete: groupComplete[cat] === true
@@ -1144,14 +1144,14 @@
     function getSectionStatusBadge(section) {
       if (typeof section.groupComplete === "boolean") {
         return section.groupComplete
-          ? '<span class="status-badge status-done">ÄÃ£ hoÃ n thÃ nh</span>'
-          : '<span class="status-badge status-update">Äang Ä‘Æ°á»£c cáº­p nháº­t</span>';
+          ? '<span class="status-badge status-done">Đã hoàn thành</span>'
+          : '<span class="status-badge status-update">Đang được cập nhật</span>';
       }
       const all = section.items || [];
       if (all.length && all.every(it => it.isComplete === true)) {
-        return '<span class="status-badge status-done">ÄÃ£ hoÃ n thÃ nh</span>';
+        return '<span class="status-badge status-done">Đã hoàn thành</span>';
       } else {
-        return '<span class="status-badge status-update">Äang Ä‘Æ°á»£c cáº­p nháº­t</span>';
+        return '<span class="status-badge status-update">Đang được cập nhật</span>';
       }
     }
 
@@ -1185,14 +1185,14 @@
       }
 
       if (typeof window.showLoader === 'function') {
-        window.showLoader('flashcard', 'Äang má»Ÿ flashcard...');
+        window.showLoader('flashcard', 'Đang mở flashcard...');
       }
 
-      // Cáº­p nháº­t title cá»§a iframe
+      // Cập nhật title của iframe
       const deckName = topic.name || "FlashCard";
       document.title = `${deckName} - LearnHub Flashcard`;
       
-      // Gá»­i tin nháº¯n lÃªn parent kÃ¨m title ÄÃƒ CHUáº¨N HÃ“A (chá»©a Platform)
+      // Gửi tin nhắn lên parent kèm title ĐÃ CHUẨN HÓA (chứa Platform)
       try { 
         window.parent.postMessage({ 
           type: 'flashcard-title', 
@@ -1203,12 +1203,12 @@
       window.location.href = topic.href;
     }
 
-    // ===== SHARE: sao chÃ©p liÃªn káº¿t + mÃ£ QR cho tá»«ng bá»™ tháº» =====
+    // ===== SHARE: sao chép liên kết + mã QR cho từng bộ thẻ =====
     function getHubShareUrl(topic) {
       const id = topic && topic.dbSetId;
       const origin = window.location.origin;
       const canUseSite = origin && origin !== "null";
-      // Bá»™ tháº» lÆ°u trÃªn DB -> link má»Ÿ qua web chÃ­nh (giá»‘ng link bÃ i test á»Ÿ phÃ²ng há»c).
+      // Bộ thẻ lưu trên DB -> link mở qua web chính (giống link bài test ở phòng học).
       if (id && canUseSite) return origin + "/?open=flash&set=" + encodeURIComponent(id);
       try {
         const href = (topic && topic.href) || (id ? "flash.html?set=" + encodeURIComponent(id) : window.location.href);
@@ -1223,14 +1223,14 @@
       if (!modal) return;
 
       const url = getHubShareUrl(topic);
-      const name = (topic && topic.name) || "bá»™ tháº» nÃ y";
+      const name = (topic && topic.name) || "bộ thẻ này";
       modal.dataset.url = url;
 
       const input = document.getElementById("hubShareLink");
       if (input) input.value = url;
 
       const sub = document.getElementById("hubShareSub");
-      if (sub) sub.textContent = "Bá»™ tháº»: " + name;
+      if (sub) sub.textContent = "Bộ thẻ: " + name;
 
       const qr = document.getElementById("hubShareQr");
       if (qr) qr.innerHTML = "";
@@ -1268,7 +1268,7 @@
 
       if (draw()) return;
 
-      // ThÆ° viá»‡n QR (defer) cÃ³ thá»ƒ chÆ°a sáºµn sÃ ng -> chá» ~3s rá»“i dÃ¹ng áº£nh QR dá»± phÃ²ng
+      // Thư viện QR (defer) có thể chưa sẵn sàng -> chờ ~3s rồi dùng ảnh QR dự phòng
       let tries = 0;
       const timer = setInterval(() => {
         tries++;
@@ -1280,7 +1280,7 @@
           clearInterval(timer);
           box.innerHTML = "";
           const img = document.createElement("img");
-          img.alt = "MÃ£ QR bá»™ tháº»";
+          img.alt = "Mã QR bộ thẻ";
           img.loading = "lazy";
           img.src = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=" + encodeURIComponent(url);
           box.appendChild(img);
@@ -1322,17 +1322,17 @@
       const btn = document.getElementById("hubShareCopyBtn");
       if (ok && btn) {
         btn.classList.add("is-copied");
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> ÄÃ£ copy';
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã copy';
         setTimeout(() => {
           btn.classList.remove("is-copied");
-          btn.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chÃ©p';
+          btn.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chép';
         }, 1800);
       }
 
       if (typeof lhToast === "function") {
-        lhToast(ok ? "ÄÃ£ sao chÃ©p liÃªn káº¿t bá»™ tháº»." : "KhÃ´ng sao chÃ©p Ä‘Æ°á»£c, báº¡n hÃ£y copy thá»§ cÃ´ng nhÃ©.", {
+        lhToast(ok ? "Đã sao chép liên kết bộ thẻ." : "Không sao chép được, bạn hãy copy thủ công nhé.", {
           type: ok ? "success" : "error",
-          title: ok ? "ÄÃ£ copy" : "KhÃ´ng copy Ä‘Æ°á»£c",
+          title: ok ? "Đã copy" : "Không copy được",
           sound: false
         });
       }
@@ -1345,16 +1345,16 @@
       modal.innerHTML = `
         <div class="share-box" role="dialog" aria-modal="true" aria-labelledby="hubShareTitle">
           <div class="share-header">
-            <h3 id="hubShareTitle">Chia sáº» bá»™ tháº»</h3>
-            <button id="hubShareClose" class="share-close" type="button" aria-label="ÄÃ³ng">âœ•</button>
+            <h3 id="hubShareTitle">Chia sẻ bộ thẻ</h3>
+            <button id="hubShareClose" class="share-close" type="button" aria-label="Đóng">✕</button>
           </div>
-          <p class="share-sub" id="hubShareSub">Gá»­i liÃªn káº¿t nÃ y Ä‘á»ƒ báº¡n bÃ¨ má»Ÿ Ä‘Ãºng bá»™ flashcard.</p>
+          <p class="share-sub" id="hubShareSub">Gửi liên kết này để bạn bè mở đúng bộ flashcard.</p>
           <div class="share-link-row">
-            <input id="hubShareLink" type="text" readonly value="" aria-label="LiÃªn káº¿t bá»™ tháº»">
-            <button id="hubShareCopyBtn" class="share-copy-btn" type="button"><i class="fa-regular fa-copy"></i> Sao chÃ©p</button>
+            <input id="hubShareLink" type="text" readonly value="" aria-label="Liên kết bộ thẻ">
+            <button id="hubShareCopyBtn" class="share-copy-btn" type="button"><i class="fa-regular fa-copy"></i> Sao chép</button>
           </div>
           <div id="hubShareQr" class="share-qr"></div>
-          <p class="share-qr-hint">QuÃ©t mÃ£ QR Ä‘á»ƒ má»Ÿ bá»™ tháº» trÃªn Ä‘iá»‡n thoáº¡i</p>
+          <p class="share-qr-hint">Quét mã QR để mở bộ thẻ trên điện thoại</p>
         </div>
       `;
       document.body.appendChild(modal);
@@ -1380,11 +1380,11 @@
       if (filtered.length === 0) {
         hubSections.innerHTML = `
           <div class="hub-empty">
-            <div class="hub-empty-icon">ðŸ“­</div>
-            <h3>ChÆ°a cÃ³ ná»™i dung</h3>
-            <p>Bá»™ lá»c nÃ y hiá»‡n chÆ°a cÃ³ flashcard nÃ o. Vui lÃ²ng liÃªn há»‡ Admin Ä‘á»ƒ Ä‘Æ°á»£c há»— trá»£ vÃ  cáº­p nháº­t ná»™i dung má»›i nháº¥t.</p>
+            <div class="hub-empty-icon">📭</div>
+            <h3>Chưa có nội dung</h3>
+            <p>Bộ lọc này hiện chưa có flashcard nào. Vui lòng liên hệ Admin để được hỗ trợ và cập nhật nội dung mới nhất.</p>
             <a class="hub-empty-contact" href="mailto:learnhubplatform@gmail.com">
-              <i class="fas fa-envelope"></i> LiÃªn há»‡ Admin
+              <i class="fas fa-envelope"></i> Liên hệ Admin
             </a>
           </div>`;
         return;
@@ -1426,8 +1426,8 @@
               const prevBtn = document.createElement("button");
               prevBtn.className = "section-nav prev";
               prevBtn.type = "button";
-              prevBtn.setAttribute("aria-label", "Ã” trÆ°á»›c");
-              prevBtn.textContent = "â€¹";
+              prevBtn.setAttribute("aria-label", "Ô trước");
+              prevBtn.textContent = "‹";
               actions.appendChild(prevBtn);
             }
             const noteSpan = document.createElement("span");
@@ -1438,8 +1438,8 @@
               const nextBtn = document.createElement("button");
               nextBtn.className = "section-nav next";
               nextBtn.type = "button";
-              nextBtn.setAttribute("aria-label", "Ã” sau");
-              nextBtn.textContent = "â€º";
+              nextBtn.setAttribute("aria-label", "Ô sau");
+              nextBtn.textContent = "›";
               actions.appendChild(nextBtn);
             }
             header.appendChild(actions);
@@ -1449,7 +1449,7 @@
           if (!section.items.length) {
             const empty = document.createElement("p");
             empty.className = "section-empty";
-            empty.textContent = "ChÆ°a cÃ³ bá»™ tá»« nÃ o trong nhÃ³m nÃ y.";
+            empty.textContent = "Chưa có bộ từ nào trong nhóm này.";
             block.appendChild(empty);
             hubSections.appendChild(block);
             return;
@@ -1494,7 +1494,7 @@
               const grip = document.createElement("span");
               grip.className = "fc-hub-grip";
               grip.draggable = true;
-              grip.title = "Giá»¯ vÃ  kÃ©o Ä‘á»ƒ sáº¯p xáº¿p thá»© tá»±";
+              grip.title = "Giữ và kéo để sắp xếp thứ tự";
               const i = document.createElement("i");
               i.className = "fa-solid fa-grip-vertical";
               grip.appendChild(i);
@@ -1503,12 +1503,12 @@
             if (isUnavailable) {
               const bad = document.createElement("span");
               bad.className = "card-updating-badge";
-              bad.textContent = "â³ Äang cáº­p nháº­t";
+              bad.textContent = "⏳ Đang cập nhật";
               topDiv.appendChild(bad);
             } else {
               const chip = document.createElement("span");
               chip.className = "chip";
-              chip.textContent = topic.level || "CÆ¡ báº£n";
+              chip.textContent = topic.level || "Cơ bản";
               topDiv.appendChild(chip);
             }
             const h3 = document.createElement("h3");
@@ -1521,13 +1521,13 @@
             meta.className = "meta";
             const cnt = document.createElement("span");
             cnt.className = "count";
-            cnt.textContent = (topic.words || 0) + " má»¥c";
+            cnt.textContent = (topic.words || 0) + " mục";
             const btn = document.createElement("button");
             btn.className = "open-btn" + (isUnavailable ? " updating" : "");
             btn.type = "button";
-            btn.textContent = isUnavailable ? "â³ Chá» cáº­p nháº­t" : "VÃ o há»c";
+            btn.textContent = isUnavailable ? "⏳ Chờ cập nhật" : "Vào học";
 
-            // NÃºt chia sáº» Ä‘áº·t ngay cáº¡nh nÃºt "VÃ o há»c"
+            // Nút chia sẻ đặt ngay cạnh nút "Vào học"
             const actions = document.createElement("div");
             actions.className = "card-actions";
             actions.appendChild(btn);
@@ -1536,8 +1536,8 @@
               const shareBtn = document.createElement("button");
               shareBtn.className = "share-btn";
               shareBtn.type = "button";
-              shareBtn.title = "Chia sáº» bá»™ tháº»";
-              shareBtn.setAttribute("aria-label", "Chia sáº» bá»™ tháº»");
+              shareBtn.title = "Chia sẻ bộ thẻ";
+              shareBtn.setAttribute("aria-label", "Chia sẻ bộ thẻ");
               const shareIcon = document.createElement("i");
               shareIcon.className = "fa-solid fa-share-nodes";
               shareIcon.setAttribute("aria-hidden", "true");
@@ -1558,7 +1558,7 @@
 
             card.querySelector(".open-btn").addEventListener("click", () => {
               if (isUnavailable) {
-                lhToast("Ná»™i dung Ä‘ang Ä‘Æ°á»£c cáº­p nháº­t. Vui lÃ²ng quay láº¡i sau!", { type: "warning", title: "Äang cáº­p nháº­t", icon: "fa-arrows-rotate" });
+                lhToast("Nội dung đang được cập nhật. Vui lòng quay lại sau!", { type: "warning", title: "Đang cập nhật", icon: "fa-arrows-rotate" });
               } else {
                 openLesson(topic);
               }
@@ -1600,7 +1600,7 @@
                 const ranked = dbCards.map((el, i) => ({ set_id: el.dataset.fcDbSet, position: i }));
                 if (typeof window.__fcHubReorder === "function") {
                   const ok = await window.__fcHubReorder(ranked);
-                  if (ok) lhToast("ÄÃ£ lÆ°u thá»© tá»± má»›i", { type: "success", title: "Sáº¯p xáº¿p" });
+                  if (ok) lhToast("Đã lưu thứ tự mới", { type: "success", title: "Sắp xếp" });
                 }
               });
             }
@@ -1620,7 +1620,7 @@
       filterRoot.classList.toggle("open");
     });
 
-    // DÃ¹ng event delegation Ä‘á»ƒ cÃ¡c má»¥c lá»c thÃªm Ä‘á»™ng (nhÃ³m do giÃ¡o viÃªn táº¡o) cÅ©ng báº¥m Ä‘Æ°á»£c
+    // Dùng event delegation để các mục lọc thêm động (nhóm do giáo viên tạo) cũng bấm được
     filterMenu.addEventListener("click", (e) => {
       const item = e.target.closest(".filter-item");
       if (!item) return;
@@ -1649,7 +1649,7 @@
       }
     });
 
-    // Chá»‰ dá»±ng láº¡i khi sá»‘ tháº»/hÃ ng tháº­t sá»± Ä‘á»•i (trÃ¡nh dá»±ng láº¡i + cháº¡y láº¡i animation má»—i láº§n thanh Ä‘á»‹a chá»‰ mobile co giÃ£n)
+    // Chỉ dựng lại khi số thẻ/hàng thật sự đổi (tránh dựng lại + chạy lại animation mỗi lần thanh địa chỉ mobile co giãn)
     let lastVisibleCount = getVisibleCardCount();
     let resizeTimer = null;
     window.addEventListener("resize", () => {
@@ -1662,7 +1662,7 @@
       }, 150);
     });
 
-    // Hiá»‡n skeleton 1 nhá»‹p váº½ trÆ°á»›c, sau Ä‘Ã³ má»›i dá»±ng lÆ°á»›i tháº» tháº­t (pháº§n náº·ng: nhiá»u tháº» + blur + gradient)
+    // Hiện skeleton 1 nhịp vẽ trước, sau đó mới dựng lưới thẻ thật (phần nặng: nhiều thẻ + blur + gradient)
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         renderHub();
@@ -1697,8 +1697,8 @@ if (localStorage.getItem("darkMode") === "on") {
       if (error) throw error;
       return !data || data.ok === true;
     } catch (e) {
-      console.error("reorder_flashcard_sets lá»—i:", e);
-      lhToast("KhÃ´ng lÆ°u Ä‘Æ°á»£c thá»© tá»±: " + (e.message || e), { type: "error", title: "Sáº¯p xáº¿p" });
+      console.error("reorder_flashcard_sets lỗi:", e);
+      lhToast("Không lưu được thứ tự: " + (e.message || e), { type: "error", title: "Sắp xếp" });
       return false;
     }
   };
@@ -1712,9 +1712,9 @@ if (localStorage.getItem("darkMode") === "on") {
       if (setsRes.error) throw setsRes.error;
       if (typeof window.__hubAddDbSets === "function") window.__hubAddDbSets(setsRes.data || [], groupsRes.data || []);
     } catch (e) {
-      console.error("list_flashcard_sets lá»—i:", e);
+      console.error("list_flashcard_sets lỗi:", e);
       if (typeof window.__hubLoadError === "function") window.__hubLoadError(e);
-      if (typeof logAppError === "function") logAppError({ source: "fc-hub", category: "feature", level: "error", code: "FCHUB_FAIL", message: "list_flashcard_sets tháº¥t báº¡i: " + ((e && e.status) ? "[HTTP " + e.status + "]" : "") + " " + ((e && (e.message || e.error_description)) || e), url: location.href });
+      if (typeof logAppError === "function") logAppError({ source: "fc-hub", category: "feature", level: "error", code: "FCHUB_FAIL", message: "list_flashcard_sets thất bại: " + ((e && e.status) ? "[HTTP " + e.status + "]" : "") + " " + ((e && (e.message || e.error_description)) || e), url: location.href });
     }
   }
 
