@@ -691,9 +691,14 @@ var _frameLoaderSafety = null;
 function _loaderTypeFor(frameId, label) {
   var id = String(frameId || '').toLowerCase();
   var lb = String(label || '').toLowerCase();
-  if (id.indexOf('flash') !== -1 || lb.indexOf('flashcard') !== -1 || lb.indexOf('b? th?') !== -1 || lb.indexOf('bo the') !== -1 || lb.indexOf('th?') !== -1) return 'flashcard';
+  if (id.indexOf('flash') !== -1 || lb.indexOf('flashcard') !== -1 || lb.indexOf('b? th?') !== -1 || lb.indexOf('bo the') !== -1) return 'flashcard';
   if (id.indexOf('phonghoc') !== -1 || lb.indexOf('ph?ng h?c') !== -1 || lb.indexOf('phong hoc') !== -1) return 'room';
   if (lb.indexOf('b?i test') !== -1 || lb.indexOf('bai test') !== -1 || lb.indexOf('test') !== -1) return 'test';
+  if (id.indexOf('qr') !== -1 || lb.indexOf('qr') !== -1 || lb.indexOf('m? qr') !== -1 || lb.indexOf('ma qr') !== -1) return 'qr';
+  if (id.indexOf('lbframe') !== -1 || id.indexOf('leaderboard') !== -1 || lb.indexOf('x?p h?ng') !== -1 || lb.indexOf('xephang') !== -1 || lb.indexOf('bxh') !== -1) return 'leaderboard';
+  if (id.indexOf('forum') !== -1 || lb.indexOf('di?n ??n') !== -1 || lb.indexOf('dien dan') !== -1 || lb.indexOf('forum') !== -1) return 'forum';
+  if (id.indexOf('blog') !== -1 || lb.indexOf('blog') !== -1) return 'blog';
+  if (id.indexOf('tailieu') !== -1 || id.indexOf('hubfile') !== -1 || lb.indexOf('t?i li?u') !== -1 || lb.indexOf('tai lieu') !== -1 || lb.indexOf('th? vi?n') !== -1 || lb.indexOf('thu vien') !== -1) return 'docs';
   return 'default';
 }
 

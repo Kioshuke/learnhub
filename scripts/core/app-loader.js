@@ -1,17 +1,17 @@
-﻿/* ===========================================================
-   app-loader.js — Loader dùng chung (nét vẽ icon SVG) + Skeleton
-   Dùng:
-     showLoader('room' | 'test' | 'flashcard' | 'default', 'Chữ tùy chọn')
+/* ===========================================================
+   app-loader.js ? Loader d?ng chung (n?t v? icon SVG) + Skeleton
+   D?ng:
+     showLoader('room' | 'test' | 'flashcard' | 'forum' | 'blog' | 'docs' | 'qr' | 'leaderboard' | 'default', 'Ch? t?y ch?n')
      hideLoader()
-     withLoader('test', () => fetchTest())     // tự bật/tắt quanh 1 tác vụ async
-     showSkeleton('#list', 'card' | 'list', 6)  // khung xám chờ lazy load
+     withLoader('test', () => fetchTest())     // t? b?t/t?t quanh 1 t?c v? async
+     showSkeleton('#list', 'card' | 'list', 6)  // khung x?m ch? lazy load
    ========================================================== */
 (function () {
   'use strict';
 
-  /* ---------- Cấu hình ---------- */
-  const SHOW_DELAY = 150; // tải nhanh hơn 150ms thì không hiện loader (tránh chớp)
-  const MIN_VISIBLE = 450; // đã hiện thì giữ tối thiểu 450ms cho mượt
+  /* ---------- C?u h?nh ---------- */
+  const SHOW_DELAY = 150; // t?i nhanh h?n 150ms th? kh?ng hi?n loader (tr?nh ch?p)
+  const MIN_VISIBLE = 450; // ?? hi?n th? gi? t?i thi?u 450ms cho m??t
 
   const ICONS = {
     room:
@@ -25,6 +25,35 @@
       '<rect x="3" y="7" width="14" height="14" rx="2"/>' +
       '<path d="M7 3h12a2 2 0 0 1 2 2v12"/>' +
       '<path d="M7 14h6"/>',
+    forum:
+      '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+      '<path d="M8 9h8"/>' +
+      '<path d="M8 13h5"/>',
+    blog:
+      '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2z"/>' +
+      '<path d="M2 20V10a2 2 0 0 1 2-2h2"/>' +
+      '<path d="M10 7h8"/>' +
+      '<path d="M10 12h8"/>' +
+      '<path d="M10 17h5"/>',
+    docs:
+      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+      '<path d="M14 2v6h6"/>' +
+      '<path d="M8 13h8"/>' +
+      '<path d="M8 17h5"/>',
+    qr:
+      '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
+      '<rect x="14" y="3" width="7" height="7" rx="1"/>' +
+      '<rect x="3" y="14" width="7" height="7" rx="1"/>' +
+      '<path d="M14 14h3v3h-3z"/>' +
+      '<path d="M17 17h4v4h-4z"/>' +
+      '<path d="M21 14v1"/>' +
+      '<path d="M14 21h1"/>',
+    leaderboard:
+      '<path d="M6 9H4a2 2 0 0 1-2-2V5h4"/>' +
+      '<path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/>' +
+      '<path d="M6 5h12v6a6 6 0 0 1-12 0z"/>' +
+      '<path d="M9 21h6"/>' +
+      '<path d="M12 17v4"/>',
     default:
       '<path d="M22 9 12 5 2 9l10 4 10-4z"/>' +
       '<path d="M6 10.6V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.4"/>' +
@@ -32,13 +61,18 @@
   };
 
   const TEXTS = {
-    room: 'Đang mở Phòng Học',
-    test: 'Đang tải bài test',
-    flashcard: 'Đang chuẩn bị flashcard',
-    default: 'Đang tải'
+    room: '?ang m? Ph?ng H?c',
+    test: '?ang t?i b?i test',
+    flashcard: '?ang chu?n b? flashcard',
+    forum: '?ang m? Di?n ??n',
+    blog: '?ang m? Blog',
+    docs: '?ang m? T?i li?u',
+    qr: '?ang m? t?o m? QR',
+    leaderboard: '?ang m? B?ng x?p h?ng',
+    default: '?ang t?i'
   };
 
-  /* ---------- CSS (tự chèn, không phụ thuộc Tailwind) ---------- */
+  /* ---------- CSS (t? ch?n, kh?ng ph? thu?c Tailwind) ---------- */
   const CSS = `
 .al-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   background:rgba(15,23,42,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
