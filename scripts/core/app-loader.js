@@ -40,7 +40,7 @@
 
   /* ---------- CSS (tự chèn, không phụ thuộc Tailwind) ---------- */
   const CSS = `
-.al-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+.al-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   background:rgba(15,23,42,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
 .al-overlay.al-show{opacity:1;visibility:visible}
@@ -49,7 +49,7 @@
   display:flex;flex-direction:column;align-items:center;gap:16px;
   transform:scale(.94) translateY(8px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .al-show .al-card{transform:none}
-.al-icon{width:64px;height:64px;overflow:visible;filter:drop-shadow(0 6px 14px rgba(99,102,241,.35))}
+.al-icon{width:64px;height:64px;overflow:visible;filter:drop-shadow(0 6px 14px rgba(37,99,235,.35))}
 .al-icon path,.al-icon rect{fill:none;stroke:url(#al-grad);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1;stroke-dashoffset:1;animation:al-draw 2.4s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes al-draw{0%{stroke-dashoffset:1}45%,55%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
@@ -101,7 +101,7 @@
       '<div class="al-card" role="status" aria-live="polite">' +
         '<svg class="al-icon" viewBox="0 0 24 24" aria-hidden="true">' +
           '<defs><linearGradient id="al-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/>' +
+            '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>' +
           '</linearGradient></defs>' +
           '<g class="al-paths"></g>' +
         '</svg>' +
