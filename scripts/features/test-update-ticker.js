@@ -60,11 +60,23 @@ export function formatLatestTestItems(rows) {
   }).join("");
 }
 
+function setTickerContent(el, html, asText) {
+  // 2 bản sao liền nhau => animate -50% tạo vòng lặp liền mạch (không bị "nhún"/trống đoạn cuối).
+  const safe = asText ? escapeHtml(String(html || "")) : String(html || "");
+  const gap = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+  el.innerHTML = '<span class="ticker-track">' + safe + gap + '</span>' +
+                 '<span class="ticker-track" aria-hidden="true">' + safe + gap + '</span>';
+}
+
 function setDuration(el) {
-  const width = el.scrollWidth || el.offsetWidth || 1700;
+  // Hai track giống nhau: đi đúng 1 track (= 50% tổng chiều rộng) là hết 1 vòng.
+  const track = el.querySelector('.ticker-track');
+  const width = (track ? track.scrollWidth : (el.scrollWidth / 2)) || 1700;
   const secs = Math.min(90, Math.max(15, Math.round(width / PX_PER_SECOND)));
-  el.style.animationDuration = secs + "s";
-  el.style.setProperty("--ticker-dur", secs + "s");
+  const next = secs + "s";
+  if (el.style.animationDuration === next) return;
+  el.style.animationDuration = next;
+  el.style.setProperty("--ticker-dur", next);
 }
 
 export function initTestUpdateTicker(supabaseClient) {
@@ -85,7 +97,7 @@ export function initTestUpdateTicker(supabaseClient) {
       /* ---------- KHÁCH: chữ cố định, không đụng DB ---------- */
       if (!session || !session.user) {
         if (container) container.style.display = "";
-        el.textContent = GUEST_TEXT;
+        setTickerContent(el, GUEST_TEXT, true);
         setDuration(el);
         return;
       }
@@ -104,7 +116,11 @@ export function initTestUpdateTicker(supabaseClient) {
       }
 
       function apply(html) {
-        el.innerHTML = html || "";
+        if (html) {
+          setTickerContent(el, html, false);
+        } else {
+          el.innerHTML = "";
+        }
         if (container) container.style.display = html ? "" : "none";
         if (html) requestAnimationFrame(setDurationSafe);
       }
@@ -184,7 +200,7 @@ export function initTestUpdateTicker(supabaseClient) {
       if (seq !== initSeq) return;
       console.warn("[test-update-ticker] getSession lỗi:", e && e.message ? e.message : e);
       if (container) container.style.display = "";
-      el.textContent = GUEST_TEXT;
+      setTickerContent(el, GUEST_TEXT, true);
       setDuration(el);
     });
 }

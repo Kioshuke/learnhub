@@ -2306,13 +2306,19 @@ height:22px;
 line-height:22px;
 }
 .ticker-text{
-display:inline-block;
+display:inline-flex;
 white-space:nowrap;
-padding-left:100%;
 line-height:22px;
 animation:scrollText 18s linear infinite;
 will-change:transform;
 vertical-align:top;
+backface-visibility:hidden;
+-webkit-backface-visibility:hidden;
+}
+.ticker-track{
+display:inline-block;
+padding-right:48px;
+flex-shrink:0;
 }
 
 /* Dừng lại khi di chuột lên dòng chữ chạy */
@@ -2322,10 +2328,10 @@ animation-play-state:paused;
 
 @keyframes scrollText{
 from{
-transform:translateX(0);
+transform:translate3d(0,0,0);
 }
 to{
-transform:translateX(-100%);
+transform:translate3d(-50%,0,0);
 }
 }
 
