@@ -54,7 +54,7 @@
   --footer-social-bg: #f1f5f9;
   --footer-social-text: #64748b;
   --footer-divider: #f1f5f9;
-  --footer-bottom-text: #94a3b8;
+  --footer-bottom-text: #64748b;
 
   /* Các biến bổ sung cho Slideshow & AI Hubie */
   --hubie-bg: linear-gradient(135deg, #f0f4ff, #e0e9ff);
@@ -147,6 +147,26 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; } /* Chrome/Sa
 .lh-footer-links a:hover{
   color: var(--footer-link-hover);
   transform: translateX(4px);
+}
+.lh-footer-links button{
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--footer-text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+.lh-footer-links button:hover{
+  color: var(--footer-link-hover);
+  transform: translateX(4px);
+}
+.lh-footer-links button:focus-visible{
+  outline: 2px solid var(--footer-link-hover);
+  outline-offset: 2px;
 }
 .lh-social-icons{
   display: flex;
@@ -3440,17 +3460,35 @@ body.dark-mode .quiz-btn {
 }
 
 .feature-dots .dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.feature-dots .dot::before {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: var(--footer-border);
   transition: width 0.3s ease, background 0.3s ease;
-  cursor: pointer;
 }
 
-.feature-dots .dot.active {
+.feature-dots .dot.active::before {
   width: 24px;
   background: var(--feat-dot, #2563eb);
+}
+
+.feature-dots .dot:focus-visible {
+  outline: 2px solid var(--feat-dot, #2563eb);
+  outline-offset: 2px;
+  border-radius: 999px;
 }
 
 @media (min-width: 1201px) {

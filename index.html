@@ -70,10 +70,32 @@ window.addEventListener("beforeinstallprompt", function (e) {
 
 </head>
 <body class="app-ready">
-<audio id="offtest" src="assets/sounds/preview_4.mp3" preload="auto" hidden></audio>
-<audio id="openpopup" src="assets/sounds/discord-notification.mp3" preload="auto" hidden></audio>
-<audio id="thongbaoSound" src="assets/sounds/thongbao.mp3" preload="auto" hidden></audio>
+<audio id="offtest" src="assets/sounds/preview_4.mp3" preload="none" hidden></audio>
+<audio id="openpopup" src="assets/sounds/discord-notification.mp3" preload="none" hidden></audio>
+<audio id="thongbaoSound" src="assets/sounds/thongbao.mp3" preload="none" hidden></audio>
 <audio id="realtimeSound" src="assets/sounds/realtimesound.mp3" preload="auto" hidden></audio>
+<script>
+/* 3 audio phụ chỉ tải khi người dùng tương tác lần đầu; realtimeSound giữ preload="auto"
+   để toast "Chào mừng trở lại" phát ngay, không trễ. */
+(function () {
+  var ids = ["offtest", "openpopup", "thongbaoSound"];
+  var warmed = false;
+  function warmAudio() {
+    if (warmed) return;
+    warmed = true;
+    ids.forEach(function (id) {
+      var a = document.getElementById(id);
+      if (a) { try { a.load(); } catch (e) {} }
+    });
+    ["click", "touchstart", "keydown"].forEach(function (ev) {
+      document.removeEventListener(ev, warmAudio, true);
+    });
+  }
+  ["click", "touchstart", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, warmAudio, { once: true, capture: true, passive: true });
+  });
+})();
+</script>
 <!-- Popup thông báo (/scripts/core/announcement-popup.js) tự inject markup vào đây -->
 <!-- loginBox đã được tách sang login.html -->
 
@@ -129,7 +151,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
       <div class="notif-detail-header"><h3 id="notifDetailTitle"></h3></div>
       <div class="notif-detail-meta">
         <div class="notif-detail-sender">
-          <img class="notif-detail-sender-avatar" id="notifDetailIcon" src="assets/images/newlogo.png" alt="Admin">
+          <img class="notif-detail-sender-avatar" id="notifDetailIcon" src="assets/images/newlogo.png" alt="Admin" width="42" height="42" loading="lazy" decoding="async">
           <span class="notif-detail-sender-name">Ban Quản Trị LearnHub</span>
         </div>
         <span class="notif-detail-date" id="notifDetailDate"></span>
@@ -498,10 +520,10 @@ document.addEventListener('click',function(e){
 
   <div class="slideshow-wrapper reveal-item">
     <div class="slide-media-side">
-      <img class="slide-img active" src="https://lh3.googleusercontent.com/d/1KXu3PtUSBqDufWnGy-m94xfpSAUkhCTB" alt="Slide 1">
-      <img class="slide-img" src="https://lh3.googleusercontent.com/d/1p3S5RZxOpH4MKnjqfZ_5yy1S_AULVYwr" alt="Slide 2">
-      <img class="slide-img" src="https://lh3.googleusercontent.com/d/18Ys0pOX7BV3zp4-hR4JWfuqi2r5cW-rT" alt="Slide 3">
-      <img class="slide-img" src="https://lh3.googleusercontent.com/d/1Frk1a3nQ4zoZLglAUfI2UCFY2m9cue9N" alt="Slide 4">
+      <img class="slide-img active" src="https://lh3.googleusercontent.com/d/1KXu3PtUSBqDufWnGy-m94xfpSAUkhCTB" alt="Slide 1" width="1600" height="900" loading="lazy" decoding="async">
+      <img class="slide-img" src="https://lh3.googleusercontent.com/d/1p3S5RZxOpH4MKnjqfZ_5yy1S_AULVYwr" alt="Slide 2" width="1600" height="900" loading="lazy" decoding="async">
+      <img class="slide-img" src="https://lh3.googleusercontent.com/d/18Ys0pOX7BV3zp4-hR4JWfuqi2r5cW-rT" alt="Slide 3" width="1600" height="900" loading="lazy" decoding="async">
+      <img class="slide-img" src="https://lh3.googleusercontent.com/d/1Frk1a3nQ4zoZLglAUfI2UCFY2m9cue9N" alt="Slide 4" width="1600" height="900" loading="lazy" decoding="async">
     </div>
 
     <div class="slide-info-side">
@@ -576,11 +598,11 @@ document.addEventListener('click',function(e){
 
 <!-- ===== IFRAME TABS: flash, forum, blog, tai-lieu, phong-hoc ===== -->
 <!-- LAZY LOAD: iframe tab chỉ gán src (từ data-src) khi người dùng mở tab lần đầu. -->
-<div id="flash" style="display:none;width:100%;margin:0;padding:0;"><iframe id="flashHubFrame" data-src="pages/flashcard/hub.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="forum" style="display:none;width:100%;margin:0;padding:0;"><iframe id="forumFrame" data-src="pages/blog/forum.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="blog" style="display:none;width:100%;margin:0;padding:0;"><iframe id="blogFrame" data-src="pages/blog/blog.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" data-src="pages/features/hubfile.html" style="width:100%;height:100vh;border:none;"></iframe></div>
-<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" data-src="pages/features/phong-hoc.html" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="flash" style="display:none;width:100%;margin:0;padding:0;"><iframe id="flashHubFrame" data-src="pages/flashcard/hub.html" title="Flashcard" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="forum" style="display:none;width:100%;margin:0;padding:0;"><iframe id="forumFrame" data-src="pages/blog/forum.html" title="Forum" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="blog" style="display:none;width:100%;margin:0;padding:0;"><iframe id="blogFrame" data-src="pages/blog/blog.html" title="Blog" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="tai-lieu" style="display:none;width:100%;margin:0;padding:0;"><iframe id="taiLieuFrame" data-src="pages/features/hubfile.html" title="Tài liệu" style="width:100%;height:100vh;border:none;"></iframe></div>
+<div id="phong-hoc" style="display:none;width:100%;margin:0;padding:0;"><iframe id="phongHocFrame" data-src="pages/features/phong-hoc.html" title="Phòng học" style="width:100%;height:100vh;border:none;"></iframe></div>
 
 <div id="quiz"></div>
 
@@ -1695,7 +1717,7 @@ window.addEventListener("message", async (event) => {
 
     <div class="lh-footer-brand">
       <div class="lh-footer-brand-logo">
-        <img src="/assets/images/favicon.png" alt="LearnHub Logo">
+        <img src="/assets/images/favicon.png" alt="LearnHub Logo" width="44" height="44" loading="lazy" decoding="async">
         <h3>LearnHub Platform</h3>
       </div>
       <p>Nền tảng học tập trực tuyến đột phá, đồng hành cùng học sinh và sinh viên trên con đường chinh phục tri thức.</p>
@@ -1715,7 +1737,7 @@ window.addEventListener("message", async (event) => {
       <h4>Hỗ trợ</h4>
       <ul class="lh-footer-links">
         <li><a href="/pages/legal_info/faq.html">Trung tâm trợ giúp</a></li>
-        <li><a href="javascript:void(0);" onclick="openFeedbackModal()">Góp ý ý kiến</a></li>
+        <li><button type="button" onclick="openFeedbackModal()">Góp ý ý kiến</button></li>
       </ul>
     </div>
 
@@ -1744,7 +1766,7 @@ window.addEventListener("message", async (event) => {
 <div class="lh-version-popup" id="lh-version-popup" role="dialog" aria-modal="true" aria-label="Thông tin phiên bản" onclick="if(event.target===this)this.classList.remove('lh-version-show')">
   <div class="lh-version-card">
     <button type="button" class="lh-version-close" aria-label="Đóng" onclick="document.getElementById('lh-version-popup').classList.remove('lh-version-show')">&times;</button>
-    <img class="lh-version-logo" src="/assets/images/favicon.png" alt="LearnHub">
+    <img class="lh-version-logo" src="/assets/images/favicon.png" alt="LearnHub" width="52" height="52" loading="lazy" decoding="async">
     <p class="lh-version-name">LearnHub Platform</p>
     <div class="lh-version-badge"><i class="fa-solid fa-code-branch"></i> v1.26.8.2</div>
     <div class="lh-version-date"><i class="fa-regular fa-calendar-check"></i> Cập nhật ngày 21/08/2026</div>
@@ -1754,7 +1776,7 @@ window.addEventListener("message", async (event) => {
 <div id="lh-feedback-overlay" class="lh-popup-overlay" onclick="closeFeedbackModalByOverlay(event)">
   <div class="lh-popup-content">
     <button class="lh-popup-close" onclick="closeFeedbackModal()" title="Đóng">&times;</button>
-    <iframe id="lhFeedbackFrame" data-src="pages/legal_info/gop-y.html" class="lh-popup-iframe"></iframe>
+    <iframe id="lhFeedbackFrame" data-src="pages/legal_info/gop-y.html" title="Góp ý" class="lh-popup-iframe"></iframe>
   </div>
 </div>
 
@@ -1915,7 +1937,7 @@ window.addEventListener("message", async (event) => {
     z-index: 9999;
     background: white;
     overflow: hidden;
-" loading="lazy"></iframe>
+" title="Trợ lý Hubie AI" loading="lazy"></iframe>
 
 <style>
     @media (max-width: 768px) {
@@ -1942,7 +1964,7 @@ window.addEventListener("message", async (event) => {
   align-items: center;
   justify-content: center;
 ">
-  <img src="assets/images/chatboiavt.png" alt="Hubie" style="width:64px;height:64px;pointer-events:none;border-radius:50%;">
+  <img src="assets/images/chatboiavt.webp" width="64" height="64" alt="Hubie" decoding="async" style="width:64px;height:64px;pointer-events:none;border-radius:50%;">
 </div>
 <style>
     .no-scrollbar::-webkit-scrollbar{width:0;height:0}
@@ -1957,7 +1979,7 @@ window.addEventListener("message", async (event) => {
             </button>
         </div>
         <div class="flex-1 overflow-hidden">
-            <iframe id="schedule-full-frame" src="" class="w-full h-full border-0 no-scrollbar"></iframe>
+            <iframe id="schedule-full-frame" title="Lịch học" class="w-full h-full border-0 no-scrollbar" style="width:100%;height:100%;"></iframe>
         </div>
     </div>
 </div>
@@ -1980,7 +2002,7 @@ window.addEventListener("message", async (event) => {
         m.classList.remove('opacity-100');
         m.querySelector('div').classList.add('scale-95');
         m.querySelector('div').classList.remove('scale-100');
-        setTimeout(() => { document.getElementById('schedule-full-frame').src = ''; }, 300);
+        setTimeout(() => { document.getElementById('schedule-full-frame').removeAttribute('src'); }, 300);
     }
     document.getElementById('schedule-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeScheduleModal(); });
 </script>
@@ -2027,10 +2049,11 @@ window.addEventListener("message", async (event) => {
   dotsWrap.className = 'feature-dots';
   for (var d = 0; d < cards.length; d++) {
     (function (idx) {
-      var dot = document.createElement('span');
+      var dot = document.createElement('button');
+      dot.type = 'button';
       dot.className = 'dot';
-      dot.setAttribute('role', 'button');
-      dot.setAttribute('tabindex', '0');
+      dot.setAttribute('aria-label', 'Trang tính năng ' + (idx + 1));
+      dot.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
       dot.addEventListener('click', function () { setActive(idx); start(); });
       dotsWrap.appendChild(dot);
     })(d);
@@ -2055,6 +2078,7 @@ window.addEventListener("message", async (event) => {
     for (var i = 0; i < cards.length; i++) {
       cards[i].classList.toggle('active', i === index);
       dots[i].classList.toggle('active', i === index);
+      dots[i].setAttribute('aria-current', i === index ? 'true' : 'false');
     }
     dotsWrap.style.setProperty('--feat-dot', getColor(cards[index]));
     if (!prefersReduced) {
