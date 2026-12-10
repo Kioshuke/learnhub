@@ -2292,6 +2292,9 @@ font-size:15px;
 font-weight:600;
 border-radius:0;
 box-shadow:0 6px 15px rgba(0,0,0,0.25);
+/* Chiều cao cố định: ticker có sẵn chữ trong HTML nên không còn nhảy layout
+   khi JS/RPC thay nội dung (trước đây rỗng lúc load -> CLS). */
+min-height:46px;
 }
 
 
@@ -2304,6 +2307,7 @@ overflow:hidden;
 display:inline-block;
 white-space:nowrap;
 padding-left:100%;
+line-height:22px;
 animation:scrollText 18s linear infinite;
 will-change:transform;
 }
@@ -3159,7 +3163,7 @@ body.dark-mode .quiz-btn {
   animation: hubieWave 2.5s infinite;
 }
 
-.hubie-content h4 {
+.hubie-content :is(h2, h3, h4) {
   margin: 0 0 4px 0;
   color: #fff;
   font-size: 14.5px;
@@ -3279,7 +3283,7 @@ body.dark-mode .quiz-btn {
 .hubie-feat-content {
   min-width: 0;
 }
-.hubie-feat-content h4 {
+.hubie-feat-content :is(h2, h3, h4) {
   margin: 0 0 4px 0;
   color: #fff;
   font-size: 14.5px;

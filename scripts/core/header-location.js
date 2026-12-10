@@ -21,8 +21,9 @@
 
   var STORAGE_KEY = "lhHeaderLocationV1";
   var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+  /* BigDataCloud nhận diện vị trí theo IP của client khi không truyền lat/lon,
+     nên chỉ cần 1 request, không phụ thuộc endpoint /api/location của site. */
   var REVERSE_BASE = "https://api.bigdatacloud.net/data/reverse-geocode-client";
-  var IP_ENDPOINT = "/api/location";
 
   var currentText = "";
   var fallbackText = "";
@@ -138,25 +139,14 @@
     return province || ward || "";
   }
 
-  function reverseGeocode(lat, lon) {
-    var url = REVERSE_BASE +
-      "?latitude=" + encodeURIComponent(lat) +
-      "&longitude=" + encodeURIComponent(lon) +
-      "&localityLanguage=vi";
+  function reverseGeocode() {
+    var url = REVERSE_BASE + "?localityLanguage=vi";
     return fetchJson(url, 8000).then(normalizePlace);
   }
 
   /* Nguồn duy nhất: IP. Hỏng thì mới nhường cho cache/text mặc định. */
   function ipFallback() {
-    return fetchJson(IP_ENDPOINT + "?t=" + Date.now(), 6000)
-      .then(function (geo) {
-        var lat = Number(geo && geo.latitude);
-        var lon = Number(geo && geo.longitude);
-        if (!isFinite(lat) || !isFinite(lon) || (lat === 0 && lon === 0)) {
-          throw new Error("không có tọa độ từ IP");
-        }
-        return reverseGeocode(lat, lon);
-      })
+    return reverseGeocode()
       .then(function (text) {
         if (!text) throw new Error("không xác định được tên địa phương");
         settle(text, true);
