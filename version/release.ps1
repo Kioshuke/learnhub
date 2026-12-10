@@ -115,7 +115,16 @@ try {
     })
     [System.IO.File]::WriteAllText($swPath, $sw, $utf8NoBom)
 
-    # ---------- 9. Luôn commit + push (kể cả khi không có thay đổi code) ----------
+    # ---------- 9. Build Tailwind CSS (đảm bảo class mới trong HTML được đóng gói) ----------
+    # Pipeline auto-update index.html (nếu có, bên ngoài repo) chỉ thay URL ảnh, không chèn class Tailwind.
+    # Dù vậy vẫn build trước khi commit để CSS tĩnh luôn khớp với class đang dùng trong HTML/JS.
+    Write-Host " Building Tailwind CSS..." -ForegroundColor Cyan
+    $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+    if (-not $npmCmd) { throw "Khong tim thay npm. Cai Node.js roi chay: npm install" }
+    & npm run build
+    if ($LASTEXITCODE -ne 0) { throw "Tailwind build that bai (npm run build)." }
+
+    # ---------- 10. Luôn commit + push (kể cả khi không có thay đổi code) ----------
     # Thêm timestamp vào commit để luôn có thay đổi (version.json/service-worker luôn khác)
     git add .
     git commit -m "release v$newVersion ($updatedVi $now.ToString('HH:mm'))" --allow-empty
