@@ -329,7 +329,7 @@ document.addEventListener('click',function(e){
       return el;
     }
 
-    async function loadMailbox() {
+    async function loadMailboxNow() {
       try {
         if(window.__lhGuest) return; // khách chưa đăng nhập: không tải hộp thư
         var userCreatedAt = null;
@@ -396,6 +396,20 @@ document.addEventListener('click',function(e){
         if (list.children.length === 0) list.appendChild(createWelcomeEl());
         firstMailboxLoad = false;
       }
+    }
+    /* Chống trùng request: nhiều nguồn cùng gọi loadMailbox (load đầu trang,
+       sau đăng nhập, poll 30s, quay lại tab). Nếu đang có request thì dùng lại,
+       và bỏ qua các lần gọi sát nhau (< 2s). */
+    var _mailboxInFlight = null;
+    var _mailboxLastAt = 0;
+    function loadMailbox() {
+      if (_mailboxInFlight) return _mailboxInFlight;
+      if (Date.now() - _mailboxLastAt < 2000) return Promise.resolve();
+      _mailboxInFlight = loadMailboxNow().finally(function () {
+        _mailboxInFlight = null;
+        _mailboxLastAt = Date.now();
+      });
+      return _mailboxInFlight;
     }
     window.loadMailbox = loadMailbox;
     loadMailbox();
@@ -1113,6 +1127,7 @@ async function startAccessGuards(user){
   try {
     accessGuardInterval = setInterval(async () => {
       if(authGuardTriggered) return;
+      if(document.hidden) return; // tab ẩn: bỏ qua poll
       const ok = await emailAllowed(user.email);
       if(!ok){
         logAppError({ source: "index-guard", category: "whitelist", level: "warning", code: "WHITELIST_REVOKED", message: "User đang dùng web bị gỡ whitelist (phát hiện qua poll 5s).", email: user.email, detail: { uid: user.uid } });
@@ -1123,7 +1138,7 @@ async function startAccessGuards(user){
           "whitelist"
         );
       }
-    }, 5000);
+    }, 30000);
   } catch (e) {}
 
   // User guard: realtime theo dõi hồ sơ của chính user (disabled / bị xóa).
@@ -1327,15 +1342,17 @@ if(user){
   if(!activeInterval){
     activeInterval = setInterval(()=>{
       const u = currentSupabaseUser;
+      if(document.hidden) return;
       if(u){
         sendHeartbeat(u.id);
       }
-      }, 5000);
+      }, 30000);
   }
 
   // ✅ MAILBOX — polling 30s (thay cho realtime channel để giảm WebSocket connections)
   if(!mailboxPollInterval && typeof window.loadMailbox === "function"){
     mailboxPollInterval = setInterval(()=>{
+      if(document.hidden) return; // tab ẩn: không gọi Supabase
       if(window.loadMailbox) window.loadMailbox();
     }, 30000);
   }
@@ -1390,17 +1407,31 @@ if (user) {
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
+    // Tab ẩn: dừng hẳn mọi poll Supabase (heartbeat + hộp thư), báo offline.
     if(activeInterval){ clearInterval(activeInterval); activeInterval = null; }
+    if(mailboxPollInterval){ clearInterval(mailboxPollInterval); mailboxPollInterval = null; }
     updateStatus(false);
   } else {
     updateStatus(true);
     if(!activeInterval){
       activeInterval = setInterval(()=>{
         const u = currentSupabaseUser;
+        if(document.hidden) return;
         if(u){
           sendHeartbeat(u.id);
         }
-    }, 5000);
+    }, 30000);
+    }
+    // Quay lại tab: khởi động lại poll hộp thư 30s + cập nhật ngay 1 lần
+    // (không trùng request nhờ dedupe trong loadMailbox).
+    if(currentSupabaseUser && typeof window.loadMailbox === "function"){
+      if(!mailboxPollInterval){
+        mailboxPollInterval = setInterval(()=>{
+          if(document.hidden) return;
+          if(window.loadMailbox) window.loadMailbox();
+        }, 30000);
+      }
+      window.loadMailbox();
     }
   }
 });
@@ -1442,7 +1473,9 @@ async function refreshOnlineList(){
   const list = document.getElementById("onlineList");
   if (!list) return;
 
-  const ACTIVE_THRESHOLD = 10000;
+  // Heartbeat 30s -> cửa sổ "đang trực tuyến" phải rộng hơn 2 nhịp (65s)
+  // để user không nhấp nháy offline giữa 2 lần gửi.
+  const ACTIVE_THRESHOLD = 65000;
   const thresholdTime = Date.now() - ACTIVE_THRESHOLD;
 
   try {

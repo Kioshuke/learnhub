@@ -819,7 +819,7 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
         // Render lưới users: tối đa 17 người + ô "Xem thêm" (18 ô = 3 hàng x 6)
         function renderUserGrid(container, users) {
             const now = Date.now();
-            const ACTIVE_THRESHOLD = 10000; // presence theo heartbeat: quá 10s không có tín hiệu = offline
+            const ACTIVE_THRESHOLD = 65000; // heartbeat 30s: qua 65s khong co tin hieu = offline
 
             const displayUsers = users.slice(0, 17);
             const hasMore = users.length > 17;
@@ -866,7 +866,7 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
 
             // Sắp xếp: online trước (theo bảng chữ cái), offline sau (theo bảng chữ cái)
             const now = Date.now();
-            const ACTIVE_THRESHOLD = 10000; // presence theo heartbeat: quá 30s không có tín hiệu = offline
+            const ACTIVE_THRESHOLD = 65000; // heartbeat 30s: qua 65s khong co tin hieu = offline
 
             users.sort((a, b) => {
                 const aOnline = a.online && a.last_active && (now - a.last_active) < ACTIVE_THRESHOLD;
@@ -932,7 +932,7 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
             if (!modal || !listEl) return;
 
             const now = Date.now();
-            const ACTIVE_THRESHOLD = 10000;
+            const ACTIVE_THRESHOLD = 65000; // heartbeat 30s: qua 65s khong co tin hieu = offline
 
             let html = '';
             allUsersData.forEach(u => {
@@ -1426,7 +1426,7 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
                     }
                     if (data.online && data.online_start_time > 0 && data.last_active) {
                         const sessionStart = Math.max(data.online_start_time, periodStart);
-                        const endMs = (now - data.last_active) < 10000 ? now : data.last_active;
+                        const endMs = (now - data.last_active) < 65000 ? now : data.last_active;
                         const sessionSeconds = Math.max(0, Math.floor((endMs - sessionStart) / 1000));
                         if (userPeriodKey === periodKey) effectiveTimer += sessionSeconds;
                         else effectiveTimer = sessionSeconds;
@@ -1513,7 +1513,7 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
                     }
                     if (data.online && data.online_start_time > 0 && data.last_active) {
                         const sessionStart = Math.max(data.online_start_time, periodStart);
-                        const endMs = (now - data.last_active) < 10000 ? now : data.last_active;
+                        const endMs = (now - data.last_active) < 65000 ? now : data.last_active;
                         const sessionSeconds = Math.max(0, Math.floor((endMs - sessionStart) / 1000));
                         if (userPeriodKey === periodKey) effectiveTimer += sessionSeconds;
                         else effectiveTimer = sessionSeconds;

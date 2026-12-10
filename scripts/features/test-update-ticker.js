@@ -96,6 +96,8 @@ export function initTestUpdateTicker(supabaseClient) {
       let refreshTimer = null;
       let resizeTimer = null;
       let channel = null;
+      let inFlight = false;
+      let lastRefreshAt = 0;
 
       function setDurationSafe() {
         if (!disposed) setDuration(el);
@@ -109,6 +111,10 @@ export function initTestUpdateTicker(supabaseClient) {
 
       async function refresh() {
         if (disposed || document.hidden) return;
+        // Gộp nhiều nguồn gọi cùng lúc (focus + visibilitychange + realtime + poll)
+        // thành 1 request: đang gọi thì bỏ qua, và không gọi lại trong 2s.
+        if (inFlight || Date.now() - lastRefreshAt < 2000) return;
+        inFlight = true;
         const id = ++requestId;
         try {
           const { data, error } = await supabaseClient.rpc("list_published_test_sets");
@@ -123,6 +129,9 @@ export function initTestUpdateTicker(supabaseClient) {
           apply(formatLatestTestItems(latest));
         } catch (e) {
           console.warn("[test-update-ticker]", e && e.message ? e.message : e);
+        } finally {
+          inFlight = false;
+          lastRefreshAt = Date.now();
         }
       }
 

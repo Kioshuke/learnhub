@@ -473,7 +473,7 @@
                     .select("id, name, email, photo, online, online_timer, online_start_time, online_week_key, last_active, disabled");
                 const rows = [];
                 const now = Date.now();
-                const THRESHOLD = 10000;
+                const THRESHOLD = 65000; // heartbeat 30s
                 const currentPeriodKey = getPeriodKey();
                 const periodStart = getPeriodStartMs();
                 for (const ud of (allUsers || [])) {
