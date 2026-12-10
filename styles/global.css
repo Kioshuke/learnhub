@@ -3559,6 +3559,14 @@ body.dark-mode .quiz-btn {
   transform: translateY(0);
 }
 
+/* Hero (slideshow) là phần tử LCP: hiển thị ngay, không chờ reveal bằng JS.
+   Nếu ẩn đi, LCP bị đẩy tới khi JS chạy xong + hết transition (từng ~6s). */
+.js .slideshow-wrapper.reveal-item {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 .reveal-item.in-view {
   opacity: 1;
   transform: translateY(0);
