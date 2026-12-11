@@ -72,7 +72,7 @@ function setDuration(el) {
   // Hai track giống nhau: đi đúng 1 track (= 50% tổng chiều rộng) là hết 1 vòng.
   const track = el.querySelector('.ticker-track');
   const width = (track ? track.scrollWidth : (el.scrollWidth / 2)) || 1700;
-  const secs = Math.min(90, Math.max(15, Math.round(width / PX_PER_SECOND)));
+  const secs = Math.min(90, Math.max(6, Math.round(width / PX_PER_SECOND)));
   const next = secs + "s";
   if (el.style.animationDuration === next) return;
   el.style.animationDuration = next;
@@ -99,6 +99,7 @@ export function initTestUpdateTicker(supabaseClient) {
         if (container) container.style.display = "";
         setTickerContent(el, GUEST_TEXT, true);
         setDuration(el);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setDuration(el); });
         return;
       }
 
@@ -114,6 +115,7 @@ export function initTestUpdateTicker(supabaseClient) {
       function setDurationSafe() {
         if (!disposed) setDuration(el);
       }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(setDurationSafe);
 
       function apply(html) {
         if (html) {

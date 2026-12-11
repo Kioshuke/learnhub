@@ -58,7 +58,7 @@ export function renderTestDetail(test = {}) {
           <p class="text-xs font-semibold truncate" style="color:var(--text-sub)">${subject ? `${esc(subject)} · ` : ""}${questionCount} câu · ${duration}</p>
         </div>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="review-stats-grid">
         ${miniStat("Số câu", String(questionCount), "#2563eb", "rgba(37,99,235,.08)")}
         ${miniStat("Thời gian", duration, "#8b5cf6", "rgba(139,92,246,.08)")}
         ${miniStat("Điểm tối đa", String(maxScore), "#f59e0b", "rgba(245,158,11,.1)")}
@@ -122,7 +122,7 @@ export function renderAttemptDetail(attempt, studentName = "") {
         </div>
         ${scoreHidden ? "" : `<div class="attempt-score" style="background:${scoreStyle.bg};color:${scoreStyle.fg};min-width:56px;font-size:20px">${displayedScore}</div>`}
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="review-stats-grid">
         ${miniStat("Đúng", scoreHidden ? "Ẩn" : `${correct}/${total}`, "#2563eb", "rgba(37,99,235,.08)")}
         ${miniStat("Thời gian", duration || "—", "#8b5cf6", "rgba(139,92,246,.08)")}
         ${miniStat("Thang điểm", String(maxScore), "#f59e0b", "rgba(245,158,11,.1)")}

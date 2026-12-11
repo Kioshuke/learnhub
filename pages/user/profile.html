@@ -100,6 +100,13 @@
         .lh-header-btn:hover {
             transform: translateY(-1px);
         }
+        .lh-settings-btn {
+            width:auto; min-width:42px; height:38px; padding:0 13px; border-radius:12px;
+            display:inline-flex; align-items:center; justify-content:center; gap:8px;
+            color:#fff; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.42);
+            box-shadow:0 4px 12px rgba(15,23,42,.18); font-size:13px; font-weight:700;
+        }
+        .lh-settings-btn:hover { background:rgba(255,255,255,.32); box-shadow:0 6px 16px rgba(15,23,42,.24); }
 
         /* ===== CARDS ===== */
         .lh-card {
@@ -135,6 +142,27 @@
             transform: translateY(-1px);
             box-shadow: 0 6px 14px rgba(2,12,27,0.07);
         }
+        .profile-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
+        .profile-stats-grid .lh-stat { min-width:0; }
+        .profile-stats-grid .lh-stat > span:first-child { line-height:1.35; }
+        .settings-contact-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.625rem; }
+        #users-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.5rem; }
+        #users-grid > * { min-width:0; }
+        #settings-modal { justify-content:flex-end; align-items:stretch; }
+        #settings-modal .lh-modal-box {
+            position:absolute; top:0; right:0; width:min(33.333vw,520px); height:100dvh; max-height:none;
+            max-width:none; border-radius:20px 0 0 20px; transform:translateX(100%);
+            transition:transform .42s cubic-bezier(.22,1,.36,1); overflow-y:auto;
+            will-change:transform; backface-visibility:hidden;
+        }
+        #settings-modal.settings-panel-open .lh-modal-box { transform:translateX(0); }
+        #settings-modal.settings-panel-closing .lh-modal-box { transform:translateX(100%); }
+        @media (max-width:700px) {
+            .profile-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            #settings-modal .lh-modal-box { width:min(88vw,420px); }
+        }
+        @media (max-width:380px) { #users-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+        @media (prefers-reduced-motion:reduce) { #settings-modal .lh-modal-box { transition:none; } }
         .lh-frame-box {
             background: rgba(255,255,255,0.55);
             border: 1px solid var(--card-border);
@@ -315,7 +343,7 @@
     <!-- HEADER (full-bleed sát mép trên) -->
     <div class="lh-header w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 sm:px-5 py-2.5">
         <div class="flex items-center justify-start min-w-0">
-            <button onclick="history.back()" class="lh-header-btn text-sm font-semibold text-white/90 hover:text-white">
+            <button onclick="profileBack()" class="lh-header-btn text-sm font-semibold text-white/90 hover:text-white">
                 <i class="fas fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Quay lại</span>
             </button>
         </div>
@@ -327,8 +355,8 @@
             </div>
         </div>
         <div class="flex items-center justify-end min-w-0">
-            <button id="settings-btn" onclick="openSettingsModal()" class="lh-header-btn w-8 h-8 rounded-full items-center justify-center text-white/90 hover:bg-white/15 hover:text-white">
-                <i class="fas fa-cog text-sm"></i>
+            <button id="settings-btn" onclick="openSettingsModal()" class="lh-header-btn lh-settings-btn" aria-label="Mở cài đặt hồ sơ">
+                <i class="fas fa-cog"></i><span>Cài đặt</span>
             </button>
         </div>
     </div>
@@ -407,7 +435,7 @@
                 <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-widest flex items-center gap-2" style="color:var(--text-sub)">
                     <span class="lh-tile-icon" style="background:var(--tint-amber);color:#f59e0b"><i class="fas fa-chart-bar"></i></span> Thống kê hiệu suất cá nhân
                 </h3>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="profile-stats-grid">
                     <div class="lh-stat p-3 flex flex-col justify-between min-h-[68px]" style="background:var(--tint-blue);border-color:rgba(37,99,235,0.25)">
                         <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--blue-accent)"><i class="fas fa-book-open text-[11px] mr-1" style="color:#1d4ed8"></i> Bài Đã Làm</span>
                         <span id="stat-total-tests" class="text-xl font-extrabold mt-0.5" style="color:var(--blue-accent)"><span class="skeleton inline-block rounded" style="width:30px;height:1.2em;vertical-align:middle;">&nbsp;</span></span>
@@ -615,19 +643,13 @@
                     <input type="text" id="input-bio" placeholder="Nhập châm ngôn học tập của bạn..." class="lh-input">
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="lh-label">Ngày tháng năm sinh</label>
-                        <input type="date" id="input-birth" class="lh-input">
-                    </div>
-                    <div>
-                        <label class="lh-label">Số điện thoại</label>
-                        <input type="tel" id="input-phone" placeholder="09xxxxxxxx" class="lh-input">
-                    </div>
+                <div>
+                    <label class="lh-label">Ngày tháng năm sinh</label>
+                    <input type="date" id="input-birth" class="lh-input">
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="col-span-1">
+                <div class="settings-contact-row">
+                    <div>
                         <label class="lh-label">Giới tính</label>
                         <select id="input-gender" class="lh-input">
                             <option value="">Chọn</option>
@@ -636,10 +658,15 @@
                             <option value="Khác">Khác</option>
                         </select>
                     </div>
-                    <div class="col-span-2">
+                    <div>
+                        <label class="lh-label">Số điện thoại</label>
+                        <input type="tel" id="input-phone" placeholder="09xxxxxxxx" class="lh-input">
+                    </div>
+                </div>
+
+                <div>
                         <label class="lh-label">Thông tin trường học</label>
                         <input type="text" id="school-name-display" placeholder="Tên trường học..." class="lh-input">
-                    </div>
                 </div>
 
                 <div class="flex gap-2 pt-2.5 border-t" style="border-color:var(--card-border)">
@@ -816,13 +843,13 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
             }
         }
 
-        // Render lưới users: tối đa 17 người + ô "Xem thêm" (18 ô = 3 hàng x 6)
+        // Render lưới users: tối đa 23 người + ô "Xem thêm" (24 ô = 4 hàng x 6)
         function renderUserGrid(container, users) {
             const now = Date.now();
             const ACTIVE_THRESHOLD = 65000; // heartbeat 30s: qua 65s khong co tin hieu = offline
 
-            const displayUsers = users.slice(0, 17);
-            const hasMore = users.length > 17;
+            const displayUsers = users.slice(0, 23);
+            const hasMore = users.length > 23;
 
             let html = '';
             displayUsers.forEach(u => {
@@ -841,11 +868,11 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
                 `;
             });
 
-            // Ô "Xem thêm" chiếm vị trí thứ 18
+            // Ô "Xem thêm" chiếm vị trí thứ 24
             if (hasMore) {
                 html += `
                     <div class="flex flex-col items-center justify-center p-0.5 rounded-lg hover:bg-white hover:shadow-sm transition-all cursor-pointer border border-dashed border-blue-200 bg-blue-50/30 h-[60px]" onclick="viewAllUsers()">
-                        <i class="fas fa-ellipsis-h text-xs text-lh-primary"></i>
+                        <i class="fas fa-arrow-right text-xs text-lh-primary"></i>
                         <span class="text-xs font-bold text-lh-primary mt-1">Xem thêm</span>
                     </div>
                 `;
@@ -923,6 +950,19 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
 
             // Load profile người khác
             loadViewUserProfile(userId);
+        };
+
+        window.profileBack = function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('user') && params.get('user') !== currentUserId) {
+                params.delete('user');
+                const nextUrl = new URL(window.location.href);
+                nextUrl.search = params.toString();
+                window.history.pushState({ userId: currentUserId }, '', nextUrl.href);
+                loadOwnProfile();
+                return;
+            }
+            window.location.href = '../../index.html';
         };
 
         // Xem tất cả users (mở modal danh sách đầy đủ)
@@ -1480,6 +1520,10 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
             // Hiển thị lại phần Hệ Thống Hồ Sơ Người Dùng khi xem profile của mình
             const usersSection = document.getElementById('users-section');
             if (usersSection) usersSection.style.display = 'block';
+            const settingsBtn = document.getElementById('settings-btn');
+            if (settingsBtn) settingsBtn.style.display = '';
+            const deleteQuickBtn = document.getElementById('delete-account-quick-btn');
+            if (deleteQuickBtn) deleteQuickBtn.style.display = '';
 
             // Hiển thị + tải lịch sử làm bài của chính mình
             const attemptsSection = document.getElementById('attempts-section');
@@ -1582,9 +1626,10 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
 
         window.openSettingsModal = function() {
             settingsEditing = true;
+            window.clearTimeout(settingsModal._closeTimer);
+            settingsModal.classList.remove('settings-panel-closing');
             settingsModal.classList.remove('opacity-0', 'pointer-events-none');
-            settingsModal.firstElementChild.classList.remove('scale-95');
-            settingsModal.firstElementChild.classList.add('scale-100');
+            settingsModal.classList.add('settings-panel-open');
             switchSettingsTab('info');
         }
 
@@ -1631,9 +1676,13 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
 
         window.closeSettingsModal = function() {
             settingsEditing = false;
-            settingsModal.classList.add('opacity-0', 'pointer-events-none');
-            settingsModal.firstElementChild.classList.remove('scale-100');
-            settingsModal.firstElementChild.classList.add('scale-95');
+            settingsModal.classList.remove('settings-panel-open');
+            settingsModal.classList.add('settings-panel-closing');
+            window.clearTimeout(settingsModal._closeTimer);
+            settingsModal._closeTimer = window.setTimeout(() => {
+                settingsModal.classList.add('opacity-0', 'pointer-events-none');
+                settingsModal.classList.remove('settings-panel-closing');
+            }, 420);
             document.getElementById('input-old-password').value = "";
             document.getElementById('input-new-password').value = "";
             document.getElementById('input-confirm-password').value = "";

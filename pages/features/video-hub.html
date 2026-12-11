@@ -130,6 +130,19 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
 .search input:focus{border-color:var(--blue)}
 .search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
 .list{overflow-y:auto;flex:1;min-height:0}
+.skeleton{position:relative;overflow:hidden;background:var(--line);border-radius:8px}
+.skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--card) 75%,transparent),transparent);animation:shimmer 1.35s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.list-skeleton{padding:0 16px 16px}
+.skeleton-chapter{height:46px;margin:12px 0}
+.skeleton-item{display:flex;align-items:center;gap:12px;padding:10px 4px}
+.skeleton-thumb{width:44px;height:44px;border-radius:12px;flex:none}
+.skeleton-lines{flex:1;display:grid;gap:8px}
+.skeleton-line{height:11px}
+.skeleton-line.short{width:55%}
+.player-skeleton{width:100%;aspect-ratio:16/9;display:grid;place-items:center;border-radius:12px;background:#0b1220}
+.player-skeleton::after{background:linear-gradient(90deg,transparent,rgba(148,163,184,.2),transparent)}
+@media(prefers-reduced-motion:reduce){.skeleton::after{animation:none}}
 .list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
 .chap{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--blue-soft);color:var(--text);
   font-weight:700;font-size:14.5px;text-align:left;border-top:1px solid var(--line)}
@@ -195,7 +208,7 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
     </nav>
     <div class="card top-blue main-card">
       <h1 id="title">Chưa chọn bài</h1>
-      <div class="player-area"><div class="player" id="player"></div></div>
+      <div class="player-area"><div class="player player-skeleton" id="player" aria-label="Đang tải video" aria-busy="true"></div></div>
       <div class="controls">
         <button class="btn btn-ghost" id="prev"><i class="fa-solid fa-chevron-left"></i> Bài trước</button>
         <button class="btn btn-primary" id="doneBtn" disabled><i class="fa-solid fa-check"></i> Đánh dấu hoàn thành</button>
@@ -217,7 +230,7 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
       <div class="bar"><i id="barFill"></i></div>
       <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Tìm bài học..."></div>
     </div>
-    <div class="list" id="list"></div>
+    <div class="list" id="list" aria-label="Đang tải danh sách video" aria-busy="true"><div class="list-skeleton" aria-hidden="true"><div class="skeleton skeleton-chapter"></div><div class="skeleton-item"><div class="skeleton skeleton-thumb"></div><div class="skeleton-lines"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div></div><div class="skeleton-item"><div class="skeleton skeleton-thumb"></div><div class="skeleton-lines"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div></div><div class="skeleton-item"><div class="skeleton skeleton-thumb"></div><div class="skeleton-lines"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div></div><div class="skeleton skeleton-chapter"></div></div></div>
   </aside>
 </main>
 
@@ -721,6 +734,7 @@ function currentLesson() {
 
 function renderList() {
   const listEl = $("#list");
+  listEl.removeAttribute("aria-busy");
   const course = state.course;
   if (!course) {
     listEl.innerHTML = '<p style="padding:24px;color:var(--muted);text-align:center">Chưa có video nào được đăng.</p>';
@@ -781,11 +795,15 @@ function renderLesson() {
   document.querySelector(".wrap").classList.toggle("idle", !lesson);
   if (!lesson) {
     destroyYT();
+    $("#player").classList.remove("player-skeleton");
+    $("#player").removeAttribute("aria-busy");
+    $("#player").innerHTML = "";
     renderList();
     renderProgress();
     updateDoneBtn();
     return;
   }
+  $("#player").removeAttribute("aria-busy");
   const i = course.lessons.findIndex(l => l.id === lesson.id);
   $("#title").textContent = lesson.title;
   $("#title").title = lesson.title;
@@ -940,7 +958,6 @@ window.addEventListener("message", function (event) {
     return;
   }
 
-  $("#list").innerHTML = '<p style="padding:24px;color:var(--muted);text-align:center">Đang tải video...</p>';
   await loadSession();
   if (!state.user) {
     showAccessGate("Bạn cần đăng nhập", "Đăng nhập LearnHub rồi mở lại khóa video trong Phòng Học.", false);

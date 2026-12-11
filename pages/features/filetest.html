@@ -513,9 +513,72 @@
         .confirm-line-danger { background: #fdecec; border: 1px solid #f6c8c8; color: #b91c1c; }
         body.dark-mode .confirm-line-warn   { background: rgba(234,179,8,.12); border-color: rgba(234,179,8,.3); color: #facc15; }
         body.dark-mode .confirm-line-danger { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.3); color: #f87171; }
+
+        /* ===== Gi? nguy?n layout: ch? ??i c? ch? cu?n (desktop m?c l?c cu?n ??c l?p, mobile kh?a n?n khi m? m?c l?c) ===== */
+        @media (min-width: 1025px) {
+          body.review-split-page .main-layout > .sidebar {
+            max-height: calc(100dvh - 130px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+          }
+          body.review-split-page .main-layout > .sidebar .sidebar-header {
+            flex: 0 0 auto;
+            margin-bottom: 8px;
+          }
+          body.review-split-page .main-layout > .sidebar .nav-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-right: 2px;
+          }
+          body.review-split-page .main-layout > .sidebar .nav-grid::-webkit-scrollbar { display: none; }
+          body.review-split-page .main-layout > .sidebar .nav-grid > .nav-section-label:first-child { margin-top: 2px; }
+          body.review-split-page .main-layout > .sidebar .nav-section-label {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: var(--card, #fff);
+            padding-top: 4px;
+            padding-bottom: 2px;
+          }
+        }
+        @media (max-width: 1024px) {
+          body.review-split-page.toc-open { overflow: hidden; }
+          body.review-split-page .sidebar {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: min(66dvh, 560px);
+          }
+          body.review-split-page .sidebar .sidebar-header { flex: 0 0 auto; margin-bottom: 8px; }
+          body.review-split-page .sidebar .nav-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+          }
+          body.review-split-page .sidebar .nav-grid::-webkit-scrollbar { display: none; }
+          body.review-split-page .sidebar .nav-grid > .nav-section-label:first-child { margin-top: 2px; }
+          body.review-split-page .sidebar .nav-section-label {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: var(--card, #fff);
+            padding-top: 4px;
+            padding-bottom: 2px;
+          }
+        }
     </style>
 </head>
-<body>
+<body class="review-split-page">
 
 <script>
 // If this page is loaded inside an iframe, remove outer paddings and hide its header
@@ -1731,6 +1794,8 @@ function reviewMode() {
         const isVisible = (sidebar.style.display === 'block');
         sidebar.style.display = isVisible ? '' : 'block';
         overlay.style.display = isVisible ? 'none' : 'flex';
+        const isMobile = window.innerWidth <= 1024;
+        document.body.classList.toggle('toc-open', isMobile && !isVisible);
     }
     function confirmRestart() {
     location.reload();

@@ -6,7 +6,7 @@
   <title>Tạo mã QR - LearnHub</title>
   <link rel="icon" href="../../assets/images/favicon.png" sizes="any">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script id="qrCodeLibrary" async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --lh-primary: #1A73E8;
@@ -114,6 +114,11 @@
     .qr-preview-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--lh-primary); text-align:center; padding:12px; }
     .qr-preview-empty .book-icon { font-size:36px; opacity:.9; }
     .qr-preview-empty .empty-text { font-size:.75rem; font-weight:700; letter-spacing:.5px; color:var(--lh-primary); opacity:.7; }
+    .qr-preview-skeleton { width:72%; height:72%; display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:10px; }
+    .qr-preview-skeleton span { border-radius:3px; background:var(--lh-border); animation:qr-shimmer 1.25s ease-in-out infinite alternate; }
+    .qr-preview-skeleton span:nth-child(3n) { animation-delay:.2s; }
+    @keyframes qr-shimmer { to { opacity:.35; } }
+    @media (prefers-reduced-motion:reduce) { .qr-preview-skeleton span { animation:none; } }
     .qr-status { font-size:.8rem; color:var(--lh-text-sub); text-align:center; min-height:16px; margin:0; }
 
     /* History */
@@ -240,10 +245,7 @@
       <!-- Preview -->
       <div class="qr-col-right">
         <div class="qr-preview-frame" id="qrPreview">
-          <div class="qr-preview-empty">
-            <i class="fa-solid fa-book-open book-icon"></i>
-            <span class="empty-text">CHƯA CÓ MÃ QR</span>
-          </div>
+          <div class="qr-preview-skeleton" id="qrPreviewSkeleton" role="status" aria-label="Đang tải bộ tạo mã QR" aria-busy="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
         <p class="qr-status" id="qrStatus"></p>
       </div>
@@ -284,6 +286,8 @@
       const bgEl = document.getElementById('qrBg');
       const fileNameEl = document.getElementById('qrFileName');
       const preview = document.getElementById('qrPreview');
+      const qrLibrary = document.getElementById('qrCodeLibrary');
+      const qrSkeleton = document.getElementById('qrPreviewSkeleton');
       const status = document.getElementById('qrStatus');
       const btnGen = document.getElementById('btnGen');
       const btnDl = document.getElementById('btnDl');
@@ -295,6 +299,16 @@
       const HIST_KEY = 'lh_qr_history';
       let lastCanvas = null;
       let lastText = '';
+
+      function finishQrLibraryLoad(){
+        if (!qrSkeleton || !window.QRCode) return;
+        qrSkeleton.outerHTML = '<div class="qr-preview-empty"><i class="fa-solid fa-book-open book-icon"></i><span class="empty-text">CHƯA CÓ MÃ QR</span></div>';
+      }
+      if (window.QRCode) finishQrLibraryLoad();
+      else if (qrLibrary) qrLibrary.addEventListener('load', finishQrLibraryLoad, { once:true });
+      if (qrLibrary) qrLibrary.addEventListener('error', function(){
+        if (qrSkeleton) qrSkeleton.outerHTML = '<div class="qr-preview-empty"><i class="fa-solid fa-triangle-exclamation book-icon"></i><span class="empty-text">KHÔNG TẢI ĐƯỢC THƯ VIỆN QR</span></div>';
+      }, { once:true });
 
       function report(message, type){
         if (window.parent !== window) {

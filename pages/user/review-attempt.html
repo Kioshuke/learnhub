@@ -21,9 +21,29 @@
          với gap của cột — tránh khoảng trống ~50px giữa khung thông tin và nội dung. */
       .review-question-column > .quiz-locked > .quiz-section-title:first-child { margin-top: 0; }
       .review-summary-card { position: sticky; top: 20px; z-index: 20; }
+      .review-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+      .review-stats-grid > * { min-width:0; }
+      .review-stats-grid .lh-stat { box-sizing:border-box; height:68px; min-height:68px; padding:8px 10px; }
+      .review-stats-grid .lh-stat { display:flex; flex-direction:column; justify-content:center; gap:3px; border-radius:12px; }
+      .review-stats-grid .lh-stat > div:first-child {
+        font-size:10px; line-height:1.5; font-weight:700; letter-spacing:.04em;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      }
+      .review-stats-grid .lh-stat > div:last-child {
+        margin:0; font-size:18px; line-height:1.35; font-weight:750;
+        overflow-wrap:anywhere;
+      }
+      @media (max-width: 640px) { .review-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       #review-root .lh-card { width: 100%; box-sizing: border-box; background: var(--card); border: 1px solid var(--tf-border); border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,.05); }
+      #review-root .review-summary-card h3,
+      #review-root .review-summary-card p { margin:0; }
       .sidebar { position: sticky; top: 20px; align-self: flex-start; height: fit-content; }
-      #attempt-back { padding: 0; }
+      #attempt-back {
+        box-sizing:border-box; width:36px; min-width:36px; max-width:36px; height:36px; min-height:36px;
+        flex:0 0 36px; padding:0; margin:0; line-height:1; border:0; appearance:none;
+        background:transparent; color:var(--text-sub); cursor:pointer;
+      }
+      #attempt-back:hover { background:var(--primary-light); color:var(--primary); }
       .lh-stat { border: 1px solid var(--tf-border); border-radius: 12px; }
       .attempt-score { display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 12px; font: 800 20px/1 Inter, Arial, sans-serif; font-variant-numeric: tabular-nums; }
       /* Mô tả đề nằm cùng hàng với tiêu đề (dùng chung cho xem chi tiết đề + xem lại bài làm). */
@@ -35,9 +55,72 @@
       .review-state { padding: 24px; border-radius: 14px; background: var(--card); color: var(--text-sub); text-align: center; font-weight: 700; }
       .at-notice { padding: 12px 14px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .85rem; font-weight: 600; }
       @media (max-width: 1024px) { body { padding: 10px 5px; } .review-page-container { padding: 0; } .sidebar { position: fixed; top: 50%; } }
+
+      /* ===== Gi? nguy?n layout: ch? ??i c? ch? cu?n (desktop m?c l?c cu?n ??c l?p, mobile kh?a n?n khi m? m?c l?c) ===== */
+      @media (min-width: 1025px) {
+        body.review-split-page #review-root .main-layout > .sidebar {
+          max-height: calc(100dvh - 80px);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        body.review-split-page #review-root .main-layout > .sidebar .sidebar-header {
+          flex: 0 0 auto;
+          margin-bottom: 8px;
+        }
+        body.review-split-page #review-root .main-layout > .sidebar .nav-grid {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          padding-right: 2px;
+        }
+        body.review-split-page #review-root .main-layout > .sidebar .nav-grid::-webkit-scrollbar { display: none; }
+        body.review-split-page #review-root .main-layout > .sidebar .nav-grid > .nav-section-label:first-child { margin-top: 2px; }
+        body.review-split-page #review-root .main-layout > .sidebar .nav-section-label {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          background: var(--card, #fff);
+          padding-top: 4px;
+          padding-bottom: 2px;
+        }
+      }
+      @media (max-width: 1024px) {
+        body.review-split-page.toc-open { overflow: hidden; }
+        body.review-split-page #review-root .sidebar {
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          max-height: min(66dvh, 560px);
+        }
+        body.review-split-page #review-root .sidebar .sidebar-header { flex: 0 0 auto; margin-bottom: 8px; }
+        body.review-split-page #review-root .sidebar .nav-grid {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        body.review-split-page #review-root .sidebar .nav-grid::-webkit-scrollbar { display: none; }
+        body.review-split-page #review-root .sidebar .nav-grid > .nav-section-label:first-child { margin-top: 2px; }
+        body.review-split-page #review-root .sidebar .nav-section-label {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          background: var(--card, #fff);
+          padding-top: 4px;
+          padding-bottom: 2px;
+        }
+      }
     </style>
 </head>
-<body>
+<body class="review-split-page">
 <div class="review-page-container">
   <main id="review-root">
     <div class="review-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải bài làm...</div>
@@ -67,17 +150,37 @@
     const backView = (returnFrom === "quiz" || returnFrom === "report") ? returnFrom : "";
     location.href = backView ? `../teacher/index.html?view=${backView}` : "../teacher/index.html";
   }
+  function getQuestionScrollContainer(card) {
+    const pane = card ? (card.closest ? card.closest('.quiz-section') : null) : null;
+    if (!pane) return null;
+    if (window.innerWidth <= 1024) return null;
+    const st = getComputedStyle(pane);
+    const oy = st.overflowY;
+    if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && pane.scrollHeight > pane.clientHeight + 10) return pane;
+    return null;
+  }
+
   function scrollToQuestion(index) {
     const card = document.getElementById(`card-${index}`);
     if (!card) return;
-    const cardTop = card.getBoundingClientRect().top + window.scrollY;
     const col = card.closest ? card.closest(".quiz-section") : null;
     const sticky = col ? col.querySelector(".review-summary-card") : null;
     const stickyTop = sticky ? (parseFloat(window.getComputedStyle(sticky).top) || 20) : 0;
     const stickyH = sticky ? (sticky.offsetHeight || 0) : 0;
-    /* Chừa hết khung sticky thông tin phía trên để câu được nhìn thấy đúng (giống hành vi màn làm bài) */
+    /* Ch?a h?t khung sticky th?ng tin ph?a tr?n ?? c?u ???c nh?n th?y ??ng (gi?ng h?nh vi m?n l?m b?i) */
     const clearance = sticky ? (stickyTop + stickyH + 8) : 98;
-    window.scrollTo({ top: Math.max(0, cardTop - clearance), behavior: "smooth" });
+
+    const pane = getQuestionScrollContainer(card);
+    if (pane) {
+      const paneRect = pane.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const targetTop = pane.scrollTop + (cardRect.top - paneRect.top) - clearance;
+      pane.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    } else {
+      const cardTop = card.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, cardTop - clearance), behavior: 'smooth' });
+    }
+
     if (window.innerWidth <= 1024) toggleSidebar();
   }
   function toggleSidebar() {
@@ -87,6 +190,8 @@
     const visible = sidebar.style.display === "block";
     sidebar.style.display = visible ? "" : "block";
     overlay.style.display = visible ? "none" : "flex";
+    const isMobile = window.innerWidth <= 1024;
+    document.body.classList.toggle('toc-open', isMobile && !visible);
   }
   function showError(message) {
     document.title = "Không tìm thấy bài làm - LearnHub";
