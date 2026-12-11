@@ -754,67 +754,6 @@ try {
   console.warn("Không thể lắng nghe trạng thái bảo trì:", e);
 }
 
-// ================= DÒNG CHỮ CHẠY (ticker, text cố định — bỏ setting admin & realtime) =================
-let tickerApplied = false;
-let tickerLastSpeed = null;
-let tickerResizeTimer = null;
-
-// Nội dung cố định (đã bỏ setting admin, không query DB nữa).
-const TICKER_DEFAULT_SPEED = 12;
-
-// Mobile màn hẹp => quãng đường 1 vòng ngắn hơn desktop nên cùng số giây sẽ
-// thấy chữ chạy chậm hẳn. Co thời lượng theo quãng đường thực tế để tốc độ
-// cảm giác (px/s) ≈ desktop.
-const TICKER_REF_DIST = 1700; // quãng đường tham chiếu 1 vòng trên desktop (px)
-
-function setTickerDuration(el, secs) {
-  if (!window.matchMedia("(max-width:768px)").matches) {
-    el.style.animationDuration = secs + "s";
-    el.style.setProperty("--ticker-dur", secs + "s");
-    return;
-  }
-  // offsetWidth đã gồm padding-left:100% (bề ngang khung) + chiều dài chữ
-  const dist = Math.max(1, el.offsetWidth);
-  const scaled = Math.round(secs * dist / TICKER_REF_DIST * 10) / 10;
-  const dur = Math.min(90, Math.max(5, scaled)) + "s";
-  el.style.animationDuration = dur;
-  el.style.setProperty("--ticker-dur", dur);
-}
-
-function applyTicker(text, speedSeconds) {
-  const el = document.querySelector(".ticker-text");
-  if (!el) return false;
-  if (typeof text === "string" && text.trim() !== "") el.textContent = text;
-  const secs = Number(speedSeconds) || 18;
-  tickerLastSpeed = secs;
-  setTickerDuration(el, secs);
-  tickerApplied = true;
-  return true;
-}
-
-// Xoay ngang / kéo cửa sổ: tính lại thời lượng cho khớp tốc độ desktop
-window.addEventListener("resize", () => {
-  clearTimeout(tickerResizeTimer);
-  tickerResizeTimer = setTimeout(() => {
-    const el = document.querySelector(".ticker-text");
-    if (el && tickerLastSpeed) setTickerDuration(el, tickerLastSpeed);
-  }, 200);
-});
-
-function initTicker() {
-  let tries = 0;
-  const attempt = () => {
-    if (tickerApplied) return;
-    if (!document.querySelector(".ticker-text")) {
-      if (tries++ < 40) setTimeout(attempt, 300);
-      return;
-    }
-    applyTicker(null, TICKER_DEFAULT_SPEED);
-  };
-  attempt();
-}
-initTicker();
-
 function applyUserToUI(user){
 const hour = new Date().getHours();
 let greeting = "";
@@ -2157,7 +2096,7 @@ window.addEventListener("message", async (event) => {
 <script src="scripts/features/subjects-data.js"></script>
 <script src="scripts/core/guest-login.js" defer></script>
 <script src="scripts/core/announcement-popup.js" defer></script>
-<script src="scripts/core/app-loader.js?v=3" defer></script>
+<script src="scripts/core/app-loader.js?v=5" defer></script>
 <script src="scripts/core/script.js?v=6" defer></script>
 <script>
 /* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */

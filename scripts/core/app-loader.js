@@ -1,17 +1,17 @@
 /* ===========================================================
-   app-loader.js ? Loader d?ng chung (n?t v? icon SVG) + Skeleton
-   D?ng:
-     showLoader('room' | 'test' | 'flashcard' | 'forum' | 'blog' | 'docs' | 'qr' | 'leaderboard' | 'default', 'Ch? t?y ch?n')
+   app-loader.js — Loader dùng chung (nét vẽ icon SVG) + Skeleton
+   Dùng:
+     showLoader('room' | 'test' | 'flashcard' | 'forum' | 'blog' | 'docs' | 'qr' | 'leaderboard' | 'default', 'Chữ tùy chọn')
      hideLoader()
-     withLoader('test', () => fetchTest())     // t? b?t/t?t quanh 1 t?c v? async
-     showSkeleton('#list', 'card' | 'list', 6)  // khung x?m ch? lazy load
+     withLoader('test', () => fetchTest())     // tự bật/tắt quanh 1 tác vụ async
+     showSkeleton('#list', 'card' | 'list', 6)  // khung xám chờ lazy load
    ========================================================== */
 (function () {
   'use strict';
 
-  /* ---------- C?u h?nh ---------- */
-  const SHOW_DELAY = 150; // t?i nhanh h?n 150ms th? kh?ng hi?n loader (tr?nh ch?p)
-  const MIN_VISIBLE = 450; // ?? hi?n th? gi? t?i thi?u 450ms cho m??t
+  /* ---------- Cấu hình ---------- */
+  const SHOW_DELAY = 150; // tải nhanh hơn 150ms thì không hiện loader (tránh chớp)
+  const MIN_VISIBLE = 450; // đã hiện thì giữ tối thiểu 450ms cho mượt
 
   const ICONS = {
     room:
@@ -61,35 +61,62 @@
   };
 
   const TEXTS = {
-    room: '?ang m? Ph?ng H?c',
-    test: '?ang t?i b?i test',
-    flashcard: '?ang chu?n b? flashcard',
-    forum: '?ang m? Di?n ??n',
-    blog: '?ang m? Blog',
-    docs: '?ang m? T?i li?u',
-    qr: '?ang m? t?o m? QR',
-    leaderboard: '?ang m? B?ng x?p h?ng',
-    default: '?ang t?i'
+    room: 'Đang mở Phòng Học',
+    test: 'Đang tải bài test',
+    flashcard: 'Đang chuẩn bị flashcard',
+    forum: 'Đang mở Diễn đàn',
+    blog: 'Đang mở Blog',
+    docs: 'Đang mở Tài liệu',
+    qr: 'Đang mở tạo mã QR',
+    leaderboard: 'Đang mở Bảng xếp hạng',
+    default: 'Đang tải'
   };
 
-  /* ---------- CSS (t? ch?n, kh?ng ph? thu?c Tailwind) ---------- */
+  const TIPS = [
+    'Bạn có thể cài LearnHub như ứng dụng (PWA) để mở nhanh và tiện hơn.',
+    'Trong Flashcard, nhấn Space để lật thẻ và Enter để nghe/đọc nội dung.',
+    'Ôn Flashcard mỗi ngày một chút để nhớ từ vựng lâu hơn.',
+    'Bật Chế độ tối ở Cài đặt → Giao diện → bật Chế độ tối để đỡ mỏi mắt.',
+    'Dùng Thư viện tài liệu để tìm nhanh đề cương, bài giảng và tài liệu học.',
+    'Vào Bảng xếp hạng để theo dõi tiến độ và thi đua cùng bạn bè.',
+    'Dùng Phòng học ảo để tạo không gian học tập tập trung hơn.',
+    'Hỏi nhanh Trợ lý ảo Hubie khi bạn cần gợi ý hoặc hỗ trợ.',
+    'Dùng Tạo mã QR để chia sẻ nhanh link tài liệu hoặc bài học cho bạn bè.',
+    'Vào Forum/Blog để hỏi bài, thảo luận và chia sẻ kinh nghiệm học tập.'
+  ];
+
+  /* ---------- CSS (tự chèn, không phụ thuộc Tailwind) ---------- */
   const CSS = `
 .al-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   background:rgba(15,23,42,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
 .al-overlay.al-show{opacity:1;visibility:visible}
-.al-card{min-width:230px;padding:28px 36px 24px;border-radius:20px;background:#fff;
-  box-shadow:0 24px 60px -16px rgba(15,23,42,.4),0 2px 6px rgba(15,23,42,.06);
-  display:flex;flex-direction:column;align-items:center;gap:16px;
-  transform:scale(.94) translateY(8px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.al-card{width:min(420px,calc(100vw - 36px));min-width:0;padding:14px 20px;border:1px solid rgba(226,232,240,.9);border-radius:20px;background:rgba(255,255,255,.96);
+  box-shadow:0 20px 55px -18px rgba(15,23,42,.32),0 2px 8px rgba(15,23,42,.06);
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
+  transform:scale(.96) translateY(6px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .al-show .al-card{transform:none}
-.al-icon{width:64px;height:64px;overflow:visible;filter:drop-shadow(0 6px 14px rgba(37,99,235,.35))}
+.al-icon-wrap{width:64px;height:64px;flex:none;border-radius:50%;background:linear-gradient(145deg,#eff6ff,#dbeafe);
+  display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(96,165,250,.18)}
+.al-icon{width:44px;height:44px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(37,99,235,.16))}
 .al-icon path,.al-icon rect{fill:none;stroke:url(#al-grad);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1;stroke-dashoffset:1;animation:al-draw 2.4s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes al-draw{0%{stroke-dashoffset:1}45%,55%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
-.al-text{font-family:inherit;font-size:15px;font-weight:500;color:#334155;letter-spacing:.1px}
+.al-text{font-family:inherit;font-size:15px;font-weight:600;line-height:1.45;color:#334155;letter-spacing:.02px;text-align:left;max-width:260px}
 .al-text::after{content:'';display:inline-block;width:1.1em;text-align:left;animation:al-dots 1.2s steps(4) infinite}
 @keyframes al-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.al-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1}
+.al-tip{display:flex;align-items:center;gap:8px;width:100%;max-width:300px;padding:8px 10px;border:1px solid #dbeafe;border-radius:11px;background:#F0F5FF;font-size:12.5px;line-height:1.5;color:#334155}
+.al-tip-symbol{position:relative;display:grid;place-items:center;flex:none;width:24px;height:26px;margin-right:2px}
+.al-tip-icon{width:16px;height:16px;color:#2563eb;flex:none;filter:drop-shadow(0 0 5px rgba(37,99,235,.35))}
+.al-tip-ray{position:absolute;width:2px;height:4px;border-radius:2px;background:#fbbf24;box-shadow:0 0 3px rgba(251,191,36,.35)}
+.al-tip-ray.ray-top{top:0;left:11px}
+.al-tip-ray.ray-top-left{top:3px;left:3px;transform:rotate(-42deg)}
+.al-tip-ray.ray-top-right{top:3px;right:3px;transform:rotate(42deg)}
+.al-tip-ray.ray-left{top:10px;left:0;transform:rotate(-70deg)}
+.al-tip-ray.ray-right{top:10px;right:0;transform:rotate(70deg)}
+.al-tip-text{color:#334155}
+.al-tip-text b{color:#1e3a8a}
 
 .sk{position:relative;overflow:hidden;background:#e2e8f0;border-radius:8px}
 .sk::after{content:'';position:absolute;inset:0;transform:translateX(-100%);
@@ -133,13 +160,18 @@
     overlay.className = 'al-overlay';
     overlay.innerHTML =
       '<div class="al-card" role="status" aria-live="polite">' +
-        '<svg class="al-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-          '<defs><linearGradient id="al-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>' +
-          '</linearGradient></defs>' +
-          '<g class="al-paths"></g>' +
-        '</svg>' +
-        '<div class="al-text"></div>' +
+        '<div class="al-icon-wrap">' +
+          '<svg class="al-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+            '<defs><linearGradient id="al-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>' +
+            '</linearGradient></defs>' +
+            '<g class="al-paths"></g>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="al-body">' +
+          '<div class="al-text"></div>' +
+          '<div class="al-tip"><span class="al-tip-symbol" aria-hidden="true"><svg class="al-tip-icon" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M272 384c9.6-31.9 29.5-59.1 49.2-86.2c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4c19.8 27.1 39.7 54.4 49.2 86.2h160zM192 512c44.2 0 80-35.8 80-80v-16H112v16c0 44.2 35.8 80 80 80zm0-384c-8.8 0-16 7.2-16 16c0 17.7-14.3 32-32 32c-8.8 0-16 7.2-16 16s7.2 16 16 16c35.3 0 64-28.7 64-64c0-8.8-7.2-16-16-16z"/></svg><i class="al-tip-ray ray-top"></i><i class="al-tip-ray ray-top-left"></i><i class="al-tip-ray ray-top-right"></i><i class="al-tip-ray ray-left"></i><i class="al-tip-ray ray-right"></i></span><span class="al-tip-text"><b>Mẹo:</b> <span class="al-tip-msg"></span></span></div>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(overlay);
   }
@@ -152,6 +184,8 @@
       el.style.animationDelay = i * 0.15 + 's';
     });
     overlay.querySelector('.al-text').textContent = text || TEXTS[type] || TEXTS.default;
+    const tip = overlay.querySelector('.al-tip-msg');
+    if (tip) tip.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
   }
 
   function showLoader(type, text) {
