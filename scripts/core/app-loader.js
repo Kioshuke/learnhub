@@ -136,7 +136,11 @@
   .al-icon path,.al-icon rect{animation:none;stroke-dashoffset:0}
   .al-card,.al-overlay{transition:none}
   .sk::after{animation:none}
-}`;
+}
+body.cc-reduced .al-icon path,body.cc-reduced .al-icon rect{animation:none !important;stroke-dashoffset:0 !important}
+body.cc-reduced .al-card,body.cc-reduced .al-overlay{transition:none !important}
+body.cc-reduced .al-text::after{animation:none !important}
+body.cc-reduced .sk::after{animation:none !important}`;
 
   let styleInjected = false;
   let overlay = null;
