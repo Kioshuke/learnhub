@@ -257,7 +257,6 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
 import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
 
 const WKEY = "vh_watched";
-const CLOSED_KEY = "vh_closed";
 const COURSE_KEY = "vh_course";
 const EMBED = new URLSearchParams(location.search).get("embed") === "1";
 
@@ -269,15 +268,11 @@ const state = {
   course: null,
   current: null,
   done: new Set(),
-  closed: new Set(),
+  opened: new Set(),
   user: null
 };
 
-try { state.closed = new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) || "[]")); } catch (e) {}
-
-function saveClosed() {
-  try { localStorage.setItem(CLOSED_KEY, JSON.stringify([...state.closed])); } catch (e) {}
-}
+function saveOpened() {}
 
 function logErr(code, err) {
   try {
@@ -748,7 +743,8 @@ function renderList() {
     if (q && !items.length) return;
     const doneCount = ch.items.filter(l => state.done.has(l.watchKey)).length;
     const ck = course.key + "#" + ci;
-    const isClosed = !q && state.closed.has(ck);
+    const hasCurrent = items.some(l => l.id === state.current);
+    const isClosed = !q && !state.opened.has(ck) && !hasCurrent;
     html += '<button class="chap ' + (isClosed ? "closed" : "") + '" data-ci="' + ci + '"><span>' + esc(ch.name) + '</span><span><small>' + doneCount + '/' + ch.items.length + '</small><i class="fa-solid fa-chevron-down"></i></span></button>' +
       '<div class="items ' + (isClosed ? "hide" : "") + '"><div class="inner">' +
       items.map(l =>
@@ -919,10 +915,10 @@ $("#list").addEventListener("click", e => {
     if (!state.course) return;
     const ci = +chap.dataset.ci;
     const ck = state.course.key + "#" + ci;
-    if (state.closed.has(ck)) state.closed.delete(ck); else state.closed.add(ck);
-    saveClosed();
-    chap.classList.toggle("closed", state.closed.has(ck));
-    chap.nextElementSibling.classList.toggle("hide", state.closed.has(ck));
+    if (state.opened.has(ck)) state.opened.delete(ck); else state.opened.add(ck);
+    saveOpened();
+    chap.classList.toggle("closed", !state.opened.has(ck));
+    chap.nextElementSibling.classList.toggle("hide", !state.opened.has(ck));
   }
 });
 
@@ -989,9 +985,6 @@ window.addEventListener("message", function (event) {
     const lessonId = params.get("lesson");
     if (lessonId && state.course && state.course.lessons.some(l => l.id === lessonId)) {
       state.current = lessonId;
-    } else if (EMBED && state.course && state.course.lessons.length) {
-      /* Mở từ card ở Phòng Học: vào thẳng bài đầu tiên của đúng khóa đó. */
-      state.current = state.course.lessons[0].id;
     }
   }
   applyCourseHeader();
