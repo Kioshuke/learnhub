@@ -554,12 +554,13 @@ function loadQuiz(btn, link) {
   if (card) card.classList.add("active-card");
 
   lockPageScroll();
+  window.__lhTestInProgress = true;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ type: "LOCK_PAGE_SCROLL" }, getSiteOrigin());
   }
 
   document.getElementById("quiz").innerHTML =
-    '<div class="quiz-box" style="position:relative; width:100%; height:100vh; max-height:100vh; overflow:hidden; margin:0; padding:0; border-left:0; border-right:0; border-radius:0;">' +
+    '<div class="quiz-box" style="position:relative; width:100%; height:100dvh; max-height:100dvh; overflow:hidden; margin:0; padding:0; border-left:0; border-right:0; border-radius:0;">' +
       '<iframe id="quizFrame" src="' + safeLink + '" style="width:100%; height:100%; border:0; outline:0; margin:0; padding:0; overscroll-behavior:contain;"></iframe>' +
       '<div class="quiz-header" style="position:absolute; top:8px; left:8px; right:auto; z-index:9999; pointer-events:auto; padding:0;">' +
         '<button class="quiz-btn close-btn" onclick="closeQuiz();">Đóng bài</button>' +
@@ -602,7 +603,15 @@ function loadQuiz(btn, link) {
   }, 20000);
 }
 
-function closeQuiz() {
+function closeQuiz(force) {
+  if (!force) {
+    var quizFrame = document.getElementById("quizFrame");
+    if (quizFrame && window.__lhTestInProgress !== false) {
+      var ok = window.confirm("Bài làm của bạn sẽ không được lưu nếu chưa nộp.\nNếu bài có tính lượt làm, việc thoát giữa chừng có thể bị tính mất 1 lượt.\n\nBạn vẫn muốn đóng bài?");
+      if (!ok) return;
+    }
+  }
+  window.__lhTestInProgress = false;
   document.getElementById("quiz").innerHTML = "";
   document.querySelectorAll(".card").forEach(c => c.classList.remove("active-card"));
   unlockPageScroll();
@@ -632,7 +641,7 @@ function loadVideoHub(btn) {
   }
 
   document.getElementById("quiz").innerHTML =
-    '<div class="quiz-box" style="position:relative; width:100%; height:100vh; max-height:100vh; overflow:hidden; margin:0; padding:0; border-left:0; border-right:0; border-radius:0;">' +
+    '<div class="quiz-box" style="position:relative; width:100%; height:100dvh; max-height:100dvh; overflow:hidden; margin:0; padding:0; border-left:0; border-right:0; border-radius:0;">' +
       '<iframe id="videoHubFrame" src="' + escHtml(safeLink) + '" style="width:100%; height:100%; border:0; outline:0; margin:0; padding:0; overscroll-behavior:contain;"></iframe>' +
       '<div class="quiz-header" style="position:absolute; top:8px; right:8px; left:auto; width:auto; justify-content:flex-end; z-index:9999; pointer-events:auto; padding:0;">' +
         '<button class="quiz-btn close-btn" onclick="closeVideoHub();">Đóng video</button>' +
@@ -1115,7 +1124,21 @@ var subjectNoticesChannel = null;
     }
   };
   window.addEventListener("pagehide", _removeSubjectNoticesChannel);
-  window.addEventListener("beforeunload", _removeSubjectNoticesChannel);
+  window.addEventListener("message", function (event) {
+  var quizFrame = document.getElementById("quizFrame");
+  if (!quizFrame || event.source !== quizFrame.contentWindow) return;
+  if (event.data && event.data.type === "LH_TEST_STATUS") {
+    window.__lhTestInProgress = !!event.data.inProgress;
+  }
+});
+
+window.addEventListener("beforeunload", function (e) {
+  if (window.__lhTestInProgress) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+  _removeSubjectNoticesChannel();
+});
 })();
 
 (async function initTestCards() {

@@ -1585,6 +1585,22 @@ popup.style.display = "none";
     event.source.postMessage({ type: "LEARNHUB_TEST_RESULT_ACK", requestId: event.data.requestId }, TRUSTED_ORIGIN);
   }
 });
+function lhSyncPhongHocFrameHeight() {
+  if (!window.__phScrollLocked) return;
+  var phFrame = document.getElementById("phongHocFrame");
+  if (!phFrame) return;
+  var rect = phFrame.getBoundingClientRect();
+  var top = Math.max(rect.top, 0);
+  // Nếu top quá lớn thì đang giữa animation scrollIntoView -> tạm dùng innerHeight, sẽ sync lại sau.
+  if (top > window.innerHeight * 0.35) top = 0;
+  var available = Math.floor(window.innerHeight - top);
+  if (!isFinite(available) || available < 240) available = window.innerHeight;
+  var h = available + "px";
+  phFrame.style.height = h;
+  if (phFrame.parentElement) phFrame.parentElement.style.minHeight = h;
+}
+window.addEventListener("resize", function () { lhSyncPhongHocFrameHeight(); });
+
 window.addEventListener("message", (event) => {
   var phFrame = document.getElementById("phongHocFrame");
   var fromPhongHoc = !!(phFrame && event.source === phFrame.contentWindow);
@@ -1595,10 +1611,10 @@ window.addEventListener("message", (event) => {
     // theo khung -> bài test không còn vùng để cuộn (scroll "mất" hết).
     if (fromPhongHoc) {
       window.__phScrollLocked = true;
-      phFrame.style.height = window.innerHeight + "px";
-      // Giữ nguyên chiều cao khung chứa: khi iframe vào TOÀN MÀN HÌNH nó thành position:fixed,
-      // rời khỏi luồng trang -> trang co lại và trình duyệt tự kẹp scroll về đầu trang.
-      if (phFrame.parentElement) phFrame.parentElement.style.minHeight = phFrame.style.height;
+      lhSyncPhongHocFrameHeight();
+      // Đồng bộ lại sau khi layout/scrollIntoView ổn định (smooth scroll có thể kéo dài)
+      requestAnimationFrame(function () { lhSyncPhongHocFrameHeight(); });
+      [120, 280, 500, 900].forEach(function (ms) { setTimeout(function () { lhSyncPhongHocFrameHeight(); }, ms); });
     }
     // keepSticky: các tab có header GHIM (tài liệu/forum/blog) chỉ khoá ở <html>. Nếu đặt
     // overflow:hidden lên <body> thì <body> thành scroll container -> header sticky bật khỏi
@@ -1647,12 +1663,19 @@ window.addEventListener("message", (event) => {
   function lhOnFsChange() {
     if (lhFsElement()) {
       lhWasFs = true;
+      lhSyncPhongHocFrameHeight();
+      requestAnimationFrame(function () { lhSyncPhongHocFrameHeight(); });
+      setTimeout(function () { lhSyncPhongHocFrameHeight(); }, 120);
     } else if (lhWasFs) {
+      lhSyncPhongHocFrameHeight();
       var y = lhLastY;
       lhRestore(y);
-      requestAnimationFrame(function () { lhRestore(y); });
-      setTimeout(function () { lhRestore(y); }, 80);
-      setTimeout(function () { lhRestore(y); lhWasFs = false; }, 300);
+      requestAnimationFrame(function () { lhRestore(y); lhSyncPhongHocFrameHeight(); });
+      setTimeout(function () { lhRestore(y); lhSyncPhongHocFrameHeight(); }, 80);
+      setTimeout(function () { lhRestore(y); lhWasFs = false; lhSyncPhongHocFrameHeight(); }, 300);
+    } else {
+      // Vẫn đồng bộ nếu đang khóa (vd resize do xoay màn hình / thanh địa chỉ)
+      lhSyncPhongHocFrameHeight();
     }
   }
   document.addEventListener("fullscreenchange", lhOnFsChange);

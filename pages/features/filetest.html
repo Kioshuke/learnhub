@@ -593,7 +593,7 @@ if (window !== window.parent) {
         if (cont) { cont.style.maxWidth = '100%'; cont.style.padding = '0'; }
         // Make main layout occupy full viewport height if needed
         const quizSection = document.getElementById('quiz-container');
-        if (quizSection) quizSection.style.minHeight = '100vh';
+        if (quizSection) quizSection.style.minHeight = '100dvh';
     } catch(e){console.warn('embedded adjust failed', e)}
 }
 </script>
@@ -1316,9 +1316,26 @@ function submitQuiz() {
     openModal('confirmModal');
 }
     // 5. Hàm Nộp bài và Chấm điểm (Logic 0.25đ mỗi ý đúng-sai)
+function lhSetTestInProgress(inProgress) {
+    window.__lhTestInProgress = !!inProgress;
+    try {
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "LH_TEST_STATUS", inProgress: !!inProgress }, "*");
+        }
+    } catch (e) {}
+}
+window.addEventListener("beforeunload", function (e) {
+    if (window.__lhTestInProgress && !isSubmitted) {
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+    }
+});
+
 function startExamTimer() {
     // Ghi mốc bắt đầu làm bài
     examStartTime = Date.now();
+    lhSetTestInProgress(true);
 
     // ✅ Nút "Nộp bài" luôn phải hiện ra khi vào bài, bất kể đề có giới hạn
     // giờ làm hay không — không gắn chung điều kiện với đồng hồ đếm giờ.
@@ -1403,6 +1420,7 @@ function stopExamTimer() {
 function handleFinalSubmit(autoSubmitted = false) {
     if (isSubmitted) return; // Chặn nộp 2 lần
     isSubmitted = true;
+    lhSetTestInProgress(false);
     stopExamTimer();
     examEndTime = Date.now();
 let correctCount = 0;
