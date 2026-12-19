@@ -17,6 +17,87 @@ function nowIso() {
 // LỊCH SỬ LÀM BÀI (bảng test_attempts)
 // ============================================================================
 
+// Bắt đầu 1 lượt làm bài (đếm lượt ngay khi vào làm). Trả về attemptId hoặc null.
+export async function startTestAttempt(uid, payload = {}) {
+  if (!uid) return null;
+  try {
+    const meta = {
+      subject: String(payload.subject || ""),
+      name: String(payload.name || ""),
+      testId: String(payload.testId || "")
+    };
+    const { data, error } = await supabase.rpc("start_test_attempt", {
+      p_de: String(payload.testId || ""),
+      p_meta: meta
+    });
+    if (error) throw error;
+    if (data && data.ok && data.attempt_id) return String(data.attempt_id);
+    if (data && data.ok === false) {
+      console.warn("[learnhub-stats] startTestAttempt bị từ chối:", data.error);
+    }
+    return null;
+  } catch (e) {
+    console.log("[learnhub-stats] startTestAttempt lỗi:", e);
+    return null;
+  }
+}
+
+// Cập nhật kết quả cuối cho lượt làm đã bắt đầu.
+export async function finalizeTestAttempt(uid, attemptId, payload = {}) {
+  if (!uid || !attemptId) return false;
+  const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
+  const paperResult = (payload.paper && payload.paper.result) || {};
+  const scoreFromPaper = Number(paperResult.score);
+  const finalScore = Number.isFinite(scoreFromPaper) ? scoreFromPaper : (Number(payload.score) || 0);
+  const body = {
+    subject: String(payload.subject || ""),
+    name: String(payload.name || ""),
+    score: finalScore,
+    rawScore: num(payload.rawScore),
+    maxScore: num(payload.maxScore),
+    correctCount: num(payload.correctCount),
+    totalQuestions: num(payload.totalQuestions),
+    durationMs: num(payload.durationMs),
+    autoSubmitted: !!payload.autoSubmitted,
+    paper: payload.paper || {}
+  };
+  try {
+    const { data, error } = await supabase.rpc("finalize_test_attempt", {
+      p_attempt_id: attemptId,
+      p_payload: body
+    });
+    if (error) throw error;
+    if (data && data.ok) return true;
+  } catch (e) {
+    console.log("[learnhub-stats] finalizeTestAttempt RPC lỗi, thử update trực tiếp:", e);
+  }
+
+  // Fallback: update trực tiếp (nếu đã có policy update_own)
+  try {
+    const { error } = await supabase
+      .from("test_attempts")
+      .update({
+        subject: body.subject,
+        test_name: body.name,
+        score: body.score,
+        raw_score: body.rawScore,
+        max_score: body.maxScore,
+        correct_count: body.correctCount,
+        total_questions: body.totalQuestions,
+        duration_ms: body.durationMs,
+        auto_submitted: body.autoSubmitted,
+        paper: body.paper
+      })
+      .eq("id", attemptId)
+      .eq("user_id", uid);
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.log("[learnhub-stats] finalizeTestAttempt fallback lỗi:", e);
+    return false;
+  }
+}
+
 // Lưu 1 lần nộp bài (kèm snapshot toàn bộ đề + bài làm trong cột paper).
 // payload: { testId, subject, name, score, rawScore, maxScore, correctCount,
 //            totalQuestions, durationMs, autoSubmitted, paper }

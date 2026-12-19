@@ -627,7 +627,7 @@ document.addEventListener('click',function(e){
 
 <script type="module">
 import { supabase, getMaintenance, subscribeMaintenance, emailAllowed, getUserRow, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSession, finalizeOnlineSession, finalizeOnlineSessionKeepalive, logAppError } from "./scripts/core/supabase-config.js";
-import { insertTestAttempt } from "./scripts/features/learnhub-stats.js";
+import { insertTestAttempt, startTestAttempt, finalizeTestAttempt } from "./scripts/features/learnhub-stats.js";
 import { getPeriodKey } from "./scripts/features/week-math.js";
 import { isPasswordRecovery } from "./scripts/auth/reset-password.js";
 import { initTestUpdateTicker } from "./scripts/features/test-update-ticker.js";
@@ -1556,6 +1556,32 @@ popup.style.display = "none";
     }, TRUSTED_ORIGIN);
   };
   window.addEventListener("message", async (event) => {
+  if (!event.data || event.data.type !== "LEARNHUB_TEST_START") return;
+
+  var phocFrame = document.getElementById("phongHocFrame");
+  var quizFrame = document.getElementById("quizFrame");
+  var fromPhongHoc = (phocFrame && event.source === phocFrame.contentWindow);
+  var fromQuiz = (quizFrame && event.source === quizFrame.contentWindow);
+  if (!fromPhongHoc && !fromQuiz) return;
+
+  const u = window.currentLearnHubUser;
+  let attemptId = null;
+  if (u && u.uid && event.data.attempt) {
+    try {
+      attemptId = await startTestAttempt(u.uid, event.data.attempt);
+    } catch (e) {
+      console.log("Kh?ng th? ghi nh?n l??t l?m:", e);
+      logAppError({ source: "index", category: "test", level: "warn", code: "TEST_ATTEMPT_START_FAIL",
+        message: "Kh?ng th? ghi nh?n l??t l?m b?i: " + String((e && e.message) || e) });
+    }
+  }
+
+  if (event.source && event.source.postMessage) {
+    event.source.postMessage({ type: "LEARNHUB_TEST_START_ACK", requestId: event.data.requestId, attemptId: attemptId || null }, TRUSTED_ORIGIN);
+  }
+});
+
+  window.addEventListener("message", async (event) => {
   if (!event.data || event.data.type !== "LEARNHUB_TEST_RESULT") return;
 
   // Accept from direct quizFrame OR from phongHocFrame (relay)
@@ -1571,8 +1597,16 @@ popup.style.display = "none";
   if (u && u.uid && Number.isFinite(score)) {
     try {
       // [Lịch sử làm bài] lưu snapshot đề + bài làm (nếu iframe gửi kèm)
-      if (event.data.attempt) {
-        await insertTestAttempt(u.uid, { ...event.data.attempt, score });
+            if (event.data.attempt) {
+        const attemptId = event.data.attemptId || (event.data.attempt && event.data.attempt.attemptId) || null;
+        if (attemptId) {
+          const ok = await finalizeTestAttempt(u.uid, attemptId, { ...event.data.attempt, score });
+          if (!ok) {
+            await insertTestAttempt(u.uid, { ...event.data.attempt, score });
+          }
+        } else {
+          await insertTestAttempt(u.uid, { ...event.data.attempt, score });
+        }
       }
     } catch (e) {
       console.log("Không thể lưu kết quả từ iframe:", e);

@@ -815,7 +815,7 @@ window.saveTestResult = async function(score, attempt){
         type: "LEARNHUB_TEST_RESULT",
         requestId,
         score,
-        // [Lịch sử làm bài] kèm snapshot đề + bài làm để web chính lưu vào test_attempts
+        attemptId: window.__lhAttemptId || null,
         attempt: attempt || null
     }, "*");
 };
@@ -1332,10 +1332,47 @@ window.addEventListener("beforeunload", function (e) {
     }
 });
 
+window.__lhAttemptId = null;
+function lhStartAttempt() {
+    return new Promise((resolve) => {
+        const user = window.learnHubUser;
+        if (!user || !user.uid || window.parent === window) return resolve(null);
+        const requestId = "test-start-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        const onAck = (event) => {
+            if (!event.data || event.data.type !== "LEARNHUB_TEST_START_ACK" || event.data.requestId !== requestId) return;
+            window.removeEventListener("message", onAck);
+            clearTimeout(ackTimer);
+            resolve(event.data.attemptId || null);
+        };
+        window.addEventListener("message", onAck);
+        const ackTimer = setTimeout(() => {
+            window.removeEventListener("message", onAck);
+            resolve(null);
+        }, 8000);
+        try {
+            window.parent.postMessage({
+                type: "LEARNHUB_TEST_START",
+                requestId,
+                attempt: {
+                    testId: TEST_DE,
+                    subject: examMeta.subject || "",
+                    name: examMeta.name || ""
+                }
+            }, "*");
+        } catch (e) {
+            window.removeEventListener("message", onAck);
+            clearTimeout(ackTimer);
+            resolve(null);
+        }
+    });
+}
+
 function startExamTimer() {
     // Ghi mốc bắt đầu làm bài
     examStartTime = Date.now();
     lhSetTestInProgress(true);
+    // Ghi nhận lượt làm ngay khi bắt đầu (để thoát giữa chừng vẫn tính lượt).
+    lhStartAttempt().then((id) => { window.__lhAttemptId = id || null; });
 
     // ✅ Nút "Nộp bài" luôn phải hiện ra khi vào bài, bất kể đề có giới hạn
     // giờ làm hay không — không gắn chung điều kiện với đồng hồ đếm giờ.
