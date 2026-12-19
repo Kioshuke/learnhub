@@ -359,6 +359,17 @@ window.addEventListener('message', function(event) {
   if (event.data.type === 'LEARNHUB_USER') {
     window.learnHubUser = event.data.user;
   }
+  if (event.data.type === 'LEARNHUB_TEST_START') {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(event.data, '*');
+    }
+  }
+  if (event.data.type === 'LEARNHUB_TEST_START_ACK') {
+    var qfStart = document.getElementById("quizFrame");
+    if (qfStart && qfStart.contentWindow) {
+      qfStart.contentWindow.postMessage(event.data, '*');
+    }
+  }
   if (event.data.type === 'LEARNHUB_TEST_RESULT') {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(event.data, '*');
