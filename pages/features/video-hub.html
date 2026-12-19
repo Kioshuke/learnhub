@@ -381,6 +381,7 @@ function makeLesson(c, i) {
     title: String(c.title || "").trim() || "Video",
     desc: String(c.card_description || "").trim(),
     group: String(c.group_name || "").trim() || "Chung",
+    sortOrder: Number(c.sort_order) || 0,
     url: url,
     type: type,
     watchKey: watchKey,
@@ -408,7 +409,10 @@ function buildCourses(bySubject) {
     subject: course.subject,
     cardTitle: course.cardTitle,
     cards: course.cards,
-    lessons: course.cards.map((c, i) => makeLesson(c, i))
+    lessons: course.cards
+      .slice()
+      .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+      .map((c, i) => makeLesson(c, i))
   }));
 }
 
