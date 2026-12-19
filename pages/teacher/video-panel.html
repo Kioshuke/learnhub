@@ -803,8 +803,16 @@ function topicData(id){
 function nextSort(topicId){
   const t = topicEl(topicId);
   if (!t) return 0;
-  const vals = [...t.querySelectorAll(".row")].map(r => Number(r.dataset.sort) || 0);
-  return vals.length ? Math.max(...vals) + 1 : 0;
+  const rows = [...t.querySelectorAll(".row")];
+  if(rows.length){
+    const vals = rows.map(r => Number(r.dataset.sort) || 0);
+    return Math.max(...vals) + 1;
+  }
+  if(t.dataset && t.dataset.pendingSort !== undefined && t.dataset.pendingSort !== ""){
+    const n = Number(t.dataset.pendingSort);
+    if(Number.isFinite(n)) return n;
+  }
+  return 0;
 }
 function focusCard(subject, cardTitle, groupName){
   const card = $$("#tree .course").find(c => c.dataset.subject === subject && c.dataset.name === cardTitle);
@@ -1055,6 +1063,8 @@ function handleCreateCard(){
 /* ---------- tạo chủ đề ---------- */
 function handleCreateTopic(){
   const name = $("#newTopicName").value.trim();
+  const orderRaw = ($("#newTopicOrder").value || "").trim();
+  const desiredOrder = (orderRaw !== "" && Number.isFinite(Number(orderRaw))) ? Number(orderRaw) : null;
   if(!state.card){ toast("Chọn card trước"); return; }
   if(!name){ toast("Nhập tên chủ đề"); $("#newTopicName").focus(); return; }
   const card = cardEl(state.card);
@@ -1075,6 +1085,7 @@ function handleCreateTopic(){
   topic.dataset.subject = card.dataset.subject || subjectNameOfCard(state.card) || "";
   topic.dataset.card = card.dataset.name || "";
   topic.dataset.local = "1";
+  if(desiredOrder !== null) topic.dataset.pendingSort = String(desiredOrder);
   topic.innerHTML = `
     <div class="acc-head">
       <i class="fa-solid fa-chevron-down chev"></i>
@@ -1166,7 +1177,23 @@ async function saveCardEdit(){
   }
 }
 
-/* ---------- sửa chủ đề ---------- */
+/* ---------- Sửa chủ đề ---------- */
+function topicRows(t){
+  return [...t.querySelectorAll(".row")].sort((a, b) => (Number(a.dataset.sort) || 0) - (Number(b.dataset.sort) || 0));
+}
+function topicMinOrder(t){
+  const rows = topicRows(t);
+  if(!rows.length){
+    return (t && t.dataset && t.dataset.pendingSort) ? String(t.dataset.pendingSort) : "";
+  }
+  return String(Math.min(...rows.map(r => Number(r.dataset.sort) || 0)));
+}
+function topicByCardAndName(subject, cardTitle, name){
+  return $$("#tree .topic").find(t => {
+    const c = t.closest('.course');
+    return c && (c.dataset.subject || '') === subject && (c.dataset.name || '') === cardTitle && (t.dataset.name || '') === name;
+  }) || null;
+}
 function openEditTopic(id){
   const t = topicEl(id); if(!t) return;
   const c = t.closest(".course");
@@ -1174,9 +1201,9 @@ function openEditTopic(id){
   const cardTitle = c ? (c.dataset.name || "") : "";
   setSelectValue($("#topicSubject"), subject);
   paintSubjectSelect($("#topicSubject"));
-  $("#topicCard").innerHTML = `<option value="${esc(cardTitle)}">${esc(cardTitle || "—")}</option>`;
+  $("#topicCard").innerHTML = `<option value="${esc(cardTitle)}">${esc(cardTitle || "-")}</option>`;
   $("#topicName").value = t.dataset.name || "";
-  $("#topicOrder").value = "";
+  $("#topicOrder").value = topicMinOrder(t);
   $("#topicSubject").disabled = true;
   $("#topicCard").disabled = true;
   $("#view-topic").dataset.editingId = id;
@@ -1184,20 +1211,22 @@ function openEditTopic(id){
 }
 async function saveTopicEdit(){
   const id = $("#view-topic").dataset.editingId;
-  const t = topicEl(id); if(!t){ toast("Không tìm thấy chủ đề"); return; }
+  let t = topicEl(id); if(!t){ toast("Không tìm thấy chủ đề"); return; }
   const name = $("#topicName").value.trim();
   if(!name){ toast("Nhập tên chủ đề"); $("#topicName").focus(); return; }
-  const c = t.closest(".course");
+  let c = t.closest(".course");
   const subject = c ? (c.dataset.subject || "") : "";
   const cardTitle = c ? (c.dataset.name || "") : "";
   const oldName = t.dataset.name || "";
+  const orderRaw = ($("#topicOrder").value || "").trim();
+  const desiredOrder = (orderRaw !== "" && Number.isFinite(Number(orderRaw))) ? Number(orderRaw) : null;
 
   const btn = $('[data-act="save-topic"]');
-  const old = btn ? btn.innerHTML : "";
+  const oldHtml = btn ? btn.innerHTML : "";
   if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...'; }
 
   try {
-    const hasRows = t.querySelectorAll(".row").length > 0;
+    let hasRows = t.querySelectorAll(".row").length > 0;
     if(hasRows && name !== oldName){
       const { data, error } = await supabase.rpc("teacher_rename_video_group", {
         p_subject: subject,
@@ -1208,19 +1237,48 @@ async function saveTopicEdit(){
       if(error) throw error;
       dbOk(data);
       await reloadAndRender();
-    } else if(!hasRows){
+      t = topicByCardAndName(subject, cardTitle, name) || topicEl(id);
+      c = t ? t.closest(".course") : null;
+      hasRows = !!(t && t.querySelectorAll(".row").length > 0);
+    } else if(name !== oldName){
       t.dataset.name = name;
       const n = t.querySelector(".tname"); if(n) n.textContent = name;
     }
+
+    if(desiredOrder !== null && t){
+      const rows = topicRows(t);
+      if(rows.length){
+        for(let i = 0; i < rows.length; i++){
+          const r = rows[i];
+          const payload = {
+            id: r.dataset.id || null,
+            subject,
+            cardTitle,
+            groupName: name,
+            title: r.dataset.title || r.querySelector('.name')?.textContent || '',
+            url: r.dataset.url || r.querySelector('a.src')?.getAttribute('href') || '',
+            type: r.dataset.kind || 'video',
+            sort: desiredOrder + i,
+            complete: r.dataset.complete === '1'
+          };
+          const data = await dbUpsert(payload);
+          dbOk(data);
+        }
+        await reloadAndRender();
+      } else {
+        // Chưa có video trong chủ đề: lưu tạm thứ tự để dùng cho video đầu tiên.
+        t.dataset.pendingSort = String(desiredOrder);
+      }
+    }
+
     toast("Đã cập nhật chủ đề");
     goOverview();
   } catch(err){
     toast("Không lưu được chủ đề: " + dbErr(err));
   } finally {
-    if(btn){ btn.disabled = false; btn.innerHTML = old; }
+    if(btn){ btn.disabled = false; btn.innerHTML = oldHtml; }
   }
 }
-
 /* ---------- xoá ---------- */
 async function deleteCard(id){
   if(!id){ return false; }

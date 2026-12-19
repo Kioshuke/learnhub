@@ -144,11 +144,21 @@ h1{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:12px;white-space
 .player-skeleton::after{background:linear-gradient(90deg,transparent,rgba(148,163,184,.2),transparent)}
 @media(prefers-reduced-motion:reduce){.skeleton::after{animation:none}}
 .list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
-.chap{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--blue-soft);color:var(--text);
+.chap{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--blue-soft);color:var(--text);
   font-weight:700;font-size:14.5px;text-align:left;border-top:1px solid var(--line)}
-.chap span small{color:var(--muted);font-weight:600;margin-right:10px}
-.chap i{transition:transform .3s cubic-bezier(.4,0,.2,1);color:var(--blue)}
+.chap > span:first-child{flex:1;min-width:0;line-height:1.45}
+.chap > span:last-child{display:inline-flex;align-items:center;gap:10px;flex:none;margin-left:auto}
+.chap span small{color:var(--muted);font-weight:600;margin-right:0;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.chap i{transition:transform .3s cubic-bezier(.4,0,.2,1);color:var(--blue);width:14px;text-align:center;flex:none}
 .chap.closed i{transform:rotate(-90deg)}
+.chap.is-done{background:#ecfdf3;border-left:4px solid #22c55e;padding-left:16px}
+.chap.is-done > span:first-child{color:#166534}
+.chap.is-done span small{color:#16a34a}
+.chap.is-done i{color:#16a34a}
+[data-theme="dark"] .chap.is-done{background:#14532d33;border-left-color:#22c55e}
+[data-theme="dark"] .chap.is-done > span:first-child{color:#bbf7d0}
+[data-theme="dark"] .chap.is-done span small{color:#86efac}
+[data-theme="dark"] .chap.is-done i{color:#86efac}
 .items{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
 .items>.inner{overflow:hidden;min-height:0;opacity:1;transition:opacity .3s ease}
 .items.hide{grid-template-rows:0fr}
@@ -745,7 +755,8 @@ function renderList() {
     const ck = course.key + "#" + ci;
     const hasCurrent = items.some(l => l.id === state.current);
     const isClosed = !q && !state.opened.has(ck) && !hasCurrent;
-    html += '<button class="chap ' + (isClosed ? "closed" : "") + '" data-ci="' + ci + '"><span>' + esc(ch.name) + '</span><span><small>' + doneCount + '/' + ch.items.length + '</small><i class="fa-solid fa-chevron-down"></i></span></button>' +
+    const isChapDone = ch.items.length > 0 && doneCount === ch.items.length;
+    html += '<button class="chap ' + (isClosed ? "closed " : "") + (isChapDone ? "is-done" : "") + '" data-ci="' + ci + '"><span>' + esc(ch.name) + '</span><span><small>' + doneCount + '/' + ch.items.length + '</small><i class="fa-solid fa-chevron-down"></i></span></button>' +
       '<div class="items ' + (isClosed ? "hide" : "") + '"><div class="inner">' +
       items.map(l =>
         '<div class="item ' + (l.id === state.current ? "active" : "") + ' ' + (state.done.has(l.watchKey) ? "done" : "") + '" data-id="' + esc(l.id) + '">' +
