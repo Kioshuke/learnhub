@@ -935,10 +935,17 @@ function parseLines(lines) {
         }
         if (cur && cur.type === "multiple" && !cur.answers.length) {
           cur.type = "short_answer";
-          cur.correctAnswer = v;
+          cur.correctAnswer = String(v || "").trim().replace(/[.。]\s*$/, "").trim();
+          pendingShort = null;
+          answerMark = null;
+        } else if (cur && cur.type === "short_answer" && !cur.correctAnswer) {
+          cur.correctAnswer = String(v || "").trim().replace(/[.。]\s*$/, "").trim();
+          pendingShort = null;
+          answerMark = null;
+        } else {
+          pendingShort = { t: String(v || "").trim().replace(/[.。]\s*$/, "").trim() };
+          answerMark = null;
         }
-        pendingShort = { t: v };
-        answerMark = null;
       }
       return;
     }
@@ -1558,7 +1565,7 @@ head.style.position = "relative";
           sv.style.marginTop = "8px";
           sv.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu làm đáp án mẫu';
           sv.addEventListener("click", function () {
-            var v = ta.value.trim();
+            var v = ta.value.trim().replace(/[.。]\s*$/, "").trim();
             item.correctAnswer = v;
             var anOld = card.querySelector(".short-ans, .no-ans-hint");
             if (anOld) {
