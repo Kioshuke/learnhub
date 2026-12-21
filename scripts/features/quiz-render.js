@@ -221,7 +221,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
   const imageUrl = imageFieldUrl(question.image) || (marker ? marker.url : "");
   const imageHtml = imageUrl ? `<div class="q-image"><img src="${esc(imageUrl)}" alt=""${imageErrorAttrs(imageUrl)}></div>` : "";
   const L = quizLabels(english);
-  const heading = question.title || (type === "passage" ? L.passageHead : type === "cloze" ? L.clozeHead : type === "short_answer" ? "" : questionText || "");
+  const heading = type === "short_answer" ? (questionText || question.title || "") : question.title || (type === "passage" ? L.passageHead : type === "cloze" ? L.clozeHead : questionText || "");
   let content = "";
   let result = null;
 
@@ -257,8 +257,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
     const isCorrect = chosen.trim().toLowerCase() === expected.trim().toLowerCase();
     const canShowAnswer = canReveal && (mode === "review" || mode === "preview");
     const stateClass = mode === "review" && canShowAnswer ? (isCorrect ? " review-input-correct" : " review-input-wrong") : "";
-    if (questionText) content += `<div class="question-prompt">${sanitizeQuestionText(questionText)}</div>`;
-    content += `<textarea class="short-input writing-input${stateClass}" aria-label="${esc(L.shortHead)} ${questionIndex + 1}" ${mode === "take" ? `oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : "disabled"} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
+    content += `<textarea class="short-input writing-input${stateClass}" aria-label="${esc(L.shortHead)} ${questionIndex + 1}" ${mode === "take" ? `placeholder="${esc(L.typeHere)}" oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : "disabled"} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
     if (canShowAnswer) content += `<div class="true-text answer-key">✓ ${L.correctAnswer}: ${esc(expected)}</div>`;
     result = mode === "review" && canShowAnswer ? isCorrect : null;
   } else if (type === "passage") {
