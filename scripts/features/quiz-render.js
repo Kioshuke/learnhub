@@ -258,7 +258,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
     const canShowAnswer = canReveal && (mode === "review" || mode === "preview");
     const stateClass = mode === "review" && canShowAnswer ? (isCorrect ? " review-input-correct" : " review-input-wrong") : "";
     if (questionText) content += `<div class="question-prompt">${sanitizeQuestionText(questionText)}</div>`;
-    content += `<textarea class="short-input writing-input${stateClass}" ${mode === "take" ? "placeholder=\"${esc(L.typeHere)}\"" : "disabled"} ${mode === "take" ? `oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : ""} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
+    content += `<textarea class="short-input writing-input${stateClass}" ${mode === "take" ? `placeholder="${esc(L.typeHere)}"` : "disabled"} ${mode === "take" ? `oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : ""} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
     if (canShowAnswer) content += `<div class="true-text answer-key">✓ ${L.correctAnswer}: ${esc(expected)}</div>`;
     result = mode === "review" && canShowAnswer ? isCorrect : null;
   } else if (type === "passage") {
