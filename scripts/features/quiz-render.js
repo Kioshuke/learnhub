@@ -221,7 +221,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
   const imageUrl = imageFieldUrl(question.image) || (marker ? marker.url : "");
   const imageHtml = imageUrl ? `<div class="q-image"><img src="${esc(imageUrl)}" alt=""${imageErrorAttrs(imageUrl)}></div>` : "";
   const L = quizLabels(english);
-  const heading = question.title || (type === "passage" ? L.passageHead : type === "cloze" ? L.clozeHead : type === "short_answer" ? L.shortHead : questionText || "");
+  const heading = question.title || (type === "passage" ? L.passageHead : type === "cloze" ? L.clozeHead : type === "short_answer" ? "" : questionText || "");
   let content = "";
   let result = null;
 
@@ -258,7 +258,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
     const canShowAnswer = canReveal && (mode === "review" || mode === "preview");
     const stateClass = mode === "review" && canShowAnswer ? (isCorrect ? " review-input-correct" : " review-input-wrong") : "";
     if (questionText) content += `<div class="question-prompt">${sanitizeQuestionText(questionText)}</div>`;
-    content += `<textarea class="short-input writing-input${stateClass}" ${mode === "take" ? `placeholder="${esc(L.typeHere)}"` : "disabled"} ${mode === "take" ? `oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : ""} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
+    content += `<textarea class="short-input writing-input${stateClass}" aria-label="${esc(L.shortHead)} ${questionIndex + 1}" ${mode === "take" ? `oninput="markDone(${questionIndex})" onblur="shortToast(${questionIndex})"` : "disabled"} data-qidx="${questionIndex}" rows="${Math.max(1, Number(question.rows) || 3)}">${esc(chosen)}</textarea>`;
     if (canShowAnswer) content += `<div class="true-text answer-key">✓ ${L.correctAnswer}: ${esc(expected)}</div>`;
     result = mode === "review" && canShowAnswer ? isCorrect : null;
   } else if (type === "passage") {
@@ -306,7 +306,7 @@ function renderQuestion(question, questionIndex, { mode = "take", canReveal = fa
   const badgeLabel = L.question;
   /* Cờ "Cần xem lại" chỉ có khi đang làm bài; xem lại / xem chi tiết đề thì không hiện */
   const flagButton = mode === "take" ? `<button type="button" class="q-flag" onclick="toggleFlag(this)" title="${L.reviewTitle}" aria-label="${L.reviewTitle}"><i class="fas fa-flag"></i><span class="q-flag-text">${L.review}</span></button>` : "";
-  const html = `<div class="${cardClass}" id="card-${questionIndex}">${flagButton}<div class="q-header"><span class="q-badge">${badgeLabel} ${questionIndex + 1}</span><span>${sanitizeQuestionText(heading)}</span></div>${imageHtml}${content}${explanationHtml}</div>`;
+  const html = `<div class="${cardClass}" id="card-${questionIndex}">${flagButton}<div class="q-header"><span class="q-badge">${badgeLabel} ${questionIndex + 1}</span>${heading ? `<span>${sanitizeQuestionText(heading)}</span>` : ""}</div>${imageHtml}${content}${explanationHtml}</div>`;
   return { html, result };
 }
 
