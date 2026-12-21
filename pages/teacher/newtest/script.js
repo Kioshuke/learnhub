@@ -153,14 +153,46 @@ function textToLines(text) {
   return String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (t) { return { t: t, h: t }; });
 }
 
+function cleanTableHtml(tableEl) {
+  var clone = tableEl.cloneNode(true);
+  var allowed = { table:1, thead:1, tbody:1, tfoot:1, tr:1, th:1, td:1, caption:1, colgroup:1, col:1, br:1, p:1, b:1, strong:1, i:1, em:1, u:1, sub:1, sup:1, span:1 };
+  (function walk(node) {
+    var children = Array.prototype.slice.call(node.childNodes || []);
+    children.forEach(function (child) {
+      if (child.nodeType === 1) {
+        var tag = child.tagName.toLowerCase();
+        if (!allowed[tag]) {
+          // unwrap unknown tags but keep content
+          walk(child);
+          while (child.firstChild) node.insertBefore(child.firstChild, child);
+          node.removeChild(child);
+          return;
+        }
+        Array.prototype.slice.call(child.attributes || []).forEach(function (a) {
+          var n = String(a.name || "").toLowerCase();
+          if (n === "colspan" || n === "rowspan") return;
+          child.removeAttribute(a.name);
+        });
+        walk(child);
+      } else if (child.nodeType === 3) {
+        // keep text
+      } else {
+        node.removeChild(child);
+      }
+    });
+  })(clone);
+  return clone.outerHTML.replace(/\u00a0/g, " ").trim();
+}
+
 function htmlBlocksToLines(html) {
   var div = document.createElement("div");
   div.innerHTML = html;
   var arr = [];
   var BLOCK = "p, li, h1, h2, h3, h4, h5, h6, td, th";
   var tmp = document.createElement("div");
+
   function pushSegments(rawHtml) {
-    /* Word thường dùng Shift+Enter (<br>) giữa câu hỏi và các đáp án A, B, C, D */
+    /* Word th??ng d?ng Shift+Enter (<br>) gi?a c?u h?i v? c?c ??p ?n A, B, C, D */
     String(rawHtml || "").split(/<br\s*\/?>/i).forEach(function (seg) {
       var h = fixInlineHtml(seg).replace(/\u00a0/g, " ");
       tmp.innerHTML = h;
@@ -169,15 +201,35 @@ function htmlBlocksToLines(html) {
       arr.push({ t: t, h: h });
     });
   }
-  var nodes = div.querySelectorAll(BLOCK);
+
+  function pushTable(tableEl) {
+    var h = cleanTableHtml(tableEl);
+    if (!h) return;
+    tmp.innerHTML = h;
+    var t = (tmp.textContent || "").replace(/\s+/g, " ").trim();
+    arr.push({ t: t || "[B?ng]", h: h, isTable: true });
+  }
+
+  var nodes = div.querySelectorAll("table, " + BLOCK);
   nodes.forEach(function (el) {
-    /* Chỉ lấy khối "lá": bỏ td/li/p đang chứa khối con (tránh lặp dòng với file Word có bảng) */
+    if (el.closest && el.closest("table") && el.tagName.toLowerCase() !== "table") return;
+    if (el.tagName.toLowerCase() === "table") {
+      pushTable(el);
+      return;
+    }
+    /* Ch? l?y kh?i "l?": b? p/li ?ang ch?a kh?i con (tr?nh l?p d?ng) */
     if (el.querySelector(BLOCK)) return;
+    if (el.closest && el.closest("table")) return;
     pushSegments(el.innerHTML || "");
   });
+
   if (!arr.length) {
     Array.prototype.forEach.call(div.childNodes, function (n) {
-      pushSegments(n.outerHTML || n.textContent || "");
+      if (n.nodeType === 1 && n.tagName && n.tagName.toLowerCase() === "table") {
+        pushTable(n);
+      } else {
+        pushSegments(n.outerHTML || n.textContent || "");
+      }
     });
   }
   return arr;
@@ -660,6 +712,7 @@ function parseLines(lines) {
   var answerMark = null;
   var pendingShort = null;
   var pendingImage = null;
+  var pendingTableHtml = null;
   var explanationMode = false;
 
   var inPassageBlock = false;
@@ -755,6 +808,20 @@ function parseLines(lines) {
   function handleLine(L, lineIdx) {
     var line = L.t;
     var html = L.h || L.t;
+
+    if (L && L.isTable) {
+      var tHtml = String(L.h || "").trim();
+      if (tHtml) {
+        if (cur && (cur.type === "passage" || !cur.opts || cur.opts.length === 0)) {
+          cur.question = (cur.question ? cur.question + '<div class="q-table-wrap">' + tHtml + '</div>' : '<div class="q-table-wrap">' + tHtml + '</div>');
+        } else if (cur) {
+          cur.question = (cur.question ? cur.question + '<div class="q-table-wrap">' + tHtml + '</div>' : '<div class="q-table-wrap">' + tHtml + '</div>');
+        } else {
+          pendingTableHtml = pendingTableHtml ? (pendingTableHtml + tHtml) : tHtml;
+        }
+      }
+      return;
+    }
 
     var inline = splitInlineOpts(line, html);
     if (inline.length > 1) {
@@ -956,6 +1023,10 @@ function parseLines(lines) {
       cur._line = (typeof lineIdx === "number" ? lineIdx : -1) + 1;
       cur.answerLetter = answerMark || null;
       if (pendingPassage) { cur.passage = pendingPassage; pendingPassage = null; }
+      if (pendingTableHtml) {
+        cur.question = (cur.question ? cur.question + '<div class="q-table-wrap">' + pendingTableHtml + '</div>' : '<div class="q-table-wrap">' + pendingTableHtml + '</div>');
+        pendingTableHtml = null;
+      }
       answerMark = null;
       if (inlineImg) cur.image = inlineImg.url;
       else if (pendingImage) cur.image = pendingImage;
@@ -989,6 +1060,16 @@ function parseLines(lines) {
 
   (lines || []).forEach(function (L, i) { handleLine(L, i); });
   closeCur();
+
+  // Fallback: n?u ch? c? b?ng/kh?i n?i dung m? kh?ng nh?n ???c c?u h?i, gi? nguy?n th?nh c?u h?i.
+  if (!questions.length && pendingTableHtml) {
+    questions.push({
+      type: "short_answer",
+      question: '<div class="q-table-wrap">' + pendingTableHtml + '</div>',
+      correctAnswer: ""
+    });
+    pendingTableHtml = null;
+  }
 
   if (!questions.length) {
     return { sections: [], warnings: warnings, error: "Không nhận dạng được câu nào. Kiểm tra có đánh số '1.', 'Câu 2:' hoặc 'Question 1:' + dòng đáp án 'A.', 'B.', ..." };
@@ -1174,11 +1255,14 @@ head.style.position = "relative";
 
       var qMarker = extractImageMarker(item.question);
       var qText = qMarker ? qMarker.text : (item.question || "");
+      var rawQ = String(item.question || "");
+      var hasTable = /<table\b|q-table-wrap/i.test(rawQ);
+      var qDisplay = hasTable ? sanitizeC(stripQuestionNo(rawQ)) : stripBoldTags(stripQuestionNo(qText));
 
       var headQ = document.createElement("div");
       headQ.className = "q-head";
-      headQ.innerHTML = '<span class="num" style="cursor:pointer;" title="Bấm để hiện tuỳ chọn tách phần">' + qWord() + ' ' + (idx + 1) + "</span>" +
-        '<div class="q-q">' + stripBoldTags(stripQuestionNo(qText)) +
+      headQ.innerHTML = '<span class="num" style="cursor:pointer;" title="B?m ?? hi?n tu? ch?n">' + qWord() + ' ' + (idx + 1) + "</span>" +
+        '<div class="q-q">' + qDisplay +
         '<span class="tag tag-' + type + '">' + tagTxt + "</span></div>";
       card.appendChild(headQ);
 

@@ -1,6 +1,8 @@
 const SAFE_TEXT_TAGS = ["b", "i", "u", "em", "strong", "br", "span", "code", "sub", "sup"];
-/* Text câu hỏi: bỏ in đậm (khung câu hỏi đã đậm sẵn), giữ in nghiêng/gạch chân/... */
-const QUESTION_TEXT_TAGS = SAFE_TEXT_TAGS.filter((tag) => tag !== "b" && tag !== "strong");
+const TABLE_TAGS = ["table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "colgroup", "col"];
+const RICH_TEXT_TAGS = SAFE_TEXT_TAGS.concat(TABLE_TAGS);
+/* Text câu hỏi: bỏ in đậm (khung câu hỏi đã đậm sẵn), giữ in nghiêng/gạch chân/... và bảng */
+const QUESTION_TEXT_TAGS = RICH_TEXT_TAGS.filter((tag) => tag !== "b" && tag !== "strong");
 
 /* Nhãn giao diện theo ngôn ngữ đề (đề tiếng Anh → hiển thị tiếng Anh) */
 const LABELS = {
@@ -34,9 +36,14 @@ export function safeUrl(value) {
   return /^https?:\/\//i.test(url) ? url : "";
 }
 
-export function sanitizeHtml(html, allowedTags = SAFE_TEXT_TAGS) {
+export function sanitizeHtml(html, allowedTags = RICH_TEXT_TAGS) {
   const source = String(html || "").replace(/\n/g, "<br>");
   const body = new DOMParser().parseFromString(source, "text/html").body;
+  const SAFE_ATTRS = {
+    td: ["colspan", "rowspan"],
+    th: ["colspan", "rowspan", "scope"],
+    col: ["span"]
+  };
   (function clean(parent) {
     Array.from(parent.children).forEach((element) => {
       const tag = element.tagName.toLowerCase();
@@ -44,7 +51,11 @@ export function sanitizeHtml(html, allowedTags = SAFE_TEXT_TAGS) {
         clean(element);
         element.replaceWith(...element.childNodes);
       } else {
-        Array.from(element.attributes).forEach((attribute) => element.removeAttribute(attribute.name));
+        const allow = SAFE_ATTRS[tag] || [];
+        Array.from(element.attributes).forEach((attribute) => {
+          const name = attribute.name.toLowerCase();
+          if (!allow.includes(name)) element.removeAttribute(attribute.name);
+        });
         clean(element);
       }
     });
