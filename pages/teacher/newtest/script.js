@@ -2173,6 +2173,22 @@ async function publishTest() {
     }
     var realId = "t:" + res.data.id;
     var link = location.origin + "/?open=phong-hoc&de=" + realId;
+    var answerUtils = await import("../../../scripts/features/test-answer-utils.js");
+    var answerKeyLink = "";
+    var answerKeyIssueError = "";
+    if (answerUtils.missingTestAnswers(testData)) {
+      try {
+        var answerKeyRes = await mod.supabase.rpc("teacher_issue_answer_key_link", { p_test_id: res.data.id });
+        if (answerKeyRes.error) throw answerKeyRes.error;
+        if (!answerKeyRes.data || answerKeyRes.data.ok !== true || !answerKeyRes.data.token) {
+          throw new Error("Không cấp được link gán đáp án.");
+        }
+        answerKeyLink = location.origin + "/pages/features/set-answer.html?token=" + encodeURIComponent(answerKeyRes.data.token);
+      } catch (answerKeyErr) {
+        console.error("[PUBLISH] Không cấp được link gán đáp án:", answerKeyErr);
+        answerKeyIssueError = "Chưa cấp được link gán đáp án. Hãy kiểm tra migration SQL rồi xuất bản lại.";
+      }
+    }
     if (left) {
       var resultArea = $("revArea");
       var setupCard = resultArea && resultArea.querySelector(".rev-meta");
@@ -2194,6 +2210,9 @@ async function publishTest() {
               '<input id="publishedTestLink" type="text" readonly aria-label="Link đề thi">' +
               '<button type="button" class="btn btn-primary" id="btnCopyTestLink"><i class="fa-regular fa-copy"></i> Copy</button>' +
             '</div>' +
+            (answerKeyLink
+              ? '<div class="publish-link-row answer-key-link-row"><label for="publishedAnswerKeyLink">Link cài đặt đáp án (1 lần)</label><input id="publishedAnswerKeyLink" type="text" readonly aria-label="Link cài đặt đáp án"><button type="button" class="btn" id="btnCopyAnswerKeyLink"><i class="fa-regular fa-copy"></i> Copy</button></div>'
+              : (answerKeyIssueError ? '<p class="answer-key-link-error">' + escapeC(answerKeyIssueError) + '</p>' : "")) +
             '<p class="pub-id">' + realId + "</p>" +
           '</section>' +
           '<aside class="publish-settings-aside">' + setupCardHtml + '</aside>' +
@@ -2205,6 +2224,8 @@ async function publishTest() {
       }
       var linkInput = $("publishedTestLink");
       if (linkInput) linkInput.value = link;
+      var answerKeyInput = $("publishedAnswerKeyLink");
+      if (answerKeyInput) answerKeyInput.value = answerKeyLink;
       generateCustomQRCode(link);
     }
     if (isNewTest) {
@@ -2279,26 +2300,26 @@ function resetForNewTest() {
 }
 
 $("p4").addEventListener("click", function (e) {
-  var el = e.target && e.target.closest ? e.target.closest("#btnPublish, #btnRevBack, #btnPublishAgain, #btnPublishRetry, #btnCopyTestLink, #download-qr-btn") : null;
+  var el = e.target && e.target.closest ? e.target.closest("#btnPublish, #btnRevBack, #btnPublishAgain, #btnPublishRetry, #btnCopyTestLink, #btnCopyAnswerKeyLink, #download-qr-btn") : null;
   if (!el) return;
   if (el.id === "btnPublish") publishTest();
   else if (el.id === "btnRevBack") showStage(2);
   else if (el.id === "btnPublishRetry") renderReview();
   else if (el.id === "btnPublishAgain") { resetForNewTest(); }
-  else if (el.id === "btnCopyTestLink") {
-    var input = $("publishedTestLink");
+  else if (el.id === "btnCopyTestLink" || el.id === "btnCopyAnswerKeyLink") {
+    var input = $(el.id === "btnCopyAnswerKeyLink" ? "publishedAnswerKeyLink" : "publishedTestLink");
     if (!input) return;
     var copyPromise = navigator.clipboard && navigator.clipboard.writeText
       ? navigator.clipboard.writeText(input.value)
       : Promise.reject(new Error("Clipboard API không khả dụng."));
     copyPromise.then(function () {
-      notifyToast("Đã sao chép link đề thi", "success");
+      notifyToast(el.id === "btnCopyAnswerKeyLink" ? "Đã sao chép link cài đặt đáp án" : "Đã sao chép link đề thi", "success");
     }).catch(function () {
       input.focus();
       input.select();
       try {
         if (document.execCommand("copy")) {
-          notifyToast("Đã sao chép link đề thi", "success");
+          notifyToast(el.id === "btnCopyAnswerKeyLink" ? "Đã sao chép link cài đặt đáp án" : "Đã sao chép link đề thi", "success");
         } else {
           notifyToast("Không sao chép được link.", "error");
         }
