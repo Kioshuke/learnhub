@@ -8,6 +8,27 @@ alter table public.test_sets
 create unique index if not exists test_sets_answer_key_token_uidx
   on public.test_sets(answer_key_token) where answer_key_token is not null;
 
+create or replace function public.invalidate_test_answer_key_link()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if old.answer_key_token is not null
+     and (new.content is distinct from old.content or not new.is_complete) then
+    new.answer_key_token := null;
+    new.answer_key_used_at := coalesce(new.answer_key_used_at, now());
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists test_sets_invalidate_answer_key_link on public.test_sets;
+create trigger test_sets_invalidate_answer_key_link
+before update of content, is_complete on public.test_sets
+for each row execute function public.invalidate_test_answer_key_link();
+revoke all on function public.invalidate_test_answer_key_link() from public;
+
 create or replace function public.test_answer_key_shape(p_value jsonb)
 returns jsonb
 language plpgsql immutable
@@ -134,7 +155,7 @@ as $$
 declare v_row public.test_sets%rowtype;
 begin
   if p_token is null then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
-  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null;
+  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null and is_complete = true;
   if not found then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
   return jsonb_build_object('ok', true, 'id', v_row.id, 'subject', v_row.subject, 'name', v_row.name,
     'description', v_row.description, 'content', v_row.content, 'score', v_row.score,
@@ -153,8 +174,11 @@ begin
   if p_token is null or jsonb_typeof(p_content) <> 'array' then
     return jsonb_build_object('ok', false, 'error', 'invalid_token');
   end if;
-  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null for update;
+  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null and is_complete = true for update;
   if not found then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
+  if octet_length(p_content::text) > octet_length(v_row.content::text) + 65536 then
+    return jsonb_build_object('ok', false, 'error', 'payload_too_large');
+  end if;
   if public.test_answer_key_shape(v_row.content) <> public.test_answer_key_shape(p_content) then
     return jsonb_build_object('ok', false, 'error', 'structure_changed');
   end if;

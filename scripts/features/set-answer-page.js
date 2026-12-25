@@ -111,6 +111,7 @@ saveButton.addEventListener("click", async () => {
     if (!data || data.ok !== true) {
       const message = data?.error === "structure_changed" ? "Cấu trúc đề không khớp. Link không được sử dụng; liên hệ giáo viên."
         : data?.error === "answers_missing" ? "Còn đáp án chưa hợp lệ."
+        : data?.error === "payload_too_large" ? "Nội dung đáp án vượt giới hạn cho phép. Hãy rút gọn đáp án rồi lưu lại."
         : "Link đã dùng hoặc không hợp lệ, liên hệ GV.";
       throw new Error(message);
     }
