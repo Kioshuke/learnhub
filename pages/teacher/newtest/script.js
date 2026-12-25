@@ -2181,12 +2181,19 @@ async function publishTest() {
         var answerKeyRes = await mod.supabase.rpc("teacher_issue_answer_key_link", { p_test_id: res.data.id });
         if (answerKeyRes.error) throw answerKeyRes.error;
         if (!answerKeyRes.data || answerKeyRes.data.ok !== true || !answerKeyRes.data.token) {
-          throw new Error("Không cấp được link gán đáp án.");
+          var issueCode = (answerKeyRes.data && answerKeyRes.data.error) || "empty_response";
+          console.error("[PUBLISH] teacher_issue_answer_key_link trả về:", answerKeyRes.data);
+          var issueMessage = issueCode === "forbidden" ? "Tài khoản hiện tại không phải giáo viên sở hữu đề hoặc admin."
+            : issueCode === "not_found" ? "Không tìm thấy đề vừa xuất bản."
+            : issueCode === "not_published" ? "Đề đang ở trạng thái chưa hoàn thành/xuất bản."
+            : issueCode === "answers_complete" ? "Database xác định đề đã có đủ đáp án."
+            : "RPC không trả về token.";
+          throw new Error("Không cấp được link gán đáp án (" + issueCode + "): " + issueMessage);
         }
         answerKeyLink = location.origin + "/pages/features/set-answer.html?token=" + encodeURIComponent(answerKeyRes.data.token);
       } catch (answerKeyErr) {
         console.error("[PUBLISH] Không cấp được link gán đáp án:", answerKeyErr);
-        answerKeyIssueError = "Chưa cấp được link gán đáp án. Hãy kiểm tra migration SQL rồi xuất bản lại.";
+        answerKeyIssueError = (answerKeyErr && answerKeyErr.message) || "Chưa cấp được link gán đáp án. Hãy kiểm tra migration SQL rồi xuất bản lại.";
       }
     }
     if (left) {

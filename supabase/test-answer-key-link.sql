@@ -85,7 +85,7 @@ begin
         when 'multiple' then
           begin v_correct := (v_question->>'correct')::int; exception when others then v_correct := -1; end;
           v_answer_count := case when jsonb_typeof(v_question->'answers') = 'array' then jsonb_array_length(v_question->'answers') else 0 end;
-          if v_correct < 0 or v_correct >= v_answer_count then return true; end if;
+          if v_correct is null or v_correct < 0 or v_correct >= v_answer_count then return true; end if;
         when 'true_false' then
           if jsonb_typeof(v_question->'subQuestions') is distinct from 'array' then return true; end if;
           if jsonb_array_length(v_question->'subQuestions') = 0 then return true; end if;
@@ -98,7 +98,7 @@ begin
           for v_sub in select value from jsonb_array_elements(v_question->'subQuestions') loop
             begin v_correct := (v_sub->>'correct')::int; exception when others then v_correct := -1; end;
             v_answer_count := case when jsonb_typeof(v_sub->'answers') = 'array' then jsonb_array_length(v_sub->'answers') else 0 end;
-            if v_correct < 0 or v_correct >= v_answer_count then return true; end if;
+            if v_correct is null or v_correct < 0 or v_correct >= v_answer_count then return true; end if;
           end loop;
         when 'short_answer' then
           if nullif(btrim(coalesce(v_question->>'correctAnswer', '')), '') is null then return true; end if;
