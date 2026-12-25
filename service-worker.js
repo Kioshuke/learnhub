@@ -1,11 +1,11 @@
-/* ============================================================
+﻿/* ============================================================
    LearnHub Service Worker
-   - HTML (navigation): network-first → offline fallback cache
-   - Tài nguyên tĩnh cùng origin: cache-first + cập nhật ngầm (SWR)
-   - Bỏ qua mọi request cross-origin (Supabase, CDN, YouTube...)
+   - HTML (navigation): network-first â†’ offline fallback cache
+   - TÃ i nguyÃªn tÄ©nh cÃ¹ng origin: cache-first + cáº­p nháº­t ngáº§m (SWR)
+   - Bá» qua má»i request cross-origin (Supabase, CDN, YouTube...)
    ============================================================ */
 
-const CACHE_VERSION = "learnhub-v115";
+const CACHE_VERSION = "learnhub-v116";
 
 const CORE_ASSETS = [
   "/",
@@ -48,25 +48,25 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Supabase / CDN / font... để trình duyệt tự lo
-  if (url.pathname.indexOf("/api/") === 0) return; // API động (/api/location) không được cache
+  if (url.origin !== self.location.origin) return; // Supabase / CDN / font... Ä‘á»ƒ trÃ¬nh duyá»‡t tá»± lo
+  if (url.pathname.indexOf("/api/") === 0) return; // API Ä‘á»™ng (/api/location) khÃ´ng Ä‘Æ°á»£c cache
 
   const isNavigation = req.mode === "navigate"
     || (req.headers.get("accept") || "").includes("text/html")
     || url.pathname === "/"
     || url.pathname.endsWith(".html");
 
-  // File phiên bản (version-check.js, version.json) luôn ưu tiên mạng:
-  // nếu để cache-first thì sau khi reload trang vẫn chạy LH_VERSION cũ
-  // trong khi version.json đã mới => banner "Tải lại" hiện lặp lại 2 lần.
+  // File phiÃªn báº£n (version-check.js, version.json) luÃ´n Æ°u tiÃªn máº¡ng:
+  // náº¿u Ä‘á»ƒ cache-first thÃ¬ sau khi reload trang váº«n cháº¡y LH_VERSION cÅ©
+  // trong khi version.json Ä‘Ã£ má»›i => banner "Táº£i láº¡i" hiá»‡n láº·p láº¡i 2 láº§n.
   const isVersionAsset = url.pathname.indexOf("/version/") === 0;
 
   if (isNavigation || isVersionAsset) {
-    // Trang HTML + file phiên bản: ưu tiên mạng để luôn nhận bản mới sau deploy, offline thì dùng cache
+    // Trang HTML + file phiÃªn báº£n: Æ°u tiÃªn máº¡ng Ä‘á»ƒ luÃ´n nháº­n báº£n má»›i sau deploy, offline thÃ¬ dÃ¹ng cache
     event.respondWith(
       fetch(req)
         .then((res) => {
-          // Không cache các URL poll có query (?t=timestamp) — tránh phình Cache Storage
+          // KhÃ´ng cache cÃ¡c URL poll cÃ³ query (?t=timestamp) â€” trÃ¡nh phÃ¬nh Cache Storage
           if (isNavigation && !url.search) {
             const copy = res.clone();
             caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
@@ -80,7 +80,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Tài nguyên tĩnh: trả từ cache ngay (nhanh), đồng thời tải bản mới cập nhật ngầm
+  // TÃ i nguyÃªn tÄ©nh: tráº£ tá»« cache ngay (nhanh), Ä‘á»“ng thá»i táº£i báº£n má»›i cáº­p nháº­t ngáº§m
   event.respondWith(
     caches.match(req).then((hit) => {
       const refresh = fetch(req)
@@ -96,3 +96,4 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
