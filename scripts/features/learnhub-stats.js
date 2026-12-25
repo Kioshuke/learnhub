@@ -185,3 +185,29 @@ export async function loadTestAttempt(id) {
     throw e;
   }
 }
+
+// C?p nh?t di?m/k?t qu? khi d?ng b? l?i theo dáp án hi?n t?i t? DB (xem l?i bài).
+export async function updateTestAttemptResult(uid, attemptId, payload = {}) {
+  if (!uid || !attemptId) return false;
+  const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
+  const body = {
+    score: Number(payload.score) || 0,
+    raw_score: num(payload.rawScore),
+    max_score: num(payload.maxScore),
+    correct_count: num(payload.correctCount),
+    total_questions: num(payload.totalQuestions),
+    paper: payload.paper || {}
+  };
+  try {
+    const { error } = await supabase
+      .from("test_attempts")
+      .update(body)
+      .eq("id", attemptId)
+      .eq("user_id", uid);
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.log("[learnhub-stats] updateTestAttemptResult l?i:", e);
+    return false;
+  }
+}

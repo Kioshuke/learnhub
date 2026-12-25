@@ -1306,6 +1306,29 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
             if (nextBtn) nextBtn.disabled = attemptsPage >= pageCount - 1;
         }
 
+        async function overlayCurrentTestSettings(rows) {
+            const list = Array.isArray(rows) ? rows : [];
+            const ids = [...new Set(list.map(r => String(r && r.test_id || "").trim()).filter(Boolean))].slice(0, 30);
+            if (!ids.length) return list;
+            const map = new Map();
+            await Promise.all(ids.map(async (testId) => {
+                try {
+                    const de = /^t:/i.test(testId) ? testId : ("t:" + testId);
+                    const { data, error } = await supabase.rpc("get_test_content", { p_de: de });
+                    if (!error && data && data.ok === true) {
+                        map.set(testId, {
+                            show_score: String(data.show_score || "always"),
+                            show_answers: String(data.show_answers || "always")
+                        });
+                    }
+                } catch (_) {}
+            }));
+            return list.map(r => {
+                const cfg = map.get(String(r && r.test_id || "").trim());
+                return cfg ? { ...r, show_score: cfg.show_score, show_answers: cfg.show_answers } : r;
+            });
+        }
+
         async function loadAttemptsList(uid, options = {}) {
             const { reset = false } = options;
             const listEl = document.getElementById("attempts-list");
@@ -1318,14 +1341,15 @@ import { supabase, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSes
             attemptsLoading = true;
             try {
                 const rows = await loadTestAttempts(uid);
-                attemptGroups = groupTestAttempts(rows);
+                const syncedRows = await overlayCurrentTestSettings(rows);
+                attemptGroups = groupTestAttempts(syncedRows);
                 attemptsHasLoaded = true;
                 if (reset) attemptsPage = 0;
                 renderAttemptGroups();
             } catch (e) {
-                console.error("Tải lịch sử làm bài lỗi:", e);
+                console.error("T?i l?ch s? l?m b?i l?i:", e);
                 attemptsHasLoaded = true;
-                if (showInitialSkeleton) listEl.innerHTML = `<p class="text-xs font-medium text-center py-4" style="color:#ef4444">Không tải được lịch sử làm bài. Hãy bấm nút tải lại để thử lại.</p>`;
+                if (showInitialSkeleton) listEl.innerHTML = `<p class="text-xs font-medium text-center py-4" style="color:#ef4444">Kh?ng t?i ???c l?ch s? l?m b?i. H?y b?m n?t t?i l?i ?? th? l?i.</p>`;
             } finally {
                 attemptsLoading = false;
             }
