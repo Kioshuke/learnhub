@@ -5,30 +5,24 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cài đặt đáp án - LearnHub</title>
   <link rel="icon" href="../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../../styles/tailwind.nopreflight.css">
   <link rel="stylesheet" href="../../styles/global.css">
   <link rel="stylesheet" href="../../styles/quiz-review.css">
-  <link rel="stylesheet" href="../../styles/quiz-take.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <style>
     :root{--text:#172033;--text-sub:#64748b;--bg:#f4f7fb;--card:#fff;--tf-border:#dbe2ea;--primary:#2563eb;--primary-light:#eff6ff;--success:#15803d;--danger:#b91c1c}
-    *{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
-    .answer-page{max-width:1100px;margin:0 auto}.answer-head,.answer-actions,.answer-state{padding:18px 20px;background:var(--card);border:1px solid var(--tf-border);border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.04)}
-    .answer-head{margin-bottom:16px}.answer-head h1{margin:0 0 5px;font-size:22px}.answer-head p{margin:0;color:var(--text-sub)}.answer-actions{position:sticky;top:10px;z-index:10;display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-    .answer-actions .answer-status{flex:1 1 220px;color:var(--text-sub);font-size:14px}.answer-state{text-align:center;padding:34px 20px}.answer-state.error{color:var(--danger)}
-    .answer-editor{margin:14px 0 0;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.answer-editor h4{margin:0 0 10px;font-size:14px}.answer-choice-list{display:flex;flex-wrap:wrap;gap:8px}.answer-choice{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit;text-align:left}.answer-choice.is-correct{border-color:#15803d;background:#dcfce7;color:#166534;font-weight:750}.answer-sub-editor{padding:10px 0;border-top:1px solid #e2e8f0}.answer-sub-editor:first-of-type{border-top:0}.answer-sub-editor>strong{display:block;margin-bottom:7px}.answer-text-input{width:min(100%,520px);padding:10px 12px;border:1px solid #94a3b8;border-radius:9px;font:inherit;background:#fff;color:#172033}.answer-editor-note{font-size:12px;color:#64748b;margin:8px 0 0}
-    @media(max-width:640px){body{padding:10px}.answer-head,.answer-actions{padding:14px}.answer-actions{top:5px}.answer-head h1{font-size:19px}}
+    [hidden]{display:none!important}html,body{min-height:100%;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+    body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(#d6dcff 1.2px,transparent 1.2px);background-size:28px 28px}
+    .answer-page{max-width:1600px;margin:0 auto;padding:0 20px}.review-question-column{display:flex;flex-direction:column;gap:20px}.review-summary-card{position:sticky;top:20px;z-index:20}
+    .review-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.review-stats-grid>*{min-width:0}.review-stats-grid .lh-stat{box-sizing:border-box;height:68px;min-height:68px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:3px;border-radius:12px}.review-stats-grid .lh-stat>div:first-child{font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.review-stats-grid .lh-stat>div:last-child{margin:0;font-size:18px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+    .review-title-row{display:flex;align-items:baseline;gap:8px;min-width:0}.review-title-row h3{flex:0 1 auto;min-width:0}.review-desc{flex:1 1 0;min-width:40px;font-size:.75rem;font-weight:600;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .answer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.answer-status{flex:1 1 220px;color:var(--text-sub);font-size:14px}.answer-editor{margin:14px 0 0;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.answer-editor h4{margin:0 0 10px;font-size:14px}.answer-choice-list{display:flex;flex-wrap:wrap;gap:8px}.answer-choice{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit;text-align:left}.answer-choice.is-correct{border-color:#15803d;background:#dcfce7;color:#166534;font-weight:750}.answer-sub-editor{padding:10px 0;border-top:1px solid #e2e8f0}.answer-sub-editor:first-of-type{border-top:0}.answer-sub-editor>strong{display:block;margin-bottom:7px}.answer-text-input{width:min(100%,520px);padding:10px 12px;border:1px solid #94a3b8;border-radius:9px;font:inherit;background:#fff;color:#172033}.answer-editor-note{font-size:12px;color:#64748b;margin:8px 0 0}.answer-state{padding:30px;border-radius:14px;background:#fff;color:var(--text-sub);text-align:center;font-weight:700}.answer-state.error{color:var(--danger)}
+    @media(max-width:1024px){body{padding:10px 5px}.answer-page{padding:0}.review-summary-card{top:10px}}
+    @media(max-width:640px){.review-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-desc{display:none}.answer-actions{align-items:stretch}.answer-actions .btn{flex:1 1 auto;justify-content:center}}
   </style>
 </head>
-<body>
-  <main class="answer-page">
-    <header class="answer-head"><h1 id="answerTitle">Cài đặt đáp án</h1><p id="answerDescription">Đang tải đề...</p></header>
-    <section class="answer-actions" id="answerActions" hidden>
-      <span class="answer-status" id="answerStatus">Xem đề trước khi cài đáp án.</span>
-      <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa đáp án</button>
-      <button class="btn btn-primary" type="button" id="saveAnswers" hidden><i class="fa-solid fa-floppy-disk"></i> Lưu đáp án (1 lần)</button>
-    </section>
-    <div id="answerContent"><div class="answer-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải đề...</div></div>
-  </main>
+<body class="review-split-page">
+  <main class="answer-page" id="answerRoot"><div class="answer-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải đề...</div></main>
   <script type="module" src="../../scripts/features/set-answer-page.js"></script>
 </body>
 </html>

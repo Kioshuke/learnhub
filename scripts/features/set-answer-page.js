@@ -1,13 +1,14 @@
 import { supabase } from "../core/supabase-config.js";
-import { renderQuizHtml, esc } from "./quiz-render.js";
+import { esc } from "./quiz-render.js";
+import { renderTestDetail } from "./attempt-review-renderer.js";
 import { flattenTestQuestions, missingTestAnswers } from "./test-answer-utils.js";
 
 const token = new URLSearchParams(location.search).get("token") || "";
-const contentRoot = document.getElementById("answerContent");
-const actions = document.getElementById("answerActions");
-const status = document.getElementById("answerStatus");
-const editButton = document.getElementById("editAnswers");
-const saveButton = document.getElementById("saveAnswers");
+const contentRoot = document.getElementById("answerRoot");
+let actions = null;
+let status = null;
+let editButton = null;
+let saveButton = null;
 let test = null;
 let content = null;
 let editing = false;
@@ -15,7 +16,6 @@ let used = false;
 
 function state(message, error = false) {
   contentRoot.innerHTML = `<div class="answer-state${error ? " error" : ""}">${esc(message)}</div>`;
-  actions.hidden = true;
 }
 function answerLabel(value) {
   if (value == null) return "";
@@ -59,13 +59,45 @@ function buildEditor() {
   });
 }
 function render() {
-  const rendered = renderQuizHtml(content, { mode: "preview", canReveal: false });
-  contentRoot.innerHTML = rendered.html;
+  contentRoot.innerHTML = renderTestDetail({
+    name: test.name,
+    subject: test.subject,
+    description: test.description,
+    content,
+    score: test.score,
+    minutes: test.minutes,
+    show_answers: "none"
+  });
+  contentRoot.querySelector(".at-notice")?.remove();
+  const summary = contentRoot.querySelector(".review-summary-card");
+  if (summary) {
+    summary.insertAdjacentHTML("beforeend", `<div class="answer-actions" id="answerActions">
+      <span class="answer-status" id="answerStatus"></span>
+      <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa đáp án</button>
+      <button class="btn btn-primary" type="button" id="saveAnswers"><i class="fa-solid fa-floppy-disk"></i> Lưu đáp án (1 lần)</button>
+    </div>`);
+  }
+  actions = contentRoot.querySelector("#answerActions");
+  status = contentRoot.querySelector("#answerStatus");
+  editButton = contentRoot.querySelector("#editAnswers");
+  saveButton = contentRoot.querySelector("#saveAnswers");
+  if (status) {
+    status.textContent = used ? "Đáp án đã lưu. Link này đã hết hiệu lực."
+      : (editing ? "Chọn đáp án đúng hoặc nhập đáp án còn thiếu, rồi lưu một lần." : "Xem đề trước khi cài đáp án.");
+    if (used) status.style.color = "#15803d";
+  }
+  if (editButton) editButton.hidden = editing || used;
+  if (saveButton) saveButton.hidden = !editing || used;
   if (editing) buildEditor();
 }
 function questionAt(index) { return flattenTestQuestions(content)[index]?.question; }
 
 contentRoot.addEventListener("click", (event) => {
+  const edit = event.target.closest("#editAnswers");
+  if (edit && !used) { editing = true; render(); return; }
+  const save = event.target.closest("#saveAnswers");
+  if (save && editing && !used) { saveAnswers(); return; }
+  if (event.target.closest("#attempt-back")) { history.length > 1 ? history.back() : (location.href = "/"); return; }
   const button = event.target.closest(".answer-choice");
   if (!button || !editing || used) return;
   const q = questionAt(Number(button.dataset.q));
@@ -80,6 +112,22 @@ contentRoot.addEventListener("click", (event) => {
   const group = button.parentElement;
   group.querySelectorAll(".answer-choice").forEach((item) => item.classList.toggle("is-correct", item === button));
 });
+window.scrollToQuestion = (index) => {
+  const card = document.getElementById(`card-${index}`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (window.innerWidth <= 1024) window.toggleSidebar();
+};
+window.toggleSidebar = () => {
+  const sidebar = document.getElementById("sidebarNav");
+  const overlay = document.getElementById("sidebarOverlay");
+  if (!sidebar || !overlay) return;
+  const visible = sidebar.style.display === "block";
+  sidebar.style.display = visible ? "" : "block";
+  overlay.style.display = visible ? "none" : "flex";
+  document.body.classList.toggle("toc-open", window.innerWidth <= 1024 && !visible);
+};
+
 contentRoot.addEventListener("input", (event) => {
   const input = event.target;
   if (!editing || !input.matches(".answer-text-input")) return;
@@ -88,15 +136,7 @@ contentRoot.addEventListener("input", (event) => {
   if (input.dataset.kind === "short") q.correctAnswer = input.value;
   else q.blanks[sub] = input.value;
 });
-editButton.addEventListener("click", () => {
-  if (used) return;
-  editing = true;
-  editButton.hidden = true;
-  saveButton.hidden = false;
-  status.textContent = "Chọn đáp án đúng hoặc nhập đáp án còn thiếu, rồi lưu một lần.";
-  render();
-});
-saveButton.addEventListener("click", async () => {
+async function saveAnswers() {
   if (!editing || used) return;
   if (missingTestAnswers(content)) {
     status.textContent = "Còn đáp án trống hoặc chưa hợp lệ. Hãy điền đủ trước khi lưu.";
@@ -128,7 +168,7 @@ saveButton.addEventListener("click", async () => {
     saveButton.disabled = false;
     saveButton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu đáp án (1 lần)';
   }
-});
+}
 
 async function load() {
   if (!token) { state("Link đã dùng hoặc không hợp lệ, liên hệ GV.", true); return; }
@@ -141,10 +181,6 @@ async function load() {
     test = data;
     content = JSON.parse(JSON.stringify(data.content));
     document.title = `${data.name || "Đề kiểm tra"} - Cài đặt đáp án`;
-    document.getElementById("answerTitle").textContent = data.name || "Cài đặt đáp án";
-    document.getElementById("answerDescription").textContent = [data.subject, data.description].filter(Boolean).join(" · ") || "Xem đề và cài đáp án đúng.";
-    status.textContent = "Xem đề trước khi cài đáp án.";
-    actions.hidden = false;
     render();
   } catch (error) {
     console.error("Không tải được đề gán đáp án:", error);
