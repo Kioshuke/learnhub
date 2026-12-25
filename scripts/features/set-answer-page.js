@@ -14,6 +14,14 @@ let content = null;
 let editing = false;
 let used = false;
 
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + " quá thời gian chờ")), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 function state(message, error = false) {
   contentRoot.innerHTML = `<div class="answer-state${error ? " error" : ""}">${esc(message)}</div>`;
 }
@@ -173,7 +181,9 @@ async function saveAnswers() {
 async function load() {
   if (!token) { state("Link đã dùng hoặc không hợp lệ, liên hệ GV.", true); return; }
   try {
-    const { data, error } = await supabase.rpc("get_test_for_answer_key", { p_token: token });
+    const { data, error } = await withTimeout(
+      supabase.rpc("get_test_for_answer_key", { p_token: token }), 12000, "Tải đề"
+    );
     if (error) throw error;
     if (!data || data.ok !== true || !Array.isArray(data.content)) {
       state("Link đã dùng hoặc không hợp lệ, liên hệ GV.", true); return;
@@ -184,7 +194,7 @@ async function load() {
     render();
   } catch (error) {
     console.error("Không tải được đề gán đáp án:", error);
-    state("Không tải được đề. Hãy kiểm tra kết nối hoặc liên hệ giáo viên.", true);
+    state(error?.message || "Không tải được đề. Hãy kiểm tra kết nối hoặc liên hệ giáo viên.", true);
   }
 }
 load();
