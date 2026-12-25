@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../../styles/tailwind.nopreflight.css">
-<title>Xem láº¡i bÃ i lÃ m - LearnHub</title>
+<title>Xem lại bài làm - LearnHub</title>
     <link rel="icon" href="../../assets/images/favicon.png">
     <link rel="stylesheet" href="../../styles/global.css">
     <link rel="stylesheet" href="../../styles/quiz-review.css">
@@ -17,8 +17,7 @@
       .review-page-container { max-width: 1600px; margin: 0 auto; padding: 0 20px; }
       #review-root { width: 100%; max-width: 100%; }
       .review-question-column { display: flex; flex-direction: column; gap: 20px; }
-      /* Thanh tiÃªu Ä‘á» pháº§n Ä‘áº§u tiÃªn: bá» margin-top máº·c Ä‘á»‹nh (25px) Ä‘á»ƒ khÃ´ng cá»™ng dá»“n
-         vá»›i gap cá»§a cá»™t â€” trÃ¡nh khoáº£ng trá»‘ng ~50px giá»¯a khung thÃ´ng tin vÃ  ná»™i dung. */
+      /* Tiêu đề đầu cột không cần margin trên mặc định để tránh cộng dồn khoảng cách. */
       .review-question-column > .quiz-locked > .quiz-section-title:first-child { margin-top: 0; }
       .review-summary-card { position: sticky; top: 20px; z-index: 20; }
       .review-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
@@ -46,7 +45,7 @@
       #attempt-back:hover { background:var(--primary-light); color:var(--primary); }
       .lh-stat { border: 1px solid var(--tf-border); border-radius: 12px; }
       .attempt-score { display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 12px; font: 800 20px/1 Inter, Arial, sans-serif; font-variant-numeric: tabular-nums; }
-      /* MÃ´ táº£ Ä‘á» náº±m cÃ¹ng hÃ ng vá»›i tiÃªu Ä‘á» (dÃ¹ng chung cho xem chi tiáº¿t Ä‘á» + xem láº¡i bÃ i lÃ m). */
+      /* Mô tả đề nằm cùng hàng với tiêu đề. */
       .review-title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
       .review-title-row h3 { flex: 0 1 auto; min-width: 0; }
       .review-desc { flex: 1 1 0; min-width: 40px; font-size: .75rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -56,7 +55,7 @@
       .at-notice { padding: 12px 14px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .85rem; font-weight: 600; }
       @media (max-width: 1024px) { body { padding: 10px 5px; } .review-page-container { padding: 0; } .sidebar { position: fixed; top: 50%; } }
 
-      /* ===== Gi? nguy?n layout: ch? ??i c? ch? cu?n (desktop m?c l?c cu?n ??c l?p, mobile kh?a n?n khi m? m?c l?c) ===== */
+      /* Giữ layout; chỉ điều chỉnh vùng cuộn của mục lục. */
       @media (min-width: 1025px) {
         body.review-split-page #review-root .main-layout > .sidebar {
           max-height: calc(100dvh - 80px);
@@ -123,7 +122,7 @@
 <body class="review-split-page">
 <div class="review-page-container">
   <main id="review-root">
-    <div class="review-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Äang táº£i bÃ i lÃ m...</div>
+    <div class="review-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải bài làm...</div>
   </main>
 </div>
 <script src="../../scripts/core/guest-login.js" defer></script>
@@ -137,8 +136,7 @@
   const attemptId = params.get("attempt");
   const studentId = params.get("student");
   const testDe = params.get("de");
-  // [NÃºt Quay láº¡i] NÆ¡i má»Ÿ trang nÃ y (do trang GiÃ¡o viÃªn truyá»n vÃ o) â€” dÃ¹ng khi tab
-  // khÃ´ng cÃ³ lá»‹ch sá»­ Ä‘á»ƒ history.back(), trÃ¡nh rÆ¡i vá» mÃ n Tá»•ng quan.
+  // Nơi mở trang này, dùng khi tab không có lịch sử để quay lại đúng màn hình.
   const returnFrom = params.get("from");
 
   try {
@@ -167,7 +165,7 @@
     const sticky = col ? col.querySelector(".review-summary-card") : null;
     const stickyTop = sticky ? (parseFloat(window.getComputedStyle(sticky).top) || 20) : 0;
     const stickyH = sticky ? (sticky.offsetHeight || 0) : 0;
-    /* Ch?a h?t khung sticky th?ng tin ph?a tr?n ?? c?u ???c nh?n th?y ??ng (gi?ng h?nh vi m?n l?m b?i) */
+    /* Chừa khoảng trống bên dưới khung thông tin sticky để câu hỏi hiển thị rõ. */
     const clearance = sticky ? (stickyTop + stickyH + 8) : 98;
 
     const pane = getQuestionScrollContainer(card);
@@ -194,9 +192,19 @@
     document.body.classList.toggle('toc-open', isMobile && !visible);
   }
   function showError(message) {
-    document.title = "KhÃ´ng tÃ¬m tháº¥y bÃ i lÃ m - LearnHub";
-    root.innerHTML = `<div class="review-state">${escapeHtml(message)}<div style="margin-top:16px"><button id="review-back" class="btn" type="button">Quay láº¡i</button></div></div>`;
+    document.title = "Không tìm thấy bài làm - LearnHub";
+    root.innerHTML = `<div class="review-state">${escapeHtml(message)}<div style="margin-top:16px"><button id="review-back" class="btn" type="button">Quay lại</button></div></div>`;
     document.getElementById("review-back").addEventListener("click", backToReport);
+  }
+
+  function withTimeout(promise, ms, label) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label + " quá thời gian chờ")), ms);
+      })
+    ]).finally(() => clearTimeout(timer));
   }
 
   async function isTeacherAccount() {
@@ -207,7 +215,7 @@
       const userRow = await getUserRow(session.user.id);
       return canManageContent(userRow?.role);
     } catch (e) {
-      console.error("Kiá»ƒm tra quyá»n giÃ¡o viÃªn lá»—i:", e);
+      console.error("Kiểm tra quyền giáo viên lỗi:", e);
       return false;
     }
   }
@@ -218,45 +226,51 @@
     if (event.target.closest("#attempt-back")) backToReport();
   });
 
-  /* KhÃ¡ch chÆ°a Ä‘Äƒng nháº­p: hiá»‡n popup xÃ¡c thá»±c, KHÃ”NG gá»i RPC/select nÃ o á»Ÿ dÆ°á»›i. */
+  /* Xác thực khách trước khi tải dữ liệu bài làm. */
   async function guestOk() {
     if (typeof window.lhGuestGate !== "function") {
       location.href = "/pages/auth/login.html?redirect=" + encodeURIComponent(location.href);
       return false;
     }
-    var ok = await window.lhGuestGate(supabase);
-    if (!ok) root.innerHTML = "";
-    return ok;
+    try {
+      var ok = await withTimeout(window.lhGuestGate(supabase), 12000, "Xác thực");
+      if (!ok) root.innerHTML = "";
+      return ok;
+    } catch (e) {
+      console.error("Không xác thực được phiên xem bài:", e);
+      showError("Không thể xác thực phiên đăng nhập. Vui lòng thử tải lại trang.");
+      return false;
+    }
   }
 
   if (!attemptId && !testDe) {
-    showError("Thiáº¿u thÃ´ng tin bÃ i lÃ m.");
+    showError("Thiếu thông tin bài làm.");
   } else if (await guestOk()) {
     try {
-      // [Xem chi tiáº¿t bÃ i] â€” Má»Ÿ theo UUID Ä‘á»: ?de=t:<uuid> (giá»‘ng cÆ¡ cháº¿ má»Ÿ Ä‘á» trong PhÃ²ng Há»c)
+      // Mở trang chi tiết đề theo UUID qua ?de=t:<uuid>.
       if (testDe) {
         const rawDe = String(testDe || "").trim();
         const de = /^t:/i.test(rawDe) ? rawDe : "t:" + rawDe;
         if (!/^t:[0-9a-f-]{8,}$/i.test(de)) {
-          showError("MÃ£ bÃ i kiá»ƒm tra khÃ´ng há»£p lá»‡.");
+          showError("Mã bài kiểm tra không hợp lệ.");
         } else if (!(await isTeacherAccount())) {
-          showError("Báº¡n khÃ´ng cÃ³ quyá»n xem chi tiáº¿t bÃ i.");
+          showError("Bạn không có quyền xem chi tiết bài.");
         } else {
-          const { data, error } = await supabase.rpc("get_test_content", { p_de: de });
+          const { data, error } = await withTimeout(supabase.rpc("get_test_content", { p_de: de }), 12000, "Tải đề");
           if (error) throw error;
           if (!data || data.ok !== true) {
-            showError("KhÃ´ng tÃ¬m tháº¥y bÃ i kiá»ƒm tra nÃ y.");
+            showError("Không tìm thấy bài kiểm tra này.");
           } else {
             const test = {
               subject: data.subject || "",
-              name: data.name || "BÃ i kiá»ƒm tra",
+              name: data.name || "Bài kiểm tra",
               description: data.description || "",
               content: data.content || [],
               minutes: data.minutes,
               score: data.score,
               show_answers: data.show_answers
             };
-            document.title = (test.name || "BÃ i kiá»ƒm tra") + " - Xem chi tiáº¿t bÃ i";
+            document.title = (test.name || "Bài kiểm tra") + " - Xem chi tiết bài";
             root.innerHTML = renderTestDetail(test);
           }
         }
@@ -265,15 +279,15 @@
         let studentName = "";
         let viewerUid = "";
         if (studentId) {
-          const { data, error } = await supabase.rpc("teacher_report_attempt_detail", {
+          const { data, error } = await withTimeout(supabase.rpc("teacher_report_attempt_detail", {
             p_attempt_id: attemptId,
             p_user_id: studentId
-          });
+          }), 12000, "Tải bài làm");
           if (error) throw error;
           attempt = data && data.attempt;
           studentName = (data && data.student_name) || "Học sinh";
         } else {
-          attempt = await loadTestAttempt(attemptId);
+          attempt = await withTimeout(loadTestAttempt(attemptId), 12000, "Tải bài làm");
           try {
             const sessionRes = await supabase.auth.getSession();
             viewerUid = sessionRes?.data?.session?.user?.id || "";
@@ -287,7 +301,8 @@
             const rawTestId = String((attempt.paper && attempt.paper.meta && attempt.paper.meta.testId) || attempt.test_id || "").trim();
             if (rawTestId) {
               const de = /^t:/i.test(rawTestId) ? rawTestId : ("t:" + rawTestId);
-              const { data: testData, error: testErr } = await supabase.rpc("get_test_content", { p_de: de });
+              // Đồng bộ là best-effort; không giữ trang ở spinner nếu RPC đề chậm.
+              const { data: testData, error: testErr } = await withTimeout(supabase.rpc("get_test_content", { p_de: de }), 8000, "Đồng bộ đề");
               if (!testErr && testData && testData.ok === true) {
                 const synced = syncAttemptWithCurrentTest(attempt, testData);
                 attempt = synced.attempt;
@@ -307,7 +322,10 @@
           root.innerHTML = renderAttemptDetail(attempt, studentName);
         }
       }
-    }
+  } catch (loadErr) {
+    console.error("Không tải được trang xem lại bài:", loadErr);
+    showError("Không tải được bài làm. Vui lòng thử tải lại trang.");
+  }
   }
 </script>
 <script src="/scripts/core/auto-log.js"></script>

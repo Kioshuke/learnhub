@@ -186,7 +186,7 @@ export async function loadTestAttempt(id) {
   }
 }
 
-// C?p nh?t di?m/k?t qu? khi d?ng b? l?i theo d�p �n hi?n t?i t? DB (xem l?i b�i).
+// Cập nhật điểm và kết quả khi đồng bộ theo đáp án hiện tại từ DB (xem lại bài).
 export async function updateTestAttemptResult(uid, attemptId, payload = {}) {
   if (!uid || !attemptId) return false;
   const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -207,7 +207,7 @@ export async function updateTestAttemptResult(uid, attemptId, payload = {}) {
     if (error) throw error;
     return true;
   } catch (e) {
-    console.log("[learnhub-stats] updateTestAttemptResult l?i:", e);
+    console.log("[learnhub-stats] updateTestAttemptResult lỗi:", e);
     return false;
   }
 }
