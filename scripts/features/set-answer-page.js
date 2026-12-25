@@ -1,7 +1,7 @@
 import { supabase } from "../core/supabase-config.js";
 import { esc } from "./quiz-render.js";
 import { renderTestDetail } from "./attempt-review-renderer.js";
-import { flattenTestQuestions, missingTestAnswers } from "./test-answer-utils.js";
+import { flattenTestQuestions, missingTestAnswers, questionHasMissingAnswer } from "./test-answer-utils.js";
 
 const token = new URLSearchParams(location.search).get("token") || "";
 const contentRoot = document.getElementById("answerRoot");
@@ -97,8 +97,19 @@ function render() {
   if (editButton) editButton.hidden = editing || used;
   if (saveButton) saveButton.hidden = !editing || used;
   if (editing) buildEditor();
+  syncNavMarkers();
 }
 function questionAt(index) { return flattenTestQuestions(content)[index]?.question; }
+function syncNavMarkers() {
+  flattenTestQuestions(content).forEach(({ question }, index) => {
+    const item = document.getElementById(`nav-${index}`);
+    if (!item) return;
+    const complete = !questionHasMissingAnswer(question);
+    item.classList.toggle("answer-key-set", complete);
+    item.title = complete ? "Đã cài đáp án" : "Chưa cài đủ đáp án";
+    item.setAttribute("aria-label", `Câu ${index + 1}: ${complete ? "đã cài đáp án" : "chưa cài đủ đáp án"}`);
+  });
+}
 
 contentRoot.addEventListener("click", (event) => {
   const edit = event.target.closest("#editAnswers");
@@ -119,6 +130,7 @@ contentRoot.addEventListener("click", (event) => {
   }
   const group = button.parentElement;
   group.querySelectorAll(".answer-choice").forEach((item) => item.classList.toggle("is-correct", item === button));
+  syncNavMarkers();
 });
 window.scrollToQuestion = (index) => {
   const card = document.getElementById(`card-${index}`);
@@ -143,6 +155,7 @@ contentRoot.addEventListener("input", (event) => {
   const sub = Number(input.dataset.sub || 0);
   if (input.dataset.kind === "short") q.correctAnswer = input.value;
   else q.blanks[sub] = input.value;
+  syncNavMarkers();
 });
 async function saveAnswers() {
   if (!editing || used) return;
