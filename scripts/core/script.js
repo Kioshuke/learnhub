@@ -1002,13 +1002,12 @@ function showTestBlockModal(data){
       '<div class="lh-test-block-backdrop"></div>' +
       '<div class="lh-test-block-card" role="dialog" aria-modal="true" aria-labelledby="lhTestBlockTitle">' +
         '<div class="lh-test-block-header">' +
-          '<div class="lh-test-block-title" id="lhTestBlockTitle"><i class="fas fa-bell"></i><span>Thông báo</span></div>' +
+          '<div class="lh-test-block-head-main"><div class="lh-test-block-title" id="lhTestBlockTitle"><i class="fas fa-bell"></i><span>Thông báo</span></div><div class="lh-test-block-name"><i class="fas fa-file-lines"></i><strong id="lhTestBlockName"></strong></div></div>' +
           '<button class="lh-test-block-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button>' +
         '</div>' +
         '<div class="lh-test-block-body">' +
           '<section class="lh-test-block-state"><span class="lh-test-block-state-icon"><i class="fas fa-lock"></i></span><div><strong>Không thể mở bài test</strong><span>Bài kiểm tra hiện chưa thể bắt đầu.</span></div></section>' +
           '<section class="lh-test-block-reason"><div class="lh-test-block-label"><i class="fas fa-circle-info"></i> Lý do</div><p id="lhTestBlockReason"></p></section>' +
-          '<section class="lh-test-block-test"><span class="lh-test-block-test-icon"><i class="fas fa-file-lines"></i></span><div><span>Bài kiểm tra</span><strong id="lhTestBlockName"></strong></div></section>' +
         '</div>' +
         '<div class="lh-test-block-footer"><button class="lh-test-block-ok"><i class="fas fa-check"></i> Đã hiểu</button></div>' +
       '</div>';
@@ -1022,29 +1021,29 @@ function showTestBlockModal(data){
       ".lh-test-block-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(3px);}" +
       ".lh-test-block-card{position:relative;width:min(92vw,460px);background:#fff;color:#1f2937;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.28);overflow:hidden;animation:lhTestBlockIn .18s ease-out;}" +
       "body.dark-mode .lh-test-block-card{background:#1f2937;color:#e5e7eb;box-shadow:0 20px 60px rgba(0,0,0,.4);}" +
-      ".lh-test-block-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #e2e8f0;}" +
+      ".lh-test-block-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid #e2e8f0;}" +
+      ".lh-test-block-head-main{min-width:0;display:grid;gap:11px;}" +
       ".lh-test-block-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;}" +
       ".lh-test-block-title i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff7ed;color:#ea580c;font-size:15px;}" +
+      ".lh-test-block-name{display:flex;align-items:flex-start;gap:8px;padding-left:2px;color:#334155;font-size:14px;line-height:1.5;}" +
+      ".lh-test-block-name i{flex:0 0 auto;margin-top:3px;color:#2563eb;font-size:14px;}" +
+      ".lh-test-block-name strong{font-weight:750;overflow-wrap:anywhere;}" +
       ".lh-test-block-close{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e2e8f0;border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:16px;opacity:.75;}" +
       ".lh-test-block-close:hover{opacity:1;background:#f8fafc;}" +
       ".lh-test-block-body{display:grid;gap:12px;padding:16px 20px 18px;white-space:normal;word-break:break-word;}" +
-      ".lh-test-block-state,.lh-test-block-reason,.lh-test-block-test{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}" +
+      ".lh-test-block-state,.lh-test-block-reason{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}" +
       ".lh-test-block-state{border-color:#fecaca;background:#fff7f7;}" +
-      ".lh-test-block-state-icon,.lh-test-block-test-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#fee2e2;color:#dc2626;font-size:15px;}" +
-      ".lh-test-block-state strong,.lh-test-block-state span,.lh-test-block-test strong,.lh-test-block-test div>span{display:block;}" +
+      ".lh-test-block-state-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#fee2e2;color:#dc2626;font-size:15px;}" +
+      ".lh-test-block-state strong,.lh-test-block-state span{display:block;}" +
       ".lh-test-block-state strong{margin:1px 0 3px;color:#b91c1c;font-size:15px;}" +
       ".lh-test-block-state div>span{color:#64748b;font-size:13px;line-height:1.5;}" +
       ".lh-test-block-reason{display:block;}" +
       ".lh-test-block-label{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#475569;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;}" +
       ".lh-test-block-label i{color:#2563eb;}" +
       ".lh-test-block-reason p{margin:0;color:#334155;font-size:14px;line-height:1.55;font-weight:600;}" +
-      ".lh-test-block-test{align-items:center;background:#eff6ff;border-color:#dbeafe;}" +
-      ".lh-test-block-test-icon{background:#dbeafe;color:#2563eb;}" +
-      ".lh-test-block-test div>span{margin-bottom:3px;color:#64748b;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em;}" +
-      ".lh-test-block-test strong{color:#1e3a8a;font-size:14px;line-height:1.45;}" +
       "body.dark-mode .lh-test-block-state{background:rgba(127,29,29,.18);border-color:rgba(248,113,113,.35);}" +
-      "body.dark-mode .lh-test-block-reason,body.dark-mode .lh-test-block-test{background:#263449;border-color:#334155;}" +
-      "body.dark-mode .lh-test-block-reason p,body.dark-mode .lh-test-block-test strong{color:#e5e7eb;}" +
+      "body.dark-mode .lh-test-block-reason{background:#263449;border-color:#334155;}" +
+      "body.dark-mode .lh-test-block-reason p,body.dark-mode .lh-test-block-name{color:#e5e7eb;}" +
       ".lh-test-block-footer{display:flex;justify-content:flex-end;padding:0 20px 18px;}" +
       ".lh-test-block-ok{display:inline-flex;align-items:center;gap:7px;border:0;background:#2563eb;color:#fff;border-radius:11px;padding:10px 17px;font-weight:750;cursor:pointer;}" +
       ".lh-test-block-ok:hover{filter:brightness(1.05);}" +
@@ -1089,8 +1088,8 @@ function showMainTestQRCode(data){
     modal.innerHTML =
       '<div class="lh-main-qr-backdrop"></div>' +
       '<section class="lh-main-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="lhMainTestQrTitle">' +
-        '<header><div class="lh-main-qr-heading"><span><i class="fas fa-qrcode"></i></span><div><small>MÃ QR BÀI KIỂM TRA</small><h2 id="lhMainTestQrTitle"></h2></div></div><button type="button" class="lh-main-qr-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button></header>' +
-        '<div class="lh-main-qr-content"><canvas id="lhMainTestQrCanvas" aria-label="Mã QR bài kiểm tra"></canvas><p id="lhMainTestQrError" role="status"></p></div>' +
+        '<header><div class="lh-main-qr-heading"><span><i class="fas fa-qrcode"></i></span><small>MÃ QR BÀI KIỂM TRA</small></div><button type="button" class="lh-main-qr-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button></header>' +
+        '<div class="lh-main-qr-content"><canvas id="lhMainTestQrCanvas" aria-label="Mã QR bài kiểm tra"></canvas><h2 id="lhMainTestQrTitle"></h2><p id="lhMainTestQrError" role="status"></p></div>' +
         '<footer><button type="button" class="lh-main-qr-download"><i class="fas fa-download"></i> Tải mã QR</button></footer>' +
       '</section>';
     document.body.appendChild(modal);
@@ -1102,9 +1101,10 @@ function showMainTestQRCode(data){
       ".lh-main-qr-dialog{position:relative;width:min(92vw,460px);max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #dbeafe;border-radius:22px;background:#fff;color:#172033;box-shadow:0 28px 80px rgba(15,23,42,.3);animation:lhMainQrIn .18s ease-out}" +
       ".lh-main-qr-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #e2e8f0}" +
       ".lh-main-qr-heading{display:flex;align-items:center;gap:12px;min-width:0}.lh-main-qr-heading>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#eff6ff;color:#2563eb;font-size:18px}" +
-      ".lh-main-qr-heading small{display:block;margin-bottom:3px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em}.lh-main-qr-heading h2{margin:0;color:#172033;font-size:17px;line-height:1.35;overflow-wrap:anywhere}" +
+      ".lh-main-qr-heading small{display:block;color:#64748b;font-size:11px;font-weight:800;letter-spacing:.08em}" +
       ".lh-main-qr-close{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #e2e8f0;border-radius:11px;background:#fff;color:#475569;font-size:17px;cursor:pointer}" +
       ".lh-main-qr-content{padding:22px 20px 10px;text-align:center}.lh-main-qr-content canvas{display:block;width:min(100%,296px);height:auto;margin:0 auto;border:1px solid #dbeafe;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(37,99,235,.12)}" +
+      ".lh-main-qr-content h2{margin:16px auto 0;max-width:360px;color:#172033;font-family:inherit;font-size:18px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}" +
       ".lh-main-qr-content p{min-height:18px;margin:10px 0 0;color:#b91c1c;font-size:13px}.lh-main-qr-dialog footer{display:flex;justify-content:center;padding:8px 20px 20px}" +
       ".lh-main-qr-download{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:#2563eb;color:#fff;padding:11px 18px;font-size:14px;font-weight:750;cursor:pointer}.lh-main-qr-download:hover{background:#1d4ed8}" +
       "@keyframes lhMainQrIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}";
