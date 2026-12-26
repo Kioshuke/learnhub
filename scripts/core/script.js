@@ -1034,6 +1034,7 @@ function showTestBlockModal(data){
       ".lh-test-block-state,.lh-test-block-reason{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}" +
       ".lh-test-block-state{border-color:#fecaca;background:#fff7f7;}" +
       ".lh-test-block-state-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#fee2e2;color:#dc2626;font-size:15px;}" +
+      "#lhTestBlockModal .lh-test-block-state-icon{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;}#lhTestBlockModal .lh-test-block-state-icon i{display:block;margin:0;line-height:1;}" +
       ".lh-test-block-state strong,.lh-test-block-state span{display:block;}" +
       ".lh-test-block-state strong{margin:1px 0 3px;color:#b91c1c;font-size:15px;}" +
       ".lh-test-block-state div>span{color:#64748b;font-size:13px;line-height:1.5;}" +
