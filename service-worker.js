@@ -1,11 +1,11 @@
-﻿/* ============================================================
+/* ============================================================
    LearnHub Service Worker
    - HTML (navigation): network-first â†’ offline fallback cache
    - TÃ i nguyÃªn tÄ©nh cÃ¹ng origin: cache-first + cáº­p nháº­t ngáº§m (SWR)
    - Bá» qua má»i request cross-origin (Supabase, CDN, YouTube...)
    ============================================================ */
 
-const CACHE_VERSION = "learnhub-v137";
+const CACHE_VERSION = "learnhub-v138";
 
 const CORE_ASSETS = [
   "/",

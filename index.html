@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 
 <head>
@@ -66,21 +66,22 @@ window.addEventListener("beforeinstallprompt", function (e) {
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-<link rel="stylesheet" href="styles/global.css">
+<link rel="stylesheet" href="styles/global.css?v=cc31">
 <script src="version/version-check.js" defer></script>
 <script src="scripts/core/toast.js?v=2"></script>
 
 </head>
 <body class="app-ready">
 <audio id="offtest" src="assets/sounds/preview_4.mp3" preload="none" hidden></audio>
-<audio id="openpopup" src="assets/sounds/discord-notification.mp3" preload="none" hidden></audio>
+<audio id="ccOpenSound" src="assets/sounds/mc-openchest.mp3" preload="none" hidden></audio>
+<audio id="ccCloseSound" src="assets/sounds/mc-closechest.mp3" preload="none" hidden></audio>
 <audio id="thongbaoSound" src="assets/sounds/thongbao.mp3" preload="none" hidden></audio>
 <audio id="realtimeSound" src="assets/sounds/realtimesound.mp3" preload="auto" hidden></audio>
 <script>
 /* 3 audio phụ chỉ tải khi người dùng tương tác lần đầu; realtimeSound giữ preload="auto"
    để toast "Chào mừng trở lại" phát ngay, không trễ. */
 (function () {
-  var ids = ["offtest", "openpopup", "thongbaoSound"];
+  var ids = ["offtest", "ccOpenSound", "ccCloseSound", "thongbaoSound"];
   var warmed = false;
   function warmAudio() {
     if (warmed) return;
@@ -1393,19 +1394,21 @@ let refreshOnlineListTimer = null;
 function buildOnlineUserRow(u) {
   const safePhoto = imageUrl(u.photo) || "https://i.imgur.com/6VBx3io.png";
   const safeName = escapeHtml(u.name) || "User";
-  const div = document.createElement("div");
-  div.dataset.uid = u.id;
-  div.innerHTML = `
-<div style="display:flex; align-items:center; gap:10px; padding:6px 8px;">
-<img src="${safePhoto}"
-style="width:26px;height:26px;border-radius:50%;">
-<span style="color: var(--text-main); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
-<div class="online-pulse"
-style="width:8px;height:8px;background:#22c55e;border-radius:50%;">
-</div>
-</div>
+  const uid = encodeURIComponent(String(u.id || ""));
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "lh-urow";
+  btn.dataset.uid = u.id || "";
+  btn.innerHTML = `
+<span class="lh-urow-avt"><img src="${safePhoto}" alt="" loading="lazy" decoding="async"></span>
+<span class="lh-urow-name">${safeName}</span>
+<span class="lh-urow-dot" aria-hidden="true"></span>
 `;
-  return div;
+  btn.addEventListener("click", function () {
+    if (!uid) return;
+    window.location.href = "/pages/user/profile.html?user=" + uid;
+  });
+  return btn;
 }
 
 async function refreshOnlineList(){
@@ -1475,15 +1478,18 @@ function startListening(){
     .subscribe();
 }
 
-window.logout = async function(){
+window.logout = async function(options){
+options = options || {};
+const onSuccess = typeof options.onSuccess === "function" ? options.onSuccess : null;
+const onError = typeof options.onError === "function" ? options.onError : null;
 const user = currentSupabaseUser;
 
-// cập nhật offline + lưu timer (atomic trên DB)
+// c?p nh?t offline + l�u timer (atomic tr�n DB)
 if(user){
   await finalizeOnlineSession(user.id);
 }
 
-// 🔥 TẮT tất cả intervals & guards
+// d?ng t?t c? intervals & guards
 stopAccessGuards();
 if(activeInterval){
   clearInterval(activeInterval);
@@ -1502,7 +1508,7 @@ if(typeof authSlideTimer !== "undefined" && authSlideTimer){
   authSlideTimer = null;
 }
 
-// 🔥 tắt realtime listener
+// t?t realtime listener
 if(usersChannel){
   supabase.removeChannel(usersChannel);
   usersChannel = null;
@@ -1513,14 +1519,17 @@ if(refreshOnlineListTimer){
 }
 onlineUsersMap.clear();
 
-// logout (tự nguyện) -> về trang chủ ở trạng thái khách
-supabase.auth.signOut().then(()=>{
-logAppError({ source: "index", category: "auth", level: "info", code: "LOGOUT_OK", message: "Đăng xuất thành công", email: (user && user.email) || "" });
-window.location.href = 'index.html?loggedout=1';
-}).catch((e)=>{
-logAppError({ source: "index", category: "auth", level: "error", code: "LOGOUT_FAIL", message: "Đăng xuất thất bại: " + String((e && e.message) || e) });
-window.location.href = 'index.html?loggedout=1';
-});
+// logout th?t -> v? trang ch? ? tr?ng th�i kh�ch
+try {
+  await supabase.auth.signOut();
+  logAppError({ source: "index", category: "auth", level: "info", code: "LOGOUT_OK", message: "Đăng xuất thành công", email: (user && user.email) || "" });
+  if (onSuccess) onSuccess();
+  else window.location.href = 'index.html?loggedout=1';
+} catch (e) {
+  logAppError({ source: "index", category: "auth", level: "error", code: "LOGOUT_FAIL", message: "Đăng xuất thất bại: " + String((e && e.message) || e) });
+  if (onError) onError(e);
+  else window.location.href = 'index.html?loggedout=1';
+}
 }
 document.addEventListener("click", function(e){
 const popup = document.getElementById("userPopup");
@@ -1528,10 +1537,12 @@ const avatarBox = document.querySelector(".avatar-box");
 
 if(
 popup &&
+popup.classList.contains("is-open") &&
 !popup.contains(e.target) &&
 (!avatarBox || !avatarBox.contains(e.target))
 ){
-popup.style.display = "none";
+  if (typeof closeUserPopup === "function") closeUserPopup();
+  else popup.classList.remove("is-open");
 }
 });
   window.supabaseClient = supabase;
@@ -1812,109 +1823,209 @@ window.addEventListener("message", async (event) => {
 </div>
 
 <div id="ccOverlay" class="cc-overlay"></div>
-<div id="userPopup" style="display:none;">
+<div id="userPopup" role="dialog" aria-modal="true" aria-label="Tài khoản" inert>
+  <section class="cc-page" id="cc-page-main">
+    <header class="cc-head cc-head-main">
+      <div class="cc-avatar-wrap">
+        <img id="popupAvatar" class="cc-avatar" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="cc-who">
+        <small id="greetingText" class="cc-greet"></small>
+        <b id="popupName" class="cc-name">Bạn</b>
+        <small id="popupEmail" class="cc-email"></small>
+      </div>
+      <button class="cc-icon-btn" type="button" data-cc-close aria-label="Đóng">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
 
-  <div class="cc-shell">
-    <nav class="cc-rail" id="ccRail">
-      <span class="cc-pill" id="ccPill"></span>
-      <button class="cc-nav cc-active" type="button" data-tab="home" data-tooltip="Trang chủ" aria-label="Trang chủ"><span class="cc-ico"><i class="fa-solid fa-house"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="profile" data-tooltip="Hồ sơ" aria-label="Hồ sơ"><span class="cc-ico"><i class="fa-solid fa-user"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="appearance" data-tooltip="Giao diện" aria-label="Giao diện"><span class="cc-ico"><i class="fa-solid fa-palette"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="qr" data-tooltip="Tạo mã QR" aria-label="Tạo mã QR"><span class="cc-ico"><i class="fa-solid fa-qrcode"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="music" data-tooltip="Âm nhạc" aria-label="Âm nhạc"><span class="cc-ico"><i class="fa-solid fa-music"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="install" data-tooltip="Cài ứng dụng" aria-label="Cài ứng dụng" id="ccNavInstall" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-download"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="admin" data-tooltip="Administrator" aria-label="Administrator" id="ccNavAdmin"><span class="cc-ico"><i class="fa-solid fa-shield-halved"></i></span></button>
-      <button class="cc-nav" type="button" data-tab="teacher" data-tooltip="Giáo viên" aria-label="Giáo viên" id="ccNavTeacher" style="display:none;"><span class="cc-ico"><i class="fa-solid fa-chalkboard-user"></i></span></button>
-      <button class="cc-nav cc-nav-logout" type="button" data-tab="logout" data-tooltip="Đăng xuất" aria-label="Đăng xuất"><span class="cc-ico"><i class="fa-solid fa-right-from-bracket"></i></span></button>
-    </nav>
+    <div class="cc-scroll">
+      <p id="popupQuote" class="cc-quote"></p>
 
-    <section class="cc-body" id="ccBody">
-      <button class="cc-close" type="button" onclick="toggleUserPopup()" aria-label="Đóng">✕</button>
+      <button class="cc-online-card" type="button" data-cc-go="online">
+        <span class="cc-online-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+        <span class="cc-online-meta">
+          <b class="online-count-label">Đang trực tuyến (0)</b>
+          <small>Bấm để xem danh sách</small>
+        </span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
 
-      <div class="cc-pane cc-pane-active" data-pane="home">
-        <div class="cc-home-top">
-          <div class="cc-avatar-wrap">
-            <img id="popupAvatar" class="cc-avatar">
-            <span class="cc-status-dot"></span>
-          </div>
-          <div class="cc-home-info">
-            <div id="greetingText" class="cc-greeting"></div>
-            <h3 id="popupName" class="cc-name"></h3>
-          </div>
-        </div>
-        <p id="popupEmail" class="cc-email"></p>
-        <p id="popupQuote" class="cc-quote"></p>
-        <div class="cc-card cc-online">
-          <div class="cc-online-label"><span class="online-count-label">Đang trực tuyến (0)</span></div>
-          <div id="onlineList" class="cc-online-list"></div>
-        </div>
-        <div class="cc-version" id="ccVersionText"></div>
+      <div class="cc-tiles">
+        <button class="cc-tile" type="button" id="ccNavQr" data-cc-qr style="--cc-tile:#10b981">
+          <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h1M20 14h-2"/></svg>
+          <span>Tạo mã QR</span>
+        </button>
+        <button class="cc-tile" type="button" id="ccNavInstall" data-cc-install style="--cc-tile:#0ea5e9; display:none;">
+          <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          <span>Cài ứng dụng</span>
+        </button>
       </div>
 
-      <div class="cc-pane" data-pane="appearance">
-        <div class="cc-section-title">Giao diện</div>
-        <label class="cc-row">
-          <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-moon" style="color:#6366f1"></i></span> Chế độ tối</span>
-            <span class="cc-row-desc">Giao diện tối, dịu mắt khi học vào ban đêm.</span>
+      <div class="cc-mini-player">
+        <button class="cc-mini-meta" type="button" data-cc-go="music">
+          <span class="cc-mini-art" id="ccMiniArt" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+          <span class="cc-mini-text">
+            <b id="ccMiniTitle">Lofi Beats</b>
+            <small id="ccMiniSub">Radio 24/7 - Chillhop</small>
           </span>
-          <span class="cc-switch"><input type="checkbox" id="darkModeToggle"><span class="cc-thumb"></span></span>
-        </label>
-        <label class="cc-row">
-          <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i></span> Hiệu ứng kính mờ</span>
-            <span class="cc-row-desc">Làm mờ nền phía sau các hộp thoại.</span>
-          </span>
-          <span class="cc-switch"><input type="checkbox" id="ccGlassToggle"><span class="cc-thumb"></span></span>
-        </label>
-        <label class="cc-row">
-          <span class="cc-row-text">
-            <span class="cc-row-label"><span class="cc-row-icon"><i class="fa-solid fa-compress" style="color:#0d9488"></i></span> Giảm chuyển động</span>
-            <span class="cc-row-desc">Giúp mượt hơn (tự bật trên điện thoại).</span>
-          </span>
-          <span class="cc-switch"><input type="checkbox" id="ccReduceToggle"><span class="cc-thumb"></span></span>
-        </label>
+        </button>
+        <button class="cc-icon-btn cc-mini-btn" type="button" id="ccMiniPlay" aria-label="Phát / Tạm dừng">
+          <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="cc-icon-btn cc-mini-btn" type="button" id="ccMiniNext" aria-label="Bài kế tiếp">
+          <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7zM18 5v14"/></svg>
+        </button>
       </div>
 
-      <div class="cc-pane" data-pane="music">
-        <div class="cc-section-title">Âm nhạc</div>
-        <div class="cc-track-list" id="ccTrackList"></div>
-        <div class="cc-player">
-          <div class="cc-player-top">
-            <span class="cc-now-icon" id="ccNowIcon"><i class="fa-solid fa-headphones" style="color:#f43f5e"></i></span>
-            <div style="min-width:0;">
-              <div class="cc-now-title" id="ccNowTitle">Lofi Beats</div>
-              <div class="cc-now-sub" id="ccNowSub">Radio 24/7 · Chillhop</div>
-            </div>
-          </div>
-          <div class="cc-progress" id="ccProgress"><div class="cc-progress-fill" id="ccProgressFill"></div></div>
-          <div class="cc-progress-times"><span id="ccCurTime">00:00</span><span id="ccDurTime">--:--</span></div>
-          <div class="cc-player-controls">
-            <div class="cc-player-btns">
-              <button class="cc-pb" id="ccPrevBtn" type="button" aria-label="Bài trước"><i class="fa-solid fa-backward-step"></i></button>
-              <button class="cc-pb cc-pb-main" id="ccPlayBtn" type="button" aria-label="Phát / Tạm dừng"><i class="fa-solid fa-play"></i></button>
-              <button class="cc-pb" id="ccNextBtn" type="button" aria-label="Bài kế tiếp"><i class="fa-solid fa-forward-step"></i></button>
-            </div>
-            <div class="cc-volume">
-              <i class="fa-solid fa-volume-high" id="ccVolumeIcon" style="font-size:12px;color:var(--text-sub);flex-shrink:0;transition:color 0.2s;"></i>
-              <input id="ccVolume" type="range" min="0" max="100" step="1">
-            </div>
-          </div>
-          <div class="cc-player-error" id="ccYtError"></div>
-        </div>
-        <div class="cc-custom-url">
-          <div class="cc-custom-wrap">
-            <input class="cc-custom-input" id="ccCustomUrl" type="text" placeholder="Dán link YouTube hoặc link nhạc..." autocomplete="off">
-            <button class="cc-custom-clear" id="ccCustomClear" type="button" title="Xoá link" aria-label="Xoá link"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <button class="cc-custom-play" id="ccCustomPlay" type="button">Phát</button>
-        </div>
-        <div id="ccYtPlayer" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;"></div>
-        <audio id="ccCustomAudio" preload="none"></audio>
-      </div>
-    </section>
-  </div>
+      <button class="cc-row" type="button" id="ccNavProfile" data-cc-profile style="--cc-rowc:#16a34a">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg></span>
+        <span class="cc-row-tx">Hồ sơ</span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="cc-row" type="button" data-cc-go="look" style="--cc-rowc:#7c3aed">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></span>
+        <span class="cc-row-tx">Giao diện</span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="cc-row" type="button" data-cc-go="music" style="--cc-rowc:#db2777">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></span>
+        <span class="cc-row-tx">Âm nhạc</span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
 
+      <hr class="cc-hr">
+
+      <button class="cc-row" type="button" id="ccNavAdmin" data-cc-admin style="--cc-rowc:#dc2626">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></svg></span>
+        <span class="cc-row-tx">Quản trị</span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="cc-row" type="button" id="ccNavTeacher" data-cc-teacher style="--cc-rowc:#0891b2">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></span>
+        <span class="cc-row-tx">Giáo viên</span>
+        <svg class="cc-i cc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="cc-foot">
+      <button class="cc-row cc-row-logout" type="button" id="ccLogoutBtn" data-cc-logout style="--cc-rowc:#ef4444">
+        <span class="cc-row-ic" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span>
+        <span class="cc-row-tx">Đăng xuất</span>
+      </button>
+      <p class="cc-version" id="ccVersionText">© 2026 LearnHub Platform · Control Center v3.1</p>
+    </div>
+  </section>
+
+  <section class="cc-page cc-sub" id="cc-page-online" inert>
+    <header class="cc-head cc-head-sub">
+      <button class="cc-icon-btn" type="button" data-cc-back aria-label="Quay lại">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <span class="cc-head-badge" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg></span>
+      <h2 class="cc-sub-title">Đang trực tuyến</h2>
+      <button class="cc-icon-btn" type="button" data-cc-close aria-label="Đóng">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div class="cc-scroll">
+      <div id="onlineList" class="cc-online-list"></div>
+    </div>
+  </section>
+
+  <section class="cc-page cc-sub" id="cc-page-look" inert>
+    <header class="cc-head cc-head-sub">
+      <button class="cc-icon-btn" type="button" data-cc-back aria-label="Quay lại">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <span class="cc-head-badge" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></span>
+      <h2 class="cc-sub-title">Giao diện</h2>
+      <button class="cc-icon-btn" type="button" data-cc-close aria-label="Đóng">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div class="cc-scroll">
+      <label class="cc-set">
+        <span class="cc-set-tx"><b>Chế độ tối</b><small>Dịu mắt khi học ban đêm</small></span>
+        <input type="checkbox" role="switch" id="darkModeToggle" class="cc-switch">
+      </label>
+      <label class="cc-set">
+        <span class="cc-set-tx"><b>Hiệu ứng kính mờ</b><small>Làm mờ nền phía sau hộp thoại</small></span>
+        <input type="checkbox" role="switch" id="ccGlassToggle" class="cc-switch">
+      </label>
+      <label class="cc-set">
+        <span class="cc-set-tx"><b>Giảm chuyển động</b><small>Mở ngay, không trượt</small></span>
+        <input type="checkbox" role="switch" id="ccReduceToggle" class="cc-switch">
+      </label>
+    </div>
+  </section>
+
+  <section class="cc-page cc-sub" id="cc-page-music" inert>
+    <header class="cc-head cc-head-sub">
+      <button class="cc-icon-btn" type="button" data-cc-back aria-label="Quay lại">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <span class="cc-head-badge" aria-hidden="true"><svg class="cc-i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></span>
+      <h2 class="cc-sub-title">Âm nhạc</h2>
+      <button class="cc-icon-btn" type="button" data-cc-close aria-label="Đóng">
+        <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div class="cc-scroll">
+      <div class="cc-now">
+        <div class="cc-art" id="ccNowIcon"><i class="fa-solid fa-music"></i></div>
+        <div class="cc-now-meta">
+          <b id="ccNowTitle" class="cc-now-title">Lofi Beats</b>
+          <small id="ccNowSub" class="cc-now-sub">Radio 24/7 - Chillhop</small>
+        </div>
+        <span class="cc-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+
+        <div class="cc-progress" id="ccProgress"><div class="cc-progress-fill" id="ccProgressFill"></div></div>
+        <div class="cc-times"><span id="ccCurTime">00:00</span><span id="ccDurTime">--:--</span></div>
+
+        <div class="cc-ctl">
+          <button class="cc-icon-btn" type="button" id="ccShuffleBtn" aria-label="Phát ngẫu nhiên" aria-pressed="false">
+            <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3l10 12h5M3 18h3L16 6h5M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>
+          </button>
+          <button class="cc-icon-btn" type="button" id="ccPrevBtn" aria-label="Bài trước">
+            <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5 8 12l10 7zM6 5v14"/></svg>
+          </button>
+          <button class="cc-icon-btn cc-play-main" type="button" id="ccPlayBtn" aria-label="Phát / Tạm dừng">
+            <i class="fa-solid fa-play"></i>
+          </button>
+          <button class="cc-icon-btn" type="button" id="ccNextBtn" aria-label="Bài kế tiếp">
+            <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7zM18 5v14"/></svg>
+          </button>
+          <button class="cc-icon-btn" type="button" id="ccRepeatBtn" aria-label="Lặp lại" aria-pressed="false">
+            <svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+          </button>
+        </div>
+
+        <div class="cc-vol">
+          <button class="cc-icon-btn" type="button" id="ccMuteBtn" aria-label="Tắt tiếng" aria-pressed="false">
+            <i class="fa-solid fa-volume-high" id="ccVolumeIcon"></i>
+          </button>
+          <input id="ccVolume" type="range" min="0" max="100" step="1" aria-label="Âm lượng">
+        </div>
+
+        <div class="cc-player-error" id="ccYtError"></div>
+      </div>
+
+      <div class="cc-custom-url">
+        <div class="cc-custom-wrap">
+          <input class="cc-custom-input" id="ccCustomUrl" type="text" placeholder="Dán link YouTube / nhạc..." autocomplete="off" aria-label="Link nhạc">
+          <button class="cc-custom-clear" id="ccCustomClear" type="button" title="Xoá link" aria-label="Xoá link"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <button class="cc-custom-play" id="ccCustomPlay" type="button">Phát</button>
+      </div>
+
+      <h3 class="cc-list-h">Danh sách</h3>
+      <div class="cc-track-list" id="ccTrackList"></div>
+    </div>
+  </section>
+
+  <div id="ccYtPlayer" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;"></div>
+  <audio id="ccCustomAudio" preload="none"></audio>
 </div>
 
 <div id="lh-qr-overlay" class="lh-qr-overlay" onclick="closeQrModalByOverlay(event)" aria-hidden="true">
@@ -1931,17 +2042,23 @@ window.addEventListener("message", async (event) => {
   </div>
 </div>
 
-<div id="ccLogoutOverlay" class="cc-logout-overlay">
-  <div class="cc-logout-card">
-    <div class="cc-logout-icon"><i class="fa-solid fa-right-from-bracket" style="color:#ef4444;"></i></div>
-    <div class="cc-logout-title">Đăng xuất</div>
-    <p class="cc-logout-msg">Nếu chắc chắn muốn đăng xuất, nhấn nút bên dưới nhé!</p>
-    <div class="cc-logout-btns">
-      <button class="cc-btn-ghost" id="ccLogoutCancel" type="button">Huỷ</button>
-      <button class="cc-btn-danger" id="ccLogoutOk" type="button">Đăng xuất</button>
-    </div>
+<dialog id="ccLogoutOverlay" class="cc-confirm">
+  <div class="lo-art" aria-hidden="true">
+    <svg viewBox="0 0 96 96">
+      <circle class="bg" cx="48" cy="48" r="46"/>
+      <path class="door" d="M50 24H28v48h22"/>
+      <g class="arrow"><path d="M42 48h34M65 37l11 11-11 11"/></g>
+      <path class="tick" d="M31 49l12 12 23-25"/>
+    </svg>
   </div>
-</div>
+  <h2 id="ccLogoutTitle">Đăng xuất?</h2>
+  <p id="ccLogoutMsg">Phiên đăng nhập này sẽ hết hạn, bạn có chắc chắn muốn đăng xuất chứ?</p>
+  <div class="lo-btns">
+    <button id="ccLogoutCancel" type="button">Ở lại</button>
+    <button id="ccLogoutOk" type="button"><span class="spin"></span><span id="ccLogoutOkLabel">Đăng xuất</span></button>
+  </div>
+</dialog>
+
 <div id="chatOverlay" onclick="toggleHubieChat()" style="
     display: none; 
     position: fixed; 
@@ -2156,7 +2273,7 @@ window.addEventListener("message", async (event) => {
 <script src="scripts/core/app-loader.js?v=6" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="scripts/features/test-qr.js?v=2" defer></script>
-<script src="scripts/core/script.js?v=9" defer></script>
+<script src="scripts/core/script.js?v=cc31" defer></script>
 <script>
 /* PWA: đăng ký service worker (bỏ qua im lặng nếu môi trường không hỗ trợ) */
 /* Localhost: không dùng SW + dọn cache cũ để tránh nhảy trang lúc test bảo trì */

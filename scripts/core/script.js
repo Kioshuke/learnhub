@@ -1552,26 +1552,112 @@ if(el) el.innerText = time;
 
 setInterval(updateTime,1000);
 updateTime();
-function toggleUserPopup(){
-let pop = document.getElementById("userPopup");
-if(!pop) return;
+function ccShowPage(name){
+  const pop = document.getElementById("userPopup");
+  if(!pop) return;
+  const pages = pop.querySelectorAll(".cc-page");
+  const target = name && name !== "main" ? pop.querySelector('#cc-page-' + name) : null;
+  pages.forEach(function(p){
+    const isMain = p.id === "cc-page-main";
+    const isTarget = target ? p === target : isMain;
+    p.classList.toggle("is-active", !isMain && isTarget);
+    p.inert = !isTarget;
+  });
+  pop.dataset.ccPage = target ? name : "main";
+}
 
-const willOpen = getComputedStyle(pop).display === "none";
-pop.style.display = willOpen ? "block" : "none";
-const ov = document.getElementById("ccOverlay");
-if(ov) ov.classList.toggle("cc-overlay-open", willOpen);
-if(willOpen && !document.body.classList.contains("cc-reduced")){
-  pop.classList.remove("cc-pop");
-  void pop.offsetWidth;
-  pop.classList.add("cc-pop");
-  const stopPopAnim = () => {
-    pop.classList.remove("cc-pop");
-    pop.removeEventListener("animationend", stopPopAnim);
-  };
-  pop.addEventListener("animationend", stopPopAnim);
-  setTimeout(stopPopAnim, 400);
+function openUserPopup(){
+  const pop = document.getElementById("userPopup");
+  if(!pop) return;
+  ccShowPage("main");
+  if(!history.state || !history.state.lhMenu) history.pushState({lhMenu:1}, "");
+  pop.classList.add("is-open");
+  pop.inert = false;
+  const ov = document.getElementById("ccOverlay");
+  if(ov) ov.classList.add("cc-overlay-open");
+  document.body.classList.add("cc-drawer-open");
+  if (typeof playSound === "function") playSound("ccOpenSound");
 }
+function closeUserPopup(fromPopstate){
+  const pop = document.getElementById("userPopup");
+  if(!pop || !pop.classList.contains("is-open")) return;
+  pop.classList.remove("is-open");
+  pop.inert = true;
+  ccShowPage("main");
+  const ov = document.getElementById("ccOverlay");
+  if(ov) ov.classList.remove("cc-overlay-open");
+  document.body.classList.remove("cc-drawer-open");
+  if (typeof playSound === "function") playSound("ccCloseSound");
+  if(!fromPopstate && history.state && history.state.lhMenu) history.back();
 }
+function toggleUserPopup(){
+  const pop = document.getElementById("userPopup");
+  if(!pop) return;
+  if(pop.classList.contains("is-open")) closeUserPopup();
+  else openUserPopup();
+}
+
+window.addEventListener("popstate", function(){
+  const pop = document.getElementById("userPopup");
+  if(!pop || !pop.classList.contains("is-open")) return;
+  if(window.__ccLogoutProcessing) return;
+  // Back pressed while drawer open: if on subpage go to main, else close
+  const page = pop.dataset.ccPage || "main";
+  if(page !== "main"){
+    ccShowPage("main");
+    // keep a menu state so next back closes drawer cleanly
+    history.pushState({lhMenu:1}, "");
+  } else {
+    closeUserPopup(true);
+  }
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  const pop = document.getElementById("userPopup");
+  if(!pop || !pop.classList.contains("is-open")) return;
+  const logoutDlg = document.getElementById("ccLogoutOverlay");
+  if(logoutDlg && (logoutDlg.open || logoutDlg.classList.contains("cc-open"))) return;
+  const page = pop.dataset.ccPage || "main";
+  if(page !== "main") { ccShowPage("main"); return; }
+  closeUserPopup();
+});
+
+// Swipe right to close/back (mobile)
+(function(){
+  const drawer = document.getElementById("userPopup");
+  if(!drawer) return;
+  let sx=0, sy=0, dx=0, tracking=false, axis="";
+  function reset(){ drawer.style.transform=""; drawer.style.transition=""; axis=""; dx=0; tracking=false; }
+  drawer.addEventListener("touchstart", function(e){
+    if(!drawer.classList.contains("is-open")) return;
+    if(e.touches.length !== 1) return;
+    const t = e.touches[0];
+    sx = t.clientX; sy = t.clientY; dx = 0; axis=""; tracking=true;
+  }, {passive:true});
+  drawer.addEventListener("touchmove", function(e){
+    if(!tracking) return;
+    const t = e.touches[0];
+    const x = t.clientX - sx;
+    const y = t.clientY - sy;
+    if(!axis && Math.hypot(x,y) > 10) axis = x > Math.abs(y) ? "x" : "no";
+    if(axis !== "x") return;
+    dx = Math.max(0, x);
+    drawer.style.transition = "none";
+    drawer.style.transform = "translateX(" + dx + "px)";
+  }, {passive:true});
+  drawer.addEventListener("touchend", function(){
+    if(!tracking) return;
+    const go = axis === "x" && dx > 80;
+    const page = drawer.dataset.ccPage || "main";
+    reset();
+    if(go){
+      if(page !== "main") ccShowPage("main");
+      else closeUserPopup();
+    }
+  }, {passive:true});
+  drawer.addEventListener("touchcancel", reset, {passive:true});
+})();
 function updateProgress(percent){
   const fill = document.getElementById("progressFill");
   const text = document.getElementById("progressText");
@@ -1691,7 +1777,6 @@ document.addEventListener('click', function(e) {
     if (target.classList.contains('close-btn') || target.innerText === "Đóng bài") playSound("offtest");
     
     // Nút mở Popup Avatar
-    if (target.closest('.avatar-box')) playSound("openpopup");
 });
 
 // Nghe sự kiện Supabase realtime (forum_events) — Chặn tiếng kêu lúc mới load
@@ -2002,7 +2087,7 @@ if (chatBtnEl) {
     const v = localStorage.getItem(STORE_KEYS.reduce);
     if (v === "on") return true;
     if (v === "off") return false;
-    return prefersReduced || (window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+    return prefersReduced;
   }
 
   const prefs = {
@@ -2021,29 +2106,6 @@ if (chatBtnEl) {
   const ADMIN_PANEL_URL = "/pages/admin/administrator.html";
   const TEACHER_PANEL_URL = "/pages/teacher/";
 
-  let popup = document.getElementById("userPopup");
-  let rail = document.getElementById("ccRail");
-  let pill = document.getElementById("ccPill");
-  let bodyEl = document.getElementById("ccBody");
-
-  const TAB_COLORS = {
-    home: "#2563eb",
-    profile: "#16a34a",
-    appearance: "#7c3aed",
-    qr: "#2563eb",
-    music: "#db2777",
-    install: "#0ea5e9",
-    admin: "#dc2626",
-    teacher: "#0891b2",
-    logout: "#ef4444"
-  };
-
-  const navButtons = Array.prototype.slice.call(document.querySelectorAll(".cc-nav"));
-  const paneEls = {};
-  Array.prototype.slice.call(document.querySelectorAll(".cc-pane")).forEach(function (p) {
-    paneEls[p.getAttribute("data-pane")] = p;
-  });
-
   function applyPrefs() {
     document.body.classList.toggle("cc-glass-off", !prefs.glass);
     document.body.classList.toggle("cc-reduced", prefs.reduce);
@@ -2051,88 +2113,6 @@ if (chatBtnEl) {
     const reduce = document.getElementById("ccReduceToggle");
     if (glass) glass.checked = prefs.glass;
     if (reduce) reduce.checked = prefs.reduce;
-  }
-
-  function placePill() {
-    if (!pill || !rail) return;
-    const active = rail.querySelector(".cc-nav.cc-active");
-    if (!active) { pill.style.display = "none"; return; }
-    pill.style.display = "";
-    pill.style.transform = "translateY(" + (active.offsetTop - pill.offsetTop) + "px)";
-  }
-
-  function setNavActive(name) {
-    navButtons.forEach(function (b) {
-      b.classList.toggle("cc-active", b.getAttribute("data-tab") === name);
-    });
-    applyPillColor(name);
-    placePill();
-  }
-
-  function applyPillColor(name) {
-    if (!rail) return;
-    const c = TAB_COLORS[name];
-    if (c) {
-      rail.style.setProperty("--cc-pill-color", c);
-    } else {
-      rail.style.removeProperty("--cc-pill-color");
-    }
-  }
-
-  function switchPane(name) {
-    if (name === "profile") {
-      window.location.href = "/pages/user/profile.html";
-      return;
-    }
-    if (name === "admin") {
-      window.open(ADMIN_PANEL_URL, "_blank");
-      if (popup) popup.style.display = "none";
-      return;
-    }
-    if (name === "teacher") {
-      window.open(TEACHER_PANEL_URL, "_blank");
-      if (popup) popup.style.display = "none";
-      return;
-    }
-    if (name === "logout") {
-      openLogoutConfirm();
-      return;
-    }
-    if (name === "install") {
-      doInstallApp();
-      return;
-    }
-    if (name === "qr") {
-      if (popup) popup.style.display = "none";
-      if (typeof window.openQrModal === "function") window.openQrModal();
-      return;
-    }
-    const target = paneEls[name];
-    if (!target) return;
-    const current = bodyEl ? bodyEl.querySelector(".cc-pane-active") : null;
-    if (current === target) return;
-
-    if (current) {
-      if (document.body.classList.contains("cc-reduced")) {
-        current.classList.remove("cc-pane-active");
-      } else {
-        current.classList.add("cc-leave");
-        setTimeout(function () {
-          current.classList.remove("cc-pane-active", "cc-leave");
-        }, 300);
-      }
-    }
-    target.classList.add("cc-pane-active");
-    setNavActive(name);
-  }
-
-  if (navButtons.length) {
-    navButtons.forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        switchPane(btn.getAttribute("data-tab"));
-      });
-    });
   }
 
   function notifyPrefChange(message) {
@@ -2155,34 +2135,44 @@ if (chatBtnEl) {
         prefs.reduce = reduce.checked;
         localStorage.setItem(STORE_KEYS.reduce, prefs.reduce ? "on" : "off");
         document.body.classList.toggle("cc-reduced", prefs.reduce);
-        notifyPrefChange(prefs.reduce
-          ? "Đã bật giảm chuyển động — giao diện nhẹ hơn."
-          : "Đã tắt giảm chuyển động — đầy đủ hiệu ứng.");
+        notifyPrefChange(prefs.reduce ? "Đã bật giảm chuyển động." : "Đã tắt giảm chuyển động.");
         try { if (typeof window.syncReducedMotionToIframes === "function") window.syncReducedMotionToIframes(); } catch (e) {}
       });
     }
   }
 
-  if (popup && "MutationObserver" in window) {
-    new MutationObserver(function () {
-      const open = popup.style.display !== "none";
-      if (open) placePill();
-      const ov = document.getElementById("ccOverlay");
-      if (ov) ov.classList.toggle("cc-overlay-open", open);
-    }).observe(popup, { attributes: true, attributeFilter: ["style"] });
-  }
+  function bindDrawerActions() {
+    const pop = document.getElementById("userPopup");
+    if (!pop) return;
 
-  const ccOverlayEl = document.getElementById("ccOverlay");
-  if (ccOverlayEl) {
-    ccOverlayEl.addEventListener("click", function () {
-      if (popup) popup.style.display = "none";
-      ccOverlayEl.classList.remove("cc-overlay-open");
+    pop.addEventListener("click", function (e) {
+      const t = e.target.closest("[data-cc-close],[data-cc-back],[data-cc-go],[data-cc-profile],[data-cc-qr],[data-cc-install],[data-cc-admin],[data-cc-teacher],[data-cc-logout]");
+      if (!t) return;
+
+      if (t.closest("[data-cc-close]")) { closeUserPopup(); return; }
+      if (t.closest("[data-cc-back]")) { ccShowPage("main"); return; }
+
+      const go = t.closest("[data-cc-go]");
+      if (go) { ccShowPage(go.getAttribute("data-cc-go")); return; }
+
+      if (t.closest("[data-cc-profile]")) {
+        window.location.href = "/pages/user/profile.html";
+        return;
+      }
+      if (t.closest("[data-cc-qr]")) {
+        if (typeof window.openQrModal === "function") window.openQrModal();
+        return;
+      }
+      if (t.closest("[data-cc-install]")) { doInstallApp(); return; }
+      if (t.closest("[data-cc-admin]")) { window.open(ADMIN_PANEL_URL, "_blank"); return; }
+      if (t.closest("[data-cc-teacher]")) { window.open(TEACHER_PANEL_URL, "_blank"); return; }
+      if (t.closest("[data-cc-logout]")) { openLogoutConfirm(); return; }
     });
-  }
 
-  window.addEventListener("resize", function () {
-    placePill();
-  });
+    // keep overlay click in sync (overlay is outside popup)
+    const ov = document.getElementById("ccOverlay");
+    if (ov) ov.addEventListener("click", function(){ closeUserPopup(); });
+  }
 
   const music = {
     index: 0,
@@ -2195,7 +2185,11 @@ if (chatBtnEl) {
     isCustom: false,
     customName: "",
     audio: document.getElementById("ccCustomAudio"),
-    volume: Number(localStorage.getItem(STORE_KEYS.volume)) || 70
+    volume: Number(localStorage.getItem(STORE_KEYS.volume)) || 70,
+    shuffle: false,
+    repeat: false,
+    muted: false,
+    lastVolume: Number(localStorage.getItem(STORE_KEYS.volume)) || 70
   };
 
   function fmtTime(sec) {
@@ -2275,7 +2269,7 @@ if (chatBtnEl) {
               } catch (err) {}
             }
             updateMusicUI();
-            if (e.data === YT.PlayerState.ENDED) nextTrack();
+            if (e.data === YT.PlayerState.ENDED) handleTrackEnded();
           },
           onError: function () {
             music.ready = false;
@@ -2293,6 +2287,20 @@ if (chatBtnEl) {
       music.apiError = true;
       return false;
     });
+  }
+
+  function handleTrackEnded() {
+    if (music.repeat) {
+      if (music.sourceType === "audio" && music.audio && music.audio.src) {
+        music.audio.currentTime = 0;
+        music.audio.play().catch(function(){});
+      } else if (music.player && music.ready) {
+        music.player.seekTo(0, true);
+        music.player.playVideo();
+      }
+      return;
+    }
+    nextTrack();
   }
 
   function togglePlay() {
@@ -2370,7 +2378,15 @@ if (chatBtnEl) {
     }
   }
 
-  function nextTrack() { selectTrack(music.index + 1, true); }
+  function nextTrack() {
+    if (music.shuffle && TRACKS.length > 1) {
+      let n = music.index;
+      while (n === music.index) n = Math.floor(Math.random() * TRACKS.length);
+      selectTrack(n, true);
+      return;
+    }
+    selectTrack(music.index + 1, true);
+  }
   function prevTrack() { selectTrack(music.index - 1, true); }
 
   function stopCustomAudio() {
@@ -2393,7 +2409,7 @@ if (chatBtnEl) {
       name = name.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[-_]+/g, " ").trim();
       if (name) return name;
     } catch (e) {}
-    return "Nhạc tùy chỉnh";
+    return "Nhạc tuỳ chỉnh";
   }
 
   function notifyMusic(message, type) {
@@ -2432,7 +2448,7 @@ if (chatBtnEl) {
             if (d && d.title) music.customName = d.title;
           } catch (e) {}
           updateMusicUI();
-          notifyMusic('Đang phát từ link của bạn: "' + (music.customName || "Nhạc tùy chỉnh") + '"', "success");
+          notifyMusic('?ang ph?t t? link c?a b?n: "' + (music.customName || "Nhạc tuỳ chỉnh") + '"', "success");
           setTimeout(function () {
             if (music.isCustom && !music.customName) {
               try {
@@ -2465,11 +2481,11 @@ if (chatBtnEl) {
       music.isCustom = true;
       music.customName = titleFromUrl(url);
       music.audio.src = url;
-      music.audio.volume = music.volume / 100;
+      music.audio.volume = music.muted ? 0 : (music.volume / 100);
       music.audio.play().then(function () {
         music.playing = true;
         updateMusicUI();
-        notifyMusic('Đang phát từ link của bạn: "' + music.customName + '"', "success");
+        notifyMusic('?ang ph?t t? link c?a b?n: "' + music.customName + '"', "success");
       }).catch(function () {
         music.playing = false;
         updateMusicUI();
@@ -2486,24 +2502,52 @@ if (chatBtnEl) {
     const nowIcon = document.getElementById("ccNowIcon");
     const playBtn = document.getElementById("ccPlayBtn");
     const tracks = document.querySelectorAll(".cc-track");
+    const miniTitle = document.getElementById("ccMiniTitle");
+    const miniSub = document.getElementById("ccMiniSub");
+    const miniArt = document.getElementById("ccMiniArt");
+    const miniPlay = document.getElementById("ccMiniPlay");
+    const pop = document.getElementById("userPopup");
+
+    let title = "";
+    let sub = "";
+    let iconHtml = "??";
 
     if (music.isCustom) {
-      if (nowTitle) nowTitle.textContent = music.customName || "Nhạc tùy chỉnh";
-      var sourceIcons = { yt: '<i class="fa-brands fa-youtube" style="color:#ff0000"></i>', audio: "🎵" };
+      title = music.customName || "Nhạc tuỳ chỉnh";
       var sourceLabels = { yt: "Đang phát từ YouTube", audio: "Đang phát link trực tiếp" };
-      if (nowSub) nowSub.textContent = sourceLabels[music.sourceType] || "Nhạc tùy chỉnh";
-      if (nowIcon) nowIcon.innerHTML = sourceIcons[music.sourceType] || "🎵";
+      sub = sourceLabels[music.sourceType] || "Nhạc tuỳ chỉnh";
+      iconHtml = music.sourceType === "yt"
+        ? '<i class="fa-brands fa-youtube" style="color:#ff0000;font-size:26px"></i>'
+        : '<i class="fa-solid fa-link" style="color:#db2777;font-size:22px"></i>';
     } else {
       const track = TRACKS[music.index];
-      if (nowTitle) nowTitle.textContent = track.name;
-      if (nowSub) nowSub.textContent = track.sub;
-      if (nowIcon) nowIcon.textContent = track.icon;
+      title = track.name;
+      sub = track.sub;
+      iconHtml = track.icon;
     }
+
+    if (nowTitle) nowTitle.textContent = title;
+    if (nowSub) nowSub.textContent = sub;
+    if (nowIcon) nowIcon.innerHTML = iconHtml;
+    if (miniTitle) miniTitle.textContent = title;
+    if (miniSub) miniSub.textContent = sub;
+    if (miniArt) miniArt.innerHTML = iconHtml;
+
     if (playBtn) playBtn.innerHTML = music.playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+    if (miniPlay) miniPlay.innerHTML = music.playing
+      ? '<svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'
+      : '<svg class="cc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
     tracks.forEach(function (t, i) {
       t.classList.toggle("cc-active", !music.isCustom && i === music.index);
     });
+
+    if (pop) pop.classList.toggle("is-playing", !!music.playing);
+
+    const shuf = document.getElementById("ccShuffleBtn");
+    const rep = document.getElementById("ccRepeatBtn");
+    if (shuf) shuf.setAttribute("aria-pressed", music.shuffle ? "true" : "false");
+    if (rep) rep.setAttribute("aria-pressed", music.repeat ? "true" : "false");
   }
 
   function initMusic() {
@@ -2513,12 +2557,12 @@ if (chatBtnEl) {
     TRACKS.forEach(function (track, i) {
       const row = document.createElement("button");
       row.type = "button";
-      row.className = "cc-track";
+      row.className = "cc-track" + (i === music.index ? " cc-active" : "");
       row.innerHTML =
         '<span class="cc-track-icon">' + track.icon + '</span>' +
-        '<span><span class="cc-track-name">' + track.name + '</span><br><span class="cc-track-sub">' + track.sub + '</span></span>' +
-        '<span class="cc-track-eq"><span></span><span></span><span></span></span>';
-      row.addEventListener("click", function () { selectTrack(i, music.player ? true : true); });
+        '<span class="cc-track-meta"><span class="cc-track-name">' + track.name + '</span><span class="cc-track-sub">' + track.sub + '</span></span>' +
+        '<span class="cc-track-eq" aria-hidden="true"><span></span><span></span><span></span></span>';
+      row.addEventListener("click", function () { selectTrack(i, true); });
       listWrap.appendChild(row);
     });
 
@@ -2527,33 +2571,58 @@ if (chatBtnEl) {
     const prevBtn = document.getElementById("ccPrevBtn");
     const vol = document.getElementById("ccVolume");
     const progress = document.getElementById("ccProgress");
+    const shuf = document.getElementById("ccShuffleBtn");
+    const rep = document.getElementById("ccRepeatBtn");
+    const muteBtn = document.getElementById("ccMuteBtn");
+    const miniPlay = document.getElementById("ccMiniPlay");
+    const miniNext = document.getElementById("ccMiniNext");
 
     if (playBtn) playBtn.addEventListener("click", togglePlay);
+    if (miniPlay) miniPlay.addEventListener("click", function(e){ e.stopPropagation(); togglePlay(); });
     if (nextBtn) nextBtn.addEventListener("click", nextTrack);
+    if (miniNext) miniNext.addEventListener("click", function(e){ e.stopPropagation(); nextTrack(); });
     if (prevBtn) prevBtn.addEventListener("click", prevTrack);
+    if (shuf) shuf.addEventListener("click", function(){ music.shuffle = !music.shuffle; updateMusicUI(); });
+    if (rep) rep.addEventListener("click", function(){ music.repeat = !music.repeat; updateMusicUI(); });
 
     if (vol) {
       vol.value = music.volume;
-
       var volIcon = document.getElementById("ccVolumeIcon");
       function updateVolumeIcon(v) {
         if (!volIcon) return;
-        var cls = v <= 0 ? "fa-volume-xmark"
+        const muted = music.muted || v <= 0;
+        var cls = muted ? "fa-volume-xmark"
           : v <= 33 ? "fa-volume-off"
           : v <= 66 ? "fa-volume-low"
           : "fa-volume-high";
         volIcon.className = "fa-solid " + cls;
-        volIcon.style.color = v <= 0 ? "#ef4444" : "";
+        volIcon.style.color = muted ? "#ef4444" : "";
       }
       updateVolumeIcon(music.volume);
 
       vol.addEventListener("input", function () {
         music.volume = Number(vol.value);
+        if (music.volume > 0) { music.muted = false; music.lastVolume = music.volume; }
         localStorage.setItem(STORE_KEYS.volume, String(music.volume));
-        if (music.player && music.ready) music.player.setVolume(music.volume);
-        if (music.audio && music.audio.src) music.audio.volume = music.volume / 100;
+        if (music.player && music.ready) music.player.setVolume(music.muted ? 0 : music.volume);
+        if (music.audio && music.audio.src) music.audio.volume = music.muted ? 0 : (music.volume / 100);
         updateVolumeIcon(music.volume);
+        if (muteBtn) muteBtn.setAttribute("aria-pressed", music.muted ? "true" : "false");
       });
+
+      if (muteBtn) {
+        muteBtn.addEventListener("click", function () {
+          music.muted = !music.muted;
+          if (!music.muted && music.volume <= 0) {
+            music.volume = music.lastVolume > 0 ? music.lastVolume : 70;
+            vol.value = music.volume;
+          }
+          if (music.player && music.ready) music.player.setVolume(music.muted ? 0 : music.volume);
+          if (music.audio && music.audio.src) music.audio.volume = music.muted ? 0 : (music.volume / 100);
+          muteBtn.setAttribute("aria-pressed", music.muted ? "true" : "false");
+          updateVolumeIcon(music.volume);
+        });
+      }
     }
 
     if (progress) {
@@ -2602,10 +2671,10 @@ if (chatBtnEl) {
     if (customPlay) customPlay.addEventListener("click", playCustom);
     if (customUrl) {
       customUrl.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          playCustom();
-        }
+        if (e.key === "Enter") { e.preventDefault(); playCustom(); }
+      });
+      customUrl.addEventListener("input", function () {
+        if (customClear) customClear.style.display = customUrl.value ? "flex" : "none";
       });
     }
     if (customClear && customUrl) {
@@ -2614,49 +2683,114 @@ if (chatBtnEl) {
         customClear.style.display = "none";
         customUrl.focus();
       });
-      customUrl.addEventListener("input", function () {
-        customClear.style.display = customUrl.value ? "flex" : "none";
-      });
     }
     if (music.audio) {
       music.audio.addEventListener("play", function () { music.playing = true; updateMusicUI(); });
       music.audio.addEventListener("pause", function () { music.playing = false; updateMusicUI(); });
-      music.audio.addEventListener("ended", function () { nextTrack(); });
+      music.audio.addEventListener("ended", function () { handleTrackEnded(); });
     }
 
     updateMusicUI();
   }
 
+  let logoutProcessing = false; window.__ccLogoutProcessing = false;
+  window.__ccLogoutProcessing = false;
+
   function openLogoutConfirm() {
-    const overlay = document.getElementById("ccLogoutOverlay");
-    if (overlay) overlay.classList.add("cc-open");
+    const dlg = document.getElementById("ccLogoutOverlay");
+    if (!dlg) return;
+    logoutProcessing = false;
+    window.__ccLogoutProcessing = false;
+    dlg.classList.remove("busy","done","out");
+    const title = document.getElementById("ccLogoutTitle");
+    const msg = document.getElementById("ccLogoutMsg");
+    const cancelBtn = document.getElementById("ccLogoutCancel");
+    const okBtn = document.getElementById("ccLogoutOk");
+    const okLabel = document.getElementById("ccLogoutOkLabel");
+    if (title) title.textContent = "Đăng xuất?";
+    if (msg) msg.textContent = "Phiên đăng nhập này sẽ hết hạn, bạn có chắc chắn muốn đăng xuất chứ?";
+    if (cancelBtn) { cancelBtn.disabled = false; cancelBtn.style.visibility = ""; }
+    if (okBtn) { okBtn.disabled = false; }
+    if (okLabel) okLabel.textContent = "Đăng xuất";
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
   }
 
-  function closeLogoutConfirm() {
-    const overlay = document.getElementById("ccLogoutOverlay");
-    if (overlay) overlay.classList.remove("cc-open");
+  function closeLogoutConfirm(force) {
+    const dlg = document.getElementById("ccLogoutOverlay");
+    if (!dlg) return;
+    if (logoutProcessing && !force) return;
+    if (dlg.open) dlg.close();
+    dlg.removeAttribute("open");
   }
 
   function initLogout() {
+    const dlg = document.getElementById("ccLogoutOverlay");
     const cancelBtn = document.getElementById("ccLogoutCancel");
     const okBtn = document.getElementById("ccLogoutOk");
-    if (cancelBtn) cancelBtn.addEventListener("click", closeLogoutConfirm);
+    const trigger = document.getElementById("ccLogoutBtn");
+
+    if (trigger) trigger.addEventListener("click", openLogoutConfirm);
+
+    if (dlg) {
+      dlg.addEventListener("cancel", function (e) {
+        if (logoutProcessing) e.preventDefault();
+      });
+      dlg.addEventListener("click", function (e) {
+        if (logoutProcessing) return;
+        if (e.target === dlg) closeLogoutConfirm();
+      });
+    }
+
+    if (cancelBtn) cancelBtn.addEventListener("click", function () {
+      if (logoutProcessing) return;
+      closeLogoutConfirm();
+    });
+
     if (okBtn) {
       okBtn.addEventListener("click", function () {
-        closeLogoutConfirm();
+        if (logoutProcessing) return;
+        logoutProcessing = true;
+        window.__ccLogoutProcessing = true;
+        const dlgEl = document.getElementById("ccLogoutOverlay");
+        const title = document.getElementById("ccLogoutTitle");
+        const msg = document.getElementById("ccLogoutMsg");
+        const okLabel = document.getElementById("ccLogoutOkLabel");
+        if (dlgEl) dlgEl.classList.add("busy");
+        if (title) title.textContent = "Đang thoát…";
+        if (msg) msg.textContent = "Đang đăng xuất tài khoản của bạn.";
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (okBtn) okBtn.disabled = true;
+        if (okLabel) okLabel.textContent = "Đang thoát…";
+
+        const doSuccess = function () {
+          const dlg2 = document.getElementById("ccLogoutOverlay");
+          if (dlg2) { dlg2.classList.remove("busy"); dlg2.classList.add("done"); }
+          if (title) title.textContent = "Hẹn gặp lại!";
+          if (msg) msg.textContent = "Đăng xuất thành công. Đang chuyển trang...";
+          setTimeout(function () {
+            window.location.href = "index.html?loggedout=1";
+          }, 1000);
+        };
+        const doError = function () {
+          // Theo cách xử lý hiện tại: chuyển về trạng thái khách
+          window.location.href = "index.html?loggedout=1";
+        };
+
         if (typeof window.logout === "function") {
-          window.logout();
+          Promise.resolve(window.logout({ onSuccess: doSuccess, onError: doError })).catch(function () {
+            doError();
+          });
         } else {
-          window.location.href = "/pages/auth/login.html";
+          doError();
         }
       });
     }
   }
 
-  // [FIX BUG #3][NOTE - KHÔNG SỬA NỮA] Hiện nút Admin cho MỌI user đã đăng nhập là CHỦ ĐÍCH.
-  // Lý do: trang administrator.html có bước đăng nhập/kiểm tra quyền riêng (ensureAdmin +
-  // is_admin() ở RLS) nên truy cập thực tế đã bị chặn. Ẩn nút chỉ là UX, không tăng bảo mật.
-  // Không lọc theo role như nút Giáo viên.
   function checkAdmin() {
     const u = window.currentLearnHubUser;
     if (!u || !u.uid) return;
@@ -2667,19 +2801,12 @@ if (chatBtnEl) {
       .maybeSingle()
       .then(function (res) {
         const role = res && res.data ? res.data.role : null;
+        if (window.currentLearnHubUser) window.currentLearnHubUser.role = role;
+        // M?c ??nh hi?n c? hai; trang ??ch ?? c? ch?n theo vai tr?.
         const adminBtn = document.getElementById("ccNavAdmin");
-        if (adminBtn) {
-          adminBtn.style.display = "";
-        }
+        if (adminBtn) adminBtn.style.display = "";
         const teachBtn = document.getElementById("ccNavTeacher");
-        if (teachBtn) {
-          const rl = String(role || "").trim().toLowerCase();
-          teachBtn.style.display = (rl === "giáo viên" || rl === "giao vien") ? "" : "none";
-        }
-        if (window.currentLearnHubUser) {
-          window.currentLearnHubUser.role = role;
-        }
-        placePill();
+        if (teachBtn) teachBtn.style.display = "";
       })
       .catch(function () {});
   }
@@ -2700,10 +2827,9 @@ if (chatBtnEl) {
 
   function initVersion() {
     const el = document.getElementById("ccVersionText");
-    if (el) el.textContent = "© 2026 LearnHub Platform · Control Center v2.0";
+    if (el) el.textContent = "© 2026 LearnHub Platform · Control Center v3.1";
   }
 
-  /* ===== Icon cài ứng dụng (PWA) trên rail menu ===== */
   function isStandaloneDisplay() {
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
       || window.navigator.standalone === true;
@@ -2736,7 +2862,7 @@ if (chatBtnEl) {
     }
     if (isIosSafari()) {
       try {
-        lhToast('Trên iPhone: nhấn nút Chia sẻ ⬆️ rồi chọn "Thêm vào Màn hình chính".', { type: "info", title: "Cài ứng dụng", durationMs: 6000 });
+        lhToast('Trên iPhone: nhấn nút Chia sẻ ⎋ rồi chọn "Thêm vào Màn hình chính".', { type: "info", title: "Cài ứng dụng", durationMs: 6000 });
       } catch (e) {}
       return;
     }
@@ -2749,25 +2875,21 @@ if (chatBtnEl) {
       window.__lhInstallPrompt = e;
       updateInstallVisibility();
     });
-
     window.addEventListener("appinstalled", function () {
       window.__lhInstallPrompt = null;
       const b = document.getElementById("ccNavInstall");
       if (b) b.style.display = "none";
       try { lhToast("LearnHub đã được cài lên thiết bị 🎉", { type: "success" }); } catch (e) {}
     });
-
     updateInstallVisibility();
   }
 
   applyPrefs();
   bindPrefs();
+  bindDrawerActions();
   initMusic();
   initLogout();
   initVersion();
   initInstallApp();
   waitForUser();
-  applyPillColor("home");
-  placePill();
-  applyStickyHeader();
 })();
