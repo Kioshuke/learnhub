@@ -98,8 +98,75 @@ function render() {
   if (saveButton) saveButton.hidden = !editing || used;
   if (editing) buildEditor();
   syncNavMarkers();
+  syncQuestionPreview();
+  syncSaveButton();
 }
 function questionAt(index) { return flattenTestQuestions(content)[index]?.question; }
+function markPreviewChoice(label) {
+  if (!label) return;
+  label.classList.add("answer-key-current");
+  if (!label.querySelector(".answer-key-badge")) {
+    const badge = document.createElement("span");
+    badge.className = "answer-key-badge";
+    badge.innerHTML = '<i class="fa-solid fa-check"></i> Đáp án đúng';
+    label.appendChild(badge);
+  }
+}
+function syncQuestionPreview() {
+  if (!editing) return;
+  const records = flattenTestQuestions(content);
+  records.forEach(({ question: q }, index) => {
+    const card = contentRoot.querySelector(`#card-${index}`);
+    if (!card) return;
+    card.querySelectorAll(".answer-key-current").forEach((node) => node.classList.remove("answer-key-current"));
+    card.querySelectorAll(".answer-key-badge,.answer-key-inline,.answer-key-text-preview").forEach((node) => node.remove());
+    const type = q.type || "multiple";
+    if (type === "multiple" && q.correct != null && String(q.correct).trim() !== "") {
+      markPreviewChoice(card.querySelector(`#label-${index}-${Number(q.correct)}`));
+    } else if (type === "passage") {
+      (q.subQuestions || []).forEach((sub, si) => {
+        if (sub.correct == null || String(sub.correct).trim() === "") return;
+        markPreviewChoice(card.querySelector(`#label-${index}-${si}-${Number(sub.correct)}`));
+      });
+    } else if (type === "true_false") {
+      (q.subQuestions || []).forEach((sub, si) => {
+        if (sub.correct !== 0 && sub.correct !== 1) return;
+        const rows = card.querySelectorAll(".tf-row");
+        const label = rows[si]?.querySelector(`input[value="${sub.correct}"]`)?.closest("label");
+        markPreviewChoice(label);
+      });
+    } else if (type === "cloze") {
+      (q.blanks || []).forEach((answer, bi) => {
+        if (!String(answer == null ? "" : answer).trim()) return;
+        const input = card.querySelector(`.cloze-input[data-blank="${bi}"]`);
+        if (!input) return;
+        input.value = String(answer);
+        input.classList.add("answer-key-current");
+        const badge = document.createElement("span");
+        badge.className = "answer-key-inline";
+        badge.innerHTML = '<i class="fa-solid fa-check"></i> Đúng';
+        input.insertAdjacentElement("afterend", badge);
+      });
+    } else if (type === "short_answer" && String(q.correctAnswer || "").trim()) {
+      const preview = document.createElement("div");
+      preview.className = "answer-key-text-preview";
+      preview.innerHTML = '<i class="fa-solid fa-check"></i> Đáp án đúng: ' + esc(q.correctAnswer);
+      card.appendChild(preview);
+    }
+  });
+}
+function syncSaveButton() {
+  if (!saveButton) return;
+  const complete = !missingTestAnswers(content);
+  saveButton.disabled = !editing || used || !complete;
+  saveButton.title = complete ? "Lưu đáp án một lần" : "Điền đủ đáp án cho tất cả câu hỏi trước khi lưu";
+  if (status && editing && !used) {
+    status.textContent = complete
+      ? "Đã điền đủ đáp án. Bạn có thể lưu một lần."
+      : "Hãy điền đủ đáp án cho tất cả câu hỏi để bật nút lưu.";
+    status.style.color = complete ? "#15803d" : "";
+  }
+}
 function syncNavMarkers() {
   flattenTestQuestions(content).forEach(({ question }, index) => {
     const item = document.getElementById(`nav-${index}`);
@@ -131,6 +198,8 @@ contentRoot.addEventListener("click", (event) => {
   const group = button.parentElement;
   group.querySelectorAll(".answer-choice").forEach((item) => item.classList.toggle("is-correct", item === button));
   syncNavMarkers();
+  syncQuestionPreview();
+  syncSaveButton();
 });
 window.scrollToQuestion = (index) => {
   const card = document.getElementById(`card-${index}`);
@@ -156,6 +225,8 @@ contentRoot.addEventListener("input", (event) => {
   if (input.dataset.kind === "short") q.correctAnswer = input.value;
   else q.blanks[sub] = input.value;
   syncNavMarkers();
+  syncQuestionPreview();
+  syncSaveButton();
 });
 async function saveAnswers() {
   if (!editing || used) return;
