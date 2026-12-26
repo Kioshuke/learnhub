@@ -976,62 +976,77 @@ function fmtBlockDate(v){
 /* Dựng nội dung thông báo chặn làm bài.
    Ưu tiên thông báo theo khung thời gian (kèm mốc ngày) vì đây là nguyên nhân cụ thể nhất;
    chỉ khi không vướng khung thời gian mới dùng thông báo "chưa hoàn thành". */
-function buildTestBlockMsg(data){
+function buildTestBlockReason(data){
   data = data || {};
   var now = Date.now();
   var s = data.start_at ? new Date(data.start_at).getTime() : NaN;
   var e = data.end_at ? new Date(data.end_at).getTime() : NaN;
   if(!isNaN(e) && now > e){
     var fe = fmtBlockDate(data.end_at);
-    return "Bài test đã hết thời gian mở đề" + (fe ? " (kết thúc: " + fe + ")" : "") + ". Vui lòng quay lại sau.";
+    return "Bài test đã hết thời gian mở đề" + (fe ? " (kết thúc: " + fe + ")" : "") + ".";
   }
   if(!isNaN(s) && now < s){
     var fs = fmtBlockDate(data.start_at);
-    return "Bài test chưa tới thời gian mở đề" + (fs ? " (bắt đầu: " + fs + ")" : "") + ". Vui lòng quay lại sau.";
+    return "Bài test chưa tới thời gian mở đề" + (fs ? " (bắt đầu: " + fs + ")" : "") + ".";
   }
-  if(data.reason === "not_completed" || data.done === false){
-    return "Bài test hiện không thể làm vì giáo viên chưa hoàn thành đề. Vui lòng quay lại sau.";
-  }
-  return "Bài test hiện không thể làm. Vui lòng quay lại sau.";
+  if(data.reason === "not_completed" || data.done === false) return "Giáo viên chưa hoàn thành đề.";
+  return "Bài test hiện chưa được mở. Vui lòng thử lại sau.";
 }
 
-function showTestBlockModal(msg){
+function showTestBlockModal(data){
   var modal = document.getElementById("lhTestBlockModal");
   if(!modal){
     modal = document.createElement("div");
     modal.id = "lhTestBlockModal";
     modal.innerHTML =
       '<div class="lh-test-block-backdrop"></div>' +
-      '<div class="lh-test-block-card" role="dialog" aria-modal="true">' +
+      '<div class="lh-test-block-card" role="dialog" aria-modal="true" aria-labelledby="lhTestBlockTitle">' +
         '<div class="lh-test-block-header">' +
-          '<div class="lh-test-block-title"><i class="fas fa-circle-exclamation"></i> Thông báo</div>' +
+          '<div class="lh-test-block-title" id="lhTestBlockTitle"><i class="fas fa-bell"></i><span>Thông báo</span></div>' +
           '<button class="lh-test-block-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button>' +
         '</div>' +
         '<div class="lh-test-block-body">' +
-          '<p id="lhTestBlockMsg"></p>' +
+          '<section class="lh-test-block-state"><span class="lh-test-block-state-icon"><i class="fas fa-lock"></i></span><div><strong>Không thể mở bài test</strong><span>Bài kiểm tra hiện chưa thể bắt đầu.</span></div></section>' +
+          '<section class="lh-test-block-reason"><div class="lh-test-block-label"><i class="fas fa-circle-info"></i> Lý do</div><p id="lhTestBlockReason"></p></section>' +
+          '<section class="lh-test-block-test"><span class="lh-test-block-test-icon"><i class="fas fa-file-lines"></i></span><div><span>Bài kiểm tra</span><strong id="lhTestBlockName"></strong></div></section>' +
         '</div>' +
-        '<div class="lh-test-block-footer">' +
-          '<button class="lh-test-block-ok">Đóng</button>' +
-        '</div>' +
+        '<div class="lh-test-block-footer"><button class="lh-test-block-ok"><i class="fas fa-check"></i> Đã hiểu</button></div>' +
       '</div>';
     document.body.appendChild(modal);
 
     var style = document.createElement("style");
     style.id = "lhTestBlockModalStyle";
     style.textContent =
-      "#lhTestBlockModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:100000;}" +
+      "#lhTestBlockModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:100000;padding:18px;}" +
       "#lhTestBlockModal.active{display:flex;}" +
-      ".lh-test-block-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(2px);}" +
-      ".lh-test-block-card{position:relative;width:min(92vw,420px);background:var(--card-bg,#fff);color:var(--text-color,#1f2937);border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.25);overflow:hidden;animation:lhTestBlockIn .18s ease-out;}" +
+      ".lh-test-block-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(3px);}" +
+      ".lh-test-block-card{position:relative;width:min(92vw,460px);background:#fff;color:#1f2937;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.28);overflow:hidden;animation:lhTestBlockIn .18s ease-out;}" +
       "body.dark-mode .lh-test-block-card{background:#1f2937;color:#e5e7eb;box-shadow:0 20px 60px rgba(0,0,0,.4);}" +
-      ".lh-test-block-header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;}" +
-      ".lh-test-block-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;}" +
-      ".lh-test-block-title i{color:#f59e0b;}" +
-      ".lh-test-block-close{border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px;opacity:.7;}" +
-      ".lh-test-block-close:hover{opacity:1;}" +
-      ".lh-test-block-body{padding:0 18px 14px;line-height:1.7;font-size:15px;font-weight:bold;color:#b91c1c;white-space:normal;word-break:break-word;}" +
-      ".lh-test-block-footer{display:flex;justify-content:flex-end;gap:10px;padding:0 18px 18px;}" +
-      ".lh-test-block-ok{border:0;background:#2563eb;color:#fff;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;}" +
+      ".lh-test-block-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #e2e8f0;}" +
+      ".lh-test-block-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;}" +
+      ".lh-test-block-title i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff7ed;color:#ea580c;font-size:15px;}" +
+      ".lh-test-block-close{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e2e8f0;border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:16px;opacity:.75;}" +
+      ".lh-test-block-close:hover{opacity:1;background:#f8fafc;}" +
+      ".lh-test-block-body{display:grid;gap:12px;padding:16px 20px 18px;white-space:normal;word-break:break-word;}" +
+      ".lh-test-block-state,.lh-test-block-reason,.lh-test-block-test{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}" +
+      ".lh-test-block-state{border-color:#fecaca;background:#fff7f7;}" +
+      ".lh-test-block-state-icon,.lh-test-block-test-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#fee2e2;color:#dc2626;font-size:15px;}" +
+      ".lh-test-block-state strong,.lh-test-block-state span,.lh-test-block-test strong,.lh-test-block-test div>span{display:block;}" +
+      ".lh-test-block-state strong{margin:1px 0 3px;color:#b91c1c;font-size:15px;}" +
+      ".lh-test-block-state div>span{color:#64748b;font-size:13px;line-height:1.5;}" +
+      ".lh-test-block-reason{display:block;}" +
+      ".lh-test-block-label{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#475569;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;}" +
+      ".lh-test-block-label i{color:#2563eb;}" +
+      ".lh-test-block-reason p{margin:0;color:#334155;font-size:14px;line-height:1.55;font-weight:600;}" +
+      ".lh-test-block-test{align-items:center;background:#eff6ff;border-color:#dbeafe;}" +
+      ".lh-test-block-test-icon{background:#dbeafe;color:#2563eb;}" +
+      ".lh-test-block-test div>span{margin-bottom:3px;color:#64748b;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em;}" +
+      ".lh-test-block-test strong{color:#1e3a8a;font-size:14px;line-height:1.45;}" +
+      "body.dark-mode .lh-test-block-state{background:rgba(127,29,29,.18);border-color:rgba(248,113,113,.35);}" +
+      "body.dark-mode .lh-test-block-reason,body.dark-mode .lh-test-block-test{background:#263449;border-color:#334155;}" +
+      "body.dark-mode .lh-test-block-reason p,body.dark-mode .lh-test-block-test strong{color:#e5e7eb;}" +
+      ".lh-test-block-footer{display:flex;justify-content:flex-end;padding:0 20px 18px;}" +
+      ".lh-test-block-ok{display:inline-flex;align-items:center;gap:7px;border:0;background:#2563eb;color:#fff;border-radius:11px;padding:10px 17px;font-weight:750;cursor:pointer;}" +
       ".lh-test-block-ok:hover{filter:brightness(1.05);}" +
       "@keyframes lhTestBlockIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}";
     document.head.appendChild(style);
@@ -1044,21 +1059,92 @@ function showTestBlockModal(msg){
       if(e.key === "Escape" && modal.classList.contains("active")) close();
     });
   }
-  var msgEl = modal.querySelector("#lhTestBlockMsg");
-  if(msgEl) msgEl.textContent = msg || "";
+  data = data || {};
+  var reasonEl = modal.querySelector("#lhTestBlockReason");
+  var nameEl = modal.querySelector("#lhTestBlockName");
+  if(reasonEl) reasonEl.textContent = buildTestBlockReason(data);
+  if(nameEl) nameEl.textContent = data.test_name || data.name || data.de || "Bài kiểm tra";
   modal.classList.add("active");
 }
 
 /* === Xử lý tin nhắn blocked khi bài test chưa hoàn thành (các trường hợp: deep link + bấm card test UI) === */
 window.addEventListener("message", function globalBlockedHandler(ev){
   if(!ev.data || ev.data.type !== "OPEN_QUIZ_BLOCKED") return;
+  var phFrame = document.getElementById("phongHocFrame");
+  if(ev.origin !== location.origin || !phFrame || ev.source !== phFrame.contentWindow) return;
   showDeepLinkOverlay(false);
-  var msg = (typeof buildTestBlockMsg === "function") ? buildTestBlockMsg(ev.data) : "Bài test hiện không thể làm. Vui lòng quay lại sau.";
   if(typeof showTestBlockModal === "function"){
-    showTestBlockModal(msg);
+    showTestBlockModal(ev.data);
   }else if(typeof alert === "function"){
-    alert(msg);
+    alert(buildTestBlockReason(ev.data));
   }
+});
+
+function showMainTestQRCode(data){
+  data = data || {};
+  var modal = document.getElementById("lhMainTestQrModal");
+  if(!modal){
+    modal = document.createElement("div");
+    modal.id = "lhMainTestQrModal";
+    modal.innerHTML =
+      '<div class="lh-main-qr-backdrop"></div>' +
+      '<section class="lh-main-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="lhMainTestQrTitle">' +
+        '<header><div class="lh-main-qr-heading"><span><i class="fas fa-qrcode"></i></span><div><small>MÃ QR BÀI KIỂM TRA</small><h2 id="lhMainTestQrTitle"></h2></div></div><button type="button" class="lh-main-qr-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button></header>' +
+        '<div class="lh-main-qr-content"><canvas id="lhMainTestQrCanvas" aria-label="Mã QR bài kiểm tra"></canvas><p id="lhMainTestQrError" role="status"></p></div>' +
+        '<footer><button type="button" class="lh-main-qr-download"><i class="fas fa-download"></i> Tải mã QR</button></footer>' +
+      '</section>';
+    document.body.appendChild(modal);
+    var style = document.createElement("style");
+    style.id = "lhMainTestQrStyle";
+    style.textContent =
+      "#lhMainTestQrModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;}#lhMainTestQrModal.active{display:flex}" +
+      ".lh-main-qr-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(4px)}" +
+      ".lh-main-qr-dialog{position:relative;width:min(92vw,460px);max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #dbeafe;border-radius:22px;background:#fff;color:#172033;box-shadow:0 28px 80px rgba(15,23,42,.3);animation:lhMainQrIn .18s ease-out}" +
+      ".lh-main-qr-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #e2e8f0}" +
+      ".lh-main-qr-heading{display:flex;align-items:center;gap:12px;min-width:0}.lh-main-qr-heading>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#eff6ff;color:#2563eb;font-size:18px}" +
+      ".lh-main-qr-heading small{display:block;margin-bottom:3px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em}.lh-main-qr-heading h2{margin:0;color:#172033;font-size:17px;line-height:1.35;overflow-wrap:anywhere}" +
+      ".lh-main-qr-close{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #e2e8f0;border-radius:11px;background:#fff;color:#475569;font-size:17px;cursor:pointer}" +
+      ".lh-main-qr-content{padding:22px 20px 10px;text-align:center}.lh-main-qr-content canvas{display:block;width:min(100%,296px);height:auto;margin:0 auto;border:1px solid #dbeafe;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(37,99,235,.12)}" +
+      ".lh-main-qr-content p{min-height:18px;margin:10px 0 0;color:#b91c1c;font-size:13px}.lh-main-qr-dialog footer{display:flex;justify-content:center;padding:8px 20px 20px}" +
+      ".lh-main-qr-download{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:#2563eb;color:#fff;padding:11px 18px;font-size:14px;font-weight:750;cursor:pointer}.lh-main-qr-download:hover{background:#1d4ed8}" +
+      "@keyframes lhMainQrIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}";
+    document.head.appendChild(style);
+    var close = function(){ modal.classList.remove("active"); };
+    modal.querySelector(".lh-main-qr-close").addEventListener("click", close);
+    modal.querySelector(".lh-main-qr-backdrop").addEventListener("click", close);
+    modal.querySelector(".lh-main-qr-download").addEventListener("click", function(){
+      var canvas = modal.querySelector("#lhMainTestQrCanvas");
+      if(!canvas || !canvas.width) return;
+      var name = String(modal.dataset.testName || "Bai_kiem_tra").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "Bai_kiem_tra";
+      var link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = name + ".png";
+      link.click();
+    });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") modal.classList.remove("active"); });
+  }
+  var testName = String(data.test_name || "Bài kiểm tra");
+  var title = modal.querySelector("#lhMainTestQrTitle");
+  var canvas = modal.querySelector("#lhMainTestQrCanvas");
+  var error = modal.querySelector("#lhMainTestQrError");
+  title.textContent = testName;
+  error.textContent = "";
+  modal.dataset.testName = testName;
+  modal.classList.add("active");
+  try {
+    if(!window.LearnHubTestQR) throw new Error("Chưa tải được thư viện tạo QR.");
+    window.LearnHubTestQR.render(canvas, String(data.link || ""));
+  } catch(e) {
+    console.error("Không thể tạo QR bài test trên trang chính:", e);
+    error.textContent = "Không tạo được mã QR. Vui lòng thử tải lại trang.";
+  }
+}
+
+window.addEventListener("message", function mainTestQrHandler(ev){
+  if(!ev.data || ev.data.type !== "OPEN_TEST_QR") return;
+  var phFrame = document.getElementById("phongHocFrame");
+  if(ev.origin !== location.origin || !phFrame || ev.source !== phFrame.contentWindow) return;
+  showMainTestQRCode(ev.data);
 });
 
 /* === Mở thẳng một bài test trong phòng học qua deep link (?open=phong-hoc&de=...) === */
@@ -1072,17 +1158,17 @@ function requestOpenQuiz(de){
      trong handler bên dưới sẽ ném ReferenceError và kẹt màn che "Đang mở bài test". */
   var handlerBlocked = function(ev){
     if(!ev.data || ev.data.type !== "OPEN_QUIZ_BLOCKED") return;
+    if(ev.origin !== location.origin || ev.source !== frame.contentWindow) return;
     if(acked) return;
     acked = true;
     if(rv) clearInterval(rv);
     window.removeEventListener("message", handler);
     window.removeEventListener("message", handlerBlocked);
     showDeepLinkOverlay(false);
-    var msg = (typeof buildTestBlockMsg === "function") ? buildTestBlockMsg(ev.data) : "Bài test hiện không thể làm. Vui lòng quay lại sau.";
     if(typeof showTestBlockModal === "function"){
-      showTestBlockModal(msg);
+      showTestBlockModal(ev.data);
     }else if(typeof alert === "function"){
-      alert(msg);
+      alert(buildTestBlockReason(ev.data));
     }
   };
   var handler = function(ev){
