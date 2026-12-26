@@ -262,8 +262,8 @@ window.toggleSidebar = () => {
   const sidebar = document.getElementById("sidebarNav");
   const overlay = document.getElementById("sidebarOverlay");
   if (!sidebar || !overlay) return;
-  const visible = sidebar.style.display === "block";
-  sidebar.style.display = visible ? "" : "block";
+  const visible = sidebar.classList.contains("is-open");
+  sidebar.classList.toggle("is-open", !visible);
   overlay.style.display = visible ? "none" : "flex";
   document.body.classList.toggle("toc-open", window.innerWidth <= 1024 && !visible);
 };
