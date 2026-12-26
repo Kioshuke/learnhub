@@ -25,45 +25,75 @@ function withTimeout(promise, ms, label) {
 function state(message, error = false) {
   contentRoot.innerHTML = `<div class="answer-state${error ? " error" : ""}">${esc(message)}</div>`;
 }
-function answerLabel(value) {
-  if (value == null) return "";
-  const raw = typeof value === "object" ? (value.text ?? value.content ?? value.value ?? "") : value;
-  const box = document.createElement("div");
-  box.innerHTML = String(raw);
-  return (box.textContent || "").trim() || "Đáp án hình ảnh";
-}
-function choiceEditor(questionIndex, label, answers, correct, subIndex = "") {
-  const options = (Array.isArray(answers) ? answers : []).map((answer, i) =>
-    `<button type="button" class="answer-choice${correct != null && String(correct).trim() !== "" && Number(correct) === i ? " is-correct" : ""}" data-kind="choice" data-q="${questionIndex}" data-sub="${subIndex}" data-value="${i}">${String.fromCharCode(65 + i)}. ${esc(answerLabel(answer) || `Lựa chọn ${i + 1}`)}</button>`
-  ).join("");
-  return `<div class="answer-sub-editor"><strong>${esc(label)}</strong><div class="answer-choice-list">${options || "Không có lựa chọn."}</div></div>`;
-}
-function buildEditor() {
+function enableInlineAnswerEditing() {
   const records = flattenTestQuestions(content);
   records.forEach(({ question: q }, index) => {
     const card = contentRoot.querySelector(`#card-${index}`);
     if (!card) return;
-    let html = '<div class="answer-editor' + (questionHasMissingAnswer(q) ? '' : ' answer-editor-complete') + '"><h4>Đáp án đúng</h4>';
     const type = q.type || "multiple";
     if (type === "multiple") {
-      html += choiceEditor(index, "Chọn đáp án đúng", q.answers, q.correct);
+      (q.answers || []).forEach((_answer, ai) => {
+        const label = card.querySelector(`#label-${index}-${ai}`);
+        const radio = label && label.querySelector("input[type=radio]");
+        if (!label || !radio) return;
+        radio.disabled = false;
+        label.classList.add("answer-editable");
+        label.dataset.answerKind = "choice";
+        label.dataset.answerQuestion = String(index);
+        label.dataset.answerSub = "";
+        label.dataset.answerValue = String(ai);
+      });
     } else if (type === "true_false") {
       (q.subQuestions || []).forEach((sub, si) => {
-        html += `<div class="answer-sub-editor"><strong>${String.fromCharCode(97 + si)}. ${esc(sub.text || "Mệnh đề")}</strong><div class="answer-choice-list"><button type="button" class="answer-choice${sub.correct === 1 ? " is-correct" : ""}" data-kind="tf" data-q="${index}" data-sub="${si}" data-value="1">Đúng</button><button type="button" class="answer-choice${sub.correct === 0 ? " is-correct" : ""}" data-kind="tf" data-q="${index}" data-sub="${si}" data-value="0">Sai</button></div></div>`;
+        const row = card.querySelectorAll(".tf-row")[si];
+        if (!row) return;
+        row.querySelectorAll(".tf-options label").forEach((label) => {
+          const radio = label.querySelector("input[type=radio]");
+          if (!radio) return;
+          radio.disabled = false;
+          label.classList.add("answer-editable");
+          label.dataset.answerKind = "tf";
+          label.dataset.answerQuestion = String(index);
+          label.dataset.answerSub = String(si);
+          label.dataset.answerValue = radio.value;
+        });
       });
     } else if (type === "passage") {
-      (q.subQuestions || []).forEach((sub, si) => { html += choiceEditor(index, `Câu ${String.fromCharCode(97 + si)}`, sub.answers, sub.correct, si); });
+      (q.subQuestions || []).forEach((sub, si) => {
+        (sub.answers || []).forEach((_answer, ai) => {
+          const label = card.querySelector(`#label-${index}-${si}-${ai}`);
+          const radio = label && label.querySelector("input[type=radio]");
+          if (!label || !radio) return;
+          radio.disabled = false;
+          label.classList.add("answer-editable");
+          label.dataset.answerKind = "choice";
+          label.dataset.answerQuestion = String(index);
+          label.dataset.answerSub = String(si);
+          label.dataset.answerValue = String(ai);
+        });
+      });
     } else if (type === "cloze") {
       (q.blanks || []).forEach((answer, bi) => {
-        html += `<div class="answer-sub-editor"><strong>Chỗ trống ${bi + 1}</strong><input class="answer-text-input" data-kind="blank" data-q="${index}" data-sub="${bi}" value="${esc(answer || "")}" placeholder="Nhập đáp án"></div>`;
+        const input = card.querySelector(`.cloze-input[data-blank="${bi}"]`);
+        if (!input) return;
+        input.disabled = false;
+        input.value = String(answer == null ? "" : answer);
+        input.classList.add("answer-text-input");
+        input.dataset.kind = "blank";
+        input.dataset.q = String(index);
+        input.dataset.sub = String(bi);
+        input.placeholder = "Đáp án";
       });
     } else if (type === "short_answer") {
-      html += `<div class="answer-sub-editor"><strong>Đáp án mẫu</strong><input class="answer-text-input" data-kind="short" data-q="${index}" value="${esc(q.correctAnswer || "")}" placeholder="Nhập correctAnswer (bắt buộc)"></div>`;
-    } else {
-      html += '<p>Loại câu này không cần cài đáp án.</p>';
+      const input = card.querySelector("textarea.short-input.writing-input");
+      if (!input) return;
+      input.disabled = false;
+      input.value = String(q.correctAnswer || "");
+      input.classList.add("answer-text-input");
+      input.dataset.kind = "short";
+      input.dataset.q = String(index);
+      input.placeholder = "Nhập đáp án chuẩn";
     }
-    html += '<p class="answer-editor-note">Chỉ thay đổi đáp án; nội dung và thứ tự câu được khóa.</p></div>';
-    card.insertAdjacentHTML("beforeend", html);
   });
 }
 function render() {
@@ -75,6 +105,13 @@ function render() {
     score: test.score,
     minutes: test.minutes,
     show_answers: "none"
+  });
+  // The shared preview renderer marks true/false answers even when reveal is disabled.
+  // Clear those marks here; assignment mode adds them back from the current content.
+  contentRoot.querySelectorAll(".tf-options label.selected").forEach((label) => {
+    label.classList.remove("selected");
+    const radio = label.querySelector('input[type="radio"]');
+    if (radio) radio.checked = false;
   });
   contentRoot.querySelector(".at-notice")?.remove();
   const summary = contentRoot.querySelector(".review-summary-card");
@@ -94,12 +131,13 @@ function render() {
   saveButton = contentRoot.querySelector("#saveAnswers");
   if (status) {
     status.textContent = used ? "Đáp án đã lưu. Đề chuyển sang Hoàn thành; link này đã hết hiệu lực."
-      : (editing ? "Chọn đáp án đúng hoặc nhập đáp án còn thiếu, rồi lưu một lần." : "Xem đề trước khi cài đáp án.");
+      : (editing ? "Chọn trực tiếp đáp án trong câu hỏi hoặc nhập vào ô trả lời." : "Xem đề trước khi cài đáp án.");
     if (used) status.style.color = "#15803d";
   }
   if (editButton) editButton.hidden = editing || used;
   if (saveButton) saveButton.hidden = !editing || used;
-  if (editing) buildEditor();
+  document.body.classList.toggle("answer-editing", editing && !used);
+  if (editing) enableInlineAnswerEditing();
   syncNavMarkers();
   syncQuestionPreview();
   syncSaveButton();
@@ -108,6 +146,9 @@ function questionAt(index) { return flattenTestQuestions(content)[index]?.questi
 function markPreviewChoice(label) {
   if (!label) return;
   label.classList.add("answer-key-current");
+  label.classList.add("selected");
+  const radio = label.querySelector('input[type="radio"]');
+  if (radio) radio.checked = true;
   if (!label.querySelector(".answer-key-badge")) {
     const badge = document.createElement("span");
     badge.className = "answer-key-badge";
@@ -121,8 +162,8 @@ function syncQuestionPreview() {
   records.forEach(({ question: q }, index) => {
     const card = contentRoot.querySelector(`#card-${index}`);
     if (!card) return;
-    card.querySelectorAll(".answer-key-current").forEach((node) => node.classList.remove("answer-key-current"));
-    card.querySelectorAll(".answer-key-badge,.answer-key-inline,.answer-key-text-preview").forEach((node) => node.remove());
+    card.querySelectorAll(".answer-key-current").forEach((node) => node.classList.remove("answer-key-current", "selected"));
+    card.querySelectorAll(".answer-key-badge,.answer-key-inline").forEach((node) => node.remove());
     const type = q.type || "multiple";
     if (type === "multiple" && q.correct != null && String(q.correct).trim() !== "") {
       markPreviewChoice(card.querySelector(`#label-${index}-${Number(q.correct)}`));
@@ -150,11 +191,9 @@ function syncQuestionPreview() {
         badge.innerHTML = '<i class="fa-solid fa-check"></i> Đúng';
         input.insertAdjacentElement("afterend", badge);
       });
-    } else if (type === "short_answer" && String(q.correctAnswer || "").trim()) {
-      const preview = document.createElement("div");
-      preview.className = "answer-key-text-preview";
-      preview.innerHTML = '<i class="fa-solid fa-check"></i> Đáp án đúng: ' + esc(q.correctAnswer);
-      card.appendChild(preview);
+    } else if (type === "short_answer") {
+      const input = card.querySelector("textarea.short-input.writing-input");
+      if (input) input.value = String(q.correctAnswer || "");
     }
   });
 }
@@ -162,8 +201,8 @@ function syncSaveButton() {
   if (!saveButton) return;
   const complete = !missingTestAnswers(content);
   flattenTestQuestions(content).forEach(({ question }, index) => {
-    const editor = contentRoot.querySelector(`#card-${index} .answer-editor`);
-    if (editor) editor.classList.toggle("answer-editor-complete", !questionHasMissingAnswer(question));
+    const card = contentRoot.querySelector(`#card-${index}`);
+    if (card) card.classList.toggle("answer-key-question-complete", editing && !used && !questionHasMissingAnswer(question));
   });
   saveButton.disabled = !editing || used || !complete;
   saveButton.title = complete ? "Lưu đáp án một lần" : "Điền đủ đáp án cho tất cả câu hỏi trước khi lưu";
@@ -191,19 +230,20 @@ contentRoot.addEventListener("click", (event) => {
   const save = event.target.closest("#saveAnswers");
   if (save && editing && !used) { saveAnswers(); return; }
   if (event.target.closest("#attempt-back")) { history.length > 1 ? history.back() : (location.href = "/"); return; }
-  const button = event.target.closest(".answer-choice");
-  if (!button || !editing || used) return;
-  const q = questionAt(Number(button.dataset.q));
-  const sub = button.dataset.sub === "" ? null : Number(button.dataset.sub);
-  const value = Number(button.dataset.value);
-  if (button.dataset.kind === "choice") {
+  const answerLabel = event.target.closest(".answer-editable");
+  if (!answerLabel || !editing || used) return;
+  event.preventDefault();
+  const q = questionAt(Number(answerLabel.dataset.answerQuestion));
+  const sub = answerLabel.dataset.answerSub === "" ? null : Number(answerLabel.dataset.answerSub);
+  const value = Number(answerLabel.dataset.answerValue);
+  const radio = answerLabel.querySelector("input[type=radio]");
+  if (radio) radio.checked = true;
+  if (answerLabel.dataset.answerKind === "choice") {
     if (sub == null) q.correct = value;
     else q.subQuestions[sub].correct = value;
-  } else if (button.dataset.kind === "tf") {
+  } else if (answerLabel.dataset.answerKind === "tf") {
     q.subQuestions[sub].correct = value;
   }
-  const group = button.parentElement;
-  group.querySelectorAll(".answer-choice").forEach((item) => item.classList.toggle("is-correct", item === button));
   syncNavMarkers();
   syncQuestionPreview();
   syncSaveButton();
