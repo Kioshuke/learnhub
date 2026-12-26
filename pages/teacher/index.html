@@ -3152,8 +3152,14 @@ const NOTICE_SUBJECTS = (window.LH_SUBJECTS || []).map(s => ({
 
     async function tcQuizSetComplete(id, complete) {
       try {
-        const { error } = await supabase.rpc("teacher_set_test_complete", { p_id: id, p_is_complete: complete });
+        const { data, error } = await supabase.rpc("teacher_set_test_complete", { p_id: id, p_is_complete: complete });
         if (error) throw error;
+        if (data && data.ok === false) throw new Error(data.error || "Không đổi được trạng thái đề.");
+        if (data && data.reason === "answers_missing") {
+          toast("Đề còn thiếu đáp án nên đã tự chuyển về Chưa hoàn thành", "error");
+          tcLoadQuizzes();
+          return;
+        }
         const row = tcQuizzesCache.find(function (r) { return String(r.set_id) === String(id); });
         const name = row ? String(row.name || "") : "";
         if (window.lhLogEvent) window.lhLogEvent({

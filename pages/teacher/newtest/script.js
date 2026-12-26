@@ -2132,6 +2132,16 @@ async function publishTest() {
   var isNewTest = !isEdit;
   if (isEnglishContext()) { testMeta.shuffleQ = false; if (!testMeta.subject) testMeta.subject = englishSubjectName(); }
   var subject = testMeta.subject || "";
+  var answerUtils;
+  var answersMissing = false;
+  try {
+    answerUtils = await import("../../../scripts/features/test-answer-utils.js");
+    answersMissing = answerUtils.missingTestAnswers(testData);
+  } catch (answerCheckError) {
+    console.error("[PUBLISH] Không kiểm tra được đáp án:", answerCheckError);
+    notifyToast("Không kiểm tra được đáp án. Hãy tải lại trang rồi thử lại.", "error");
+    return;
+  }
   b.disabled = true;
   b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xuất bản…';
   var payload = {
@@ -2144,7 +2154,7 @@ async function publishTest() {
     p_score: Math.max(1, parseInt(testMeta.score, 10) || 10),
     p_shuffle_q: !!testMeta.shuffleQ,
     p_shuffle_a: !!testMeta.shuffleA,
-    p_is_complete: currentEditId ? currentEditComplete : true,
+    p_is_complete: (currentEditId ? currentEditComplete : true) && !answersMissing,
     p_show_score: testMeta.showScore || "always",
     p_show_answers: testMeta.showAnswers || "always",
     p_subtest_enabled: !!testMeta.subtestEnabled,
@@ -2173,10 +2183,9 @@ async function publishTest() {
     }
     var realId = "t:" + res.data.id;
     var link = location.origin + "/?open=phong-hoc&de=" + realId;
-    var answerUtils = await import("../../../scripts/features/test-answer-utils.js");
     var answerKeyLink = "";
     var answerKeyIssueError = "";
-    if (answerUtils.missingTestAnswers(testData)) {
+    if (answersMissing) {
       try {
         var answerKeyRes = await mod.supabase.rpc("teacher_issue_answer_key_link", { p_test_id: res.data.id });
         if (answerKeyRes.error) throw answerKeyRes.error;
@@ -2213,6 +2222,7 @@ async function publishTest() {
             "<p>Đề <b>" + escapeC(testMeta.name) + "</b>" +
               (subject ? " - Môn <b>" + escapeC(subject) + "</b>" : "") +
               (isEdit ? " đã lưu lại bản cập nhật.</p>" : " đã đưa lên DB.</p>") +
+            (answersMissing ? '<p class="answer-key-link-error">Đề còn thiếu đáp án nên đã tự chuyển sang Chưa hoàn thành.</p>' : "") +
             '<div class="publish-link-row">' +
               '<input id="publishedTestLink" type="text" readonly aria-label="Link đề thi">' +
               '<button type="button" class="btn btn-primary" id="btnCopyTestLink"><i class="fa-regular fa-copy"></i> Copy</button>' +
@@ -2238,12 +2248,12 @@ async function publishTest() {
     if (isNewTest) {
       try {
         await navigator.clipboard.writeText(link);
-        notifyToast("Đã xuất bản và sao chép link đề thi", "success");
+        notifyToast(answersMissing ? "Đã lưu ở trạng thái Chưa hoàn thành và sao chép link đề thi" : "Đã xuất bản và sao chép link đề thi", "success");
       } catch (_copyError) {
-        notifyToast("Xuất bản đề thành công", "success");
+        notifyToast(answersMissing ? "Đề đã lưu ở trạng thái Chưa hoàn thành" : "Xuất bản đề thành công", "success");
       }
     } else {
-      notifyToast("Cập nhật đề thành công", "success");
+      notifyToast(answersMissing ? "Đã cập nhật; đề chuyển sang Chưa hoàn thành" : "Cập nhật đề thành công", "success");
     }
     if (window.lhLogEvent) window.lhLogEvent({
       source: "newtest", category: "test", level: "info",
@@ -2253,11 +2263,11 @@ async function publishTest() {
     });
     b.disabled = true;
     b.dataset.done = "1";
-    b.title = "Đề đã xuất bản — bấm “← Sửa lại đề” nếu muốn chỉnh sửa.";
+    b.title = answersMissing ? "Đề còn thiếu đáp án — trạng thái Chưa hoàn thành." : "Đề đã xuất bản — bấm “← Sửa lại đề” nếu muốn chỉnh sửa.";
     b.innerHTML = currentEditId ? '<i class="fa-solid fa-floppy-disk"></i> Đã lưu ✓' : '<i class="fa-solid fa-rocket"></i> Đã xuất bản ✓';
     b.style.opacity = ".55";
     currentEditId = res.data.id;
-    currentEditComplete = true;
+    currentEditComplete = !!payload.p_is_complete;
   } catch (e) {
     var errMsg = (e && e.message) || "Lỗi không xác định.";
     console.error("[PUBLISH] " + errMsg);

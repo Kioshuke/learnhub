@@ -15,7 +15,7 @@ set search_path = pg_catalog, public
 as $$
 begin
   if old.answer_key_token is not null
-     and (new.content is distinct from old.content or not new.is_complete) then
+     and (new.content is distinct from old.content or (old.is_complete and not new.is_complete)) then
     new.answer_key_token := null;
     new.answer_key_used_at := coalesce(new.answer_key_used_at, now());
   end if;
@@ -117,6 +117,61 @@ begin
 end;
 $$;
 
+-- A test with any missing answer must stay marked incomplete, regardless of
+-- whether it was saved from the editor or toggled in the teacher dashboard.
+create or replace function public.enforce_test_answer_completion()
+returns trigger
+language plpgsql security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if public.test_has_missing_answer(new.content) then
+    new.is_complete := false;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists test_sets_enforce_answer_completion on public.test_sets;
+create trigger test_sets_enforce_answer_completion
+before insert or update of content, is_complete on public.test_sets
+for each row execute function public.enforce_test_answer_completion();
+revoke all on function public.enforce_test_answer_completion() from public;
+
+-- Repair already-published rows that have missing keys.
+update public.test_sets
+   set is_complete = false
+ where is_complete = true and public.test_has_missing_answer(content);
+
+-- Keep the teacher switch honest: report when the requested "complete" state
+-- was automatically rejected because one or more answers are still missing.
+create or replace function public.teacher_set_test_complete(p_id uuid, p_is_complete boolean)
+returns jsonb
+language plpgsql security definer
+set search_path = public
+as $$
+declare
+  v_row public.test_sets%rowtype;
+begin
+  if auth.uid() is null or not public.is_teacher() then
+    return jsonb_build_object('ok', false, 'error', 'forbidden');
+  end if;
+  select * into v_row from public.test_sets where id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  update public.test_sets
+     set is_complete = coalesce(p_is_complete, false), updated_at = now()
+   where id = p_id;
+  select * into v_row from public.test_sets where id = p_id;
+  return jsonb_build_object(
+    'ok', true,
+    'is_complete', v_row.is_complete,
+    'reason', case when coalesce(p_is_complete, false) and not v_row.is_complete then 'answers_missing' else null end
+  );
+end;
+$$;
+revoke execute on function public.teacher_set_test_complete(uuid, boolean) from public, anon;
+grant execute on function public.teacher_set_test_complete(uuid, boolean) to authenticated;
+
 revoke all on function public.test_answer_key_shape(jsonb) from public;
 revoke all on function public.test_has_missing_answer(jsonb) from public;
 
@@ -137,7 +192,6 @@ begin
   if v_row.teacher_id <> auth.uid()::text and not public.is_admin() then
     return jsonb_build_object('ok', false, 'error', 'forbidden');
   end if;
-  if not v_row.is_complete then return jsonb_build_object('ok', false, 'error', 'not_published'); end if;
   if not public.test_has_missing_answer(v_row.content) then
     return jsonb_build_object('ok', false, 'error', 'answers_complete');
   end if;
@@ -155,7 +209,7 @@ as $$
 declare v_row public.test_sets%rowtype;
 begin
   if p_token is null then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
-  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null and is_complete = true;
+  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null;
   if not found then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
   return jsonb_build_object('ok', true, 'id', v_row.id, 'subject', v_row.subject, 'name', v_row.name,
     'description', v_row.description, 'content', v_row.content, 'score', v_row.score,
@@ -174,7 +228,7 @@ begin
   if p_token is null or jsonb_typeof(p_content) <> 'array' then
     return jsonb_build_object('ok', false, 'error', 'invalid_token');
   end if;
-  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null and is_complete = true for update;
+  select * into v_row from public.test_sets where answer_key_token = p_token and answer_key_used_at is null for update;
   if not found then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
   if octet_length(p_content::text) > octet_length(v_row.content::text) + 65536 then
     return jsonb_build_object('ok', false, 'error', 'payload_too_large');
@@ -186,7 +240,11 @@ begin
     return jsonb_build_object('ok', false, 'error', 'answers_missing');
   end if;
   update public.test_sets
-     set content = p_content, answer_key_used_at = now(), answer_key_token = null, updated_at = now()
+     set content = p_content,
+         is_complete = true,
+         answer_key_used_at = now(),
+         answer_key_token = null,
+         updated_at = now()
    where id = v_row.id and answer_key_token = p_token and answer_key_used_at is null;
   if not found then return jsonb_build_object('ok', false, 'error', 'invalid_token'); end if;
   return jsonb_build_object('ok', true);

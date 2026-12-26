@@ -90,7 +90,7 @@ function render() {
   editButton = contentRoot.querySelector("#editAnswers");
   saveButton = contentRoot.querySelector("#saveAnswers");
   if (status) {
-    status.textContent = used ? "Đáp án đã lưu. Link này đã hết hiệu lực."
+    status.textContent = used ? "Đáp án đã lưu. Đề chuyển sang Hoàn thành; link này đã hết hiệu lực."
       : (editing ? "Chọn đáp án đúng hoặc nhập đáp án còn thiếu, rồi lưu một lần." : "Xem đề trước khi cài đáp án.");
     if (used) status.style.color = "#15803d";
   }
@@ -181,7 +181,7 @@ async function saveAnswers() {
     render();
     editButton.hidden = true;
     saveButton.hidden = true;
-    status.textContent = "Đáp án đã lưu. Link này đã hết hiệu lực.";
+    status.textContent = "Đáp án đã lưu. Đề chuyển sang Hoàn thành; link này đã hết hiệu lực.";
     status.style.color = "#15803d";
   } catch (error) {
     status.textContent = error.message || "Không lưu được đáp án. Vui lòng thử lại.";
