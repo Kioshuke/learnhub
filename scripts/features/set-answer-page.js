@@ -116,13 +116,12 @@ function render() {
   contentRoot.querySelector(".at-notice")?.remove();
   const summary = contentRoot.querySelector(".review-summary-card");
   if (summary) {
-    summary.insertAdjacentHTML("beforeend", '<div class="answer-actions" id="answerActions"><span class="answer-status" id="answerStatus"></span></div>');
-  }
-  const sidebarHeader = contentRoot.querySelector(".sidebar-header");
-  if (sidebarHeader) {
-    sidebarHeader.insertAdjacentHTML("beforeend", `<div class="answer-toolbar">
+    summary.insertAdjacentHTML("beforeend", `<div class="answer-actions" id="answerActions">
+      <span class="answer-status" id="answerStatus"></span>
+      <div class="answer-toolbar">
       <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
       <button class="btn btn-primary" type="button" id="saveAnswers"><i class="fa-solid fa-floppy-disk"></i> Lưu (1 lần)</button>
+      </div>
     </div>`);
   }
   actions = contentRoot.querySelector("#answerActions");
@@ -219,6 +218,11 @@ function syncNavMarkers() {
     if (!item) return;
     const complete = !questionHasMissingAnswer(question);
     item.classList.toggle("answer-key-set", complete);
+    if (complete && (question.type || "multiple") === "multiple") {
+      item.dataset.answerLetter = String.fromCharCode(65 + Number(question.correct));
+    } else {
+      delete item.dataset.answerLetter;
+    }
     item.title = complete ? "Đã cài đáp án" : "Chưa cài đủ đáp án";
     item.setAttribute("aria-label", `Câu ${index + 1}: ${complete ? "đã cài đáp án" : "chưa cài đủ đáp án"}`);
   });
