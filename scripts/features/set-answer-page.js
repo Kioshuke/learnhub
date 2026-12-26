@@ -116,7 +116,7 @@ function render() {
   contentRoot.querySelector(".at-notice")?.remove();
   const summary = contentRoot.querySelector(".review-summary-card");
   if (summary) {
-    summary.insertAdjacentHTML("beforeend", `<div class="answer-actions" id="answerActions">
+    summary.insertAdjacentHTML("afterend", `<div class="answer-actions" id="answerActions">
       <span class="answer-status" id="answerStatus"></span>
       <div class="answer-toolbar">
       <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
