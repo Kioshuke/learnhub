@@ -255,7 +255,10 @@ contentRoot.addEventListener("click", (event) => {
 window.scrollToQuestion = (index) => {
   const card = document.getElementById(`card-${index}`);
   if (!card) return;
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  const stickyActions = contentRoot.querySelector("#answerActions");
+  const offset = (stickyActions?.getBoundingClientRect().height || 0) + 14;
+  const top = card.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: "smooth" });
   if (window.innerWidth <= 1024) window.toggleSidebar();
 };
 window.toggleSidebar = () => {
