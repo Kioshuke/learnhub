@@ -43,7 +43,7 @@ function buildEditor() {
   records.forEach(({ question: q }, index) => {
     const card = contentRoot.querySelector(`#card-${index}`);
     if (!card) return;
-    let html = '<div class="answer-editor"><h4>Đáp án đúng</h4>';
+    let html = '<div class="answer-editor' + (questionHasMissingAnswer(q) ? '' : ' answer-editor-complete') + '"><h4>Đáp án đúng</h4>';
     const type = q.type || "multiple";
     if (type === "multiple") {
       html += choiceEditor(index, "Chọn đáp án đúng", q.answers, q.correct);
@@ -79,10 +79,13 @@ function render() {
   contentRoot.querySelector(".at-notice")?.remove();
   const summary = contentRoot.querySelector(".review-summary-card");
   if (summary) {
-    summary.insertAdjacentHTML("beforeend", `<div class="answer-actions" id="answerActions">
-      <span class="answer-status" id="answerStatus"></span>
-      <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa đáp án</button>
-      <button class="btn btn-primary" type="button" id="saveAnswers"><i class="fa-solid fa-floppy-disk"></i> Lưu đáp án (1 lần)</button>
+    summary.insertAdjacentHTML("beforeend", '<div class="answer-actions" id="answerActions"><span class="answer-status" id="answerStatus"></span></div>');
+  }
+  const sidebarHeader = contentRoot.querySelector(".sidebar-header");
+  if (sidebarHeader) {
+    sidebarHeader.insertAdjacentHTML("beforeend", `<div class="answer-toolbar">
+      <button class="btn" type="button" id="editAnswers"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+      <button class="btn btn-primary" type="button" id="saveAnswers"><i class="fa-solid fa-floppy-disk"></i> Lưu (1 lần)</button>
     </div>`);
   }
   actions = contentRoot.querySelector("#answerActions");
@@ -158,6 +161,10 @@ function syncQuestionPreview() {
 function syncSaveButton() {
   if (!saveButton) return;
   const complete = !missingTestAnswers(content);
+  flattenTestQuestions(content).forEach(({ question }, index) => {
+    const editor = contentRoot.querySelector(`#card-${index} .answer-editor`);
+    if (editor) editor.classList.toggle("answer-editor-complete", !questionHasMissingAnswer(question));
+  });
   saveButton.disabled = !editing || used || !complete;
   saveButton.title = complete ? "Lưu đáp án một lần" : "Điền đủ đáp án cho tất cả câu hỏi trước khi lưu";
   if (status && editing && !used) {
