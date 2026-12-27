@@ -20,7 +20,7 @@
   window.__lhHeaderLocationReady = true;
 
   var STORAGE_KEY = "lhHeaderLocationV1";
-  var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+  var CACHE_TTL = 1 * 24 * 60 * 60 * 1000;
   /* BigDataCloud nhận diện vị trí theo IP của client khi không truyền lat/lon,
      nên chỉ cần 1 request, không phụ thuộc endpoint /api/location của site. */
   var REVERSE_BASE = "https://api.bigdatacloud.net/data/reverse-geocode-client";
