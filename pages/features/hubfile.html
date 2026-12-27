@@ -185,7 +185,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     return u;
   }
   function buildEmbedUrl(doc) {
-    const type = normType(doc);
+    const type = getType(doc);
     if (type === 'drive') return toDrivePreview(doc.url);
     if (type === 'direct') {
       const ext = extOf(doc.url);
@@ -200,7 +200,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     return '';
   }
   function buildDownloadUrl(doc) {
-    const type = normType(doc);
+    const type = getType(doc);
     if (type === 'storage') return doc.url;
     if (type !== 'drive') return doc.url;
     let m = String(doc.url || '').match(/\/file\/d\/([^/]+)/);
@@ -210,24 +210,9 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     return doc.url;
   }
   function isHttp(u) { return /^https?:\/\//i.test(u); }
-  function detectType(url) {
-    const u = String(url || '').trim();
-    if (!u) return '';
-    if (/drive\.google\.com/i.test(u)) return 'drive';
-    if (/^\/\//.test(u)) return 'storage';
-    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) {
-      try { if (new URL(u).origin === location.origin) return 'direct'; } catch (e) {}
-      return 'storage';
-    }
-    return 'direct';
-  }
-  function normType(doc) {
-    const t = String((doc && doc.type) || '').trim().toLowerCase();
-    if (t === 'drive' || t === 'direct' || t === 'storage') return t;
-    return detectType(doc && doc.url);
-  }
+  function getType(doc) { return String((doc && doc.type) || '').trim().toLowerCase(); }
   function canEmbed(doc) {
-    const type = normType(doc);
+    const type = getType(doc);
     if (type === 'drive') return /drive\.google\.com/.test(doc.url);
     if (type === 'storage') return isHttp(doc.url);
     if (type === 'direct') {
@@ -252,7 +237,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
       catColor: catColor || '',
       iconClass: st.icon,
       iconBg: st.bg,
-      sourceLabel: SOURCE_LABEL[normType(doc)] || (normType(doc) === 'storage' ? 'Kho lưu trữ' : (normType(doc) === 'direct' ? 'File trực tiếp' : (normType(doc) === 'drive' ? 'Google Drive' : 'Liên kết'))),
+      sourceLabel: SOURCE_LABEL[String(doc.type||'').trim().toLowerCase()] || 'Khác',
       size: doc.size || '',
       date: doc.date || '',
       author: doc.author || '',
@@ -327,7 +312,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
       const ext = extOf(d.url || d.name) || 'FILE';
       const icon = (st.icon || 'fa-solid fa-file').replace('fa-solid fa-file-', '');
       const iconClass = ICON[ext] || icon || 'file';
-      const src = SOURCE_LABEL[normType(d)] || 'Liên kết';
+      const src = SOURCE_LABEL[String(d.type||'').trim().toLowerCase()] || 'Khác';
       return `<article class="doc" style="--c:${escapeAttr(c)};--t:${escapeAttr(st.bg || '#64748b')}" data-id="${escapeAttr(String(d.id ?? ''))}">
         <button class="main" data-open="${escapeAttr(String(d.id ?? ''))}">
           <span class="ico" title="${escapeAttr(ext)}"><i class="${escapeAttr(st.icon)}" aria-hidden="true"></i></span>
@@ -369,7 +354,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     const embed = buildEmbedUrl(doc);
     const embeddable = !!(canEmbed(doc) && embed);
     const desc = doc.description || 'Chưa có mô tả.';
-    const src = SOURCE_LABEL[normType(doc)] || 'Liên kết';
+    const src = SOURCE_LABEL[String(doc.type||'').trim().toLowerCase()] || 'Khác';
     const dl = buildDownloadUrl(doc);
     const openUrl = doc.url || '#';
 
