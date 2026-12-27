@@ -30,6 +30,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:22px;flex:none;background:var(--t)}
 .info{min-width:0}.doc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
 .meta{color:var(--sub);font-size:12.5px;display:flex;flex-wrap:wrap;gap:0 8px}.meta em{font-style:normal;color:var(--c);font-weight:700}
+.ttype{font-weight:700}
+.ttype.drive{color:#b45309}
+.ttype.direct{color:#2563eb}
+.ttype.storage{color:#0891b2}
 .new{background:#ef4444;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
 @media(hover:hover){.doc:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0f172a14}}
 #list.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
@@ -318,7 +322,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
           <span class="ico" title="${escapeAttr(ext)}"><i class="${escapeAttr(st.icon)}" aria-hidden="true"></i></span>
           <span class="info">
             <b>${isNew(d.date)?'<span class="new">MỚI</span>':''}${escapeHtml(d.name || 'Tài liệu chưa đặt tên')}</b>
-            <span class="meta"><em>${escapeHtml(d.category || 'Chung')}</em><span>${escapeHtml(d.size || '—')}</span><span>${escapeHtml(dayStr(d.date))}</span></span>
+            <span class="meta"><em>${escapeHtml(d.category || 'Chung')}</em><span class="ttype ${escapeAttr(getType(d))}">${escapeHtml(src)}</span><span>${escapeHtml(d.size || '—')}</span><span>${escapeHtml(dayStr(d.date))}</span></span>
           </span>
         </button>
         <a class="box" href="${escapeAttr(buildDownloadUrl(d))}" target="_blank" rel="noopener" ${(/^\.\.?\//.test(String(d.url||'')) || String(d.url||'').indexOf(location.origin)===0) ? 'download' : ''} aria-label="Tải xuống ${escapeAttr(d.name||'tài liệu')}" title="Tải xuống"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
