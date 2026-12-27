@@ -132,7 +132,9 @@
     var toDark = !(document.body.classList.contains("dark-mode") || isDarkStored());
 
     if (reducedMotion()) {
-      applyTarget(toDark);
+      /* preventDefault() khiến trình duyệt hoàn tác checked của checkbox sau khi
+         click chạy xong -> phải gán lại sau sự kiện, nếu không switch không gạt qua. */
+      setTimeout(function () { applyTarget(toDark); }, 0);
       return;
     }
 

@@ -15,6 +15,11 @@ const PX_PER_SECOND = 130;   // chạy nhanh hơn một chút so với bản tr�
 const GUEST_TEXT =
   "Chào mừng bạn đến với Hệ sinh thái LearnHub Platform. Vui lòng đăng nhập/đăng ký để được trải nhiệm tối đa các tính năng!";
 
+/* Khoảng cách cố định giữa mỗi lần lặp (kể cả đoạn nối vòng), dùng chung cho mọi track */
+const GAP = "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+let lastTickerHtml = "";
+let lastTickerAsText = true;
+
 const VN_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Ho_Chi_Minh",
   hourCycle: "h23",
@@ -61,11 +66,30 @@ export function formatLatestTestItems(rows) {
 }
 
 function setTickerContent(el, html, asText) {
-  // 2 bản sao liền nhau => animate -50% tạo vòng lặp liền mạch (không bị "nhún"/trống đoạn cuối).
+  // 2 track giống hệt nhau => animate -50% là vòng lặp liền mạch.
+  // Mỗi track phải dài >= ô nhìn thì mới không bị trống/nhảy lúc đổi vòng;
+  // lặp đủ số lần với cùng một GAP để khoảng cách giữa các dòng luôn đều.
   const safe = asText ? escapeHtml(String(html || "")) : String(html || "");
-  const gap = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-  el.innerHTML = '<span class="ticker-track">' + safe + gap + '</span>' +
-                 '<span class="ticker-track" aria-hidden="true">' + safe + gap + '</span>';
+  lastTickerHtml = html || "";
+  lastTickerAsText = !!asText;
+  if (!safe) {
+    el.innerHTML = "";
+    return;
+  }
+  const unit = safe + GAP;
+  const viewport = el.closest(".ticker-viewport");
+  const sample = document.createElement("span");
+  sample.className = "ticker-track";
+  sample.innerHTML = unit;
+  sample.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+  el.appendChild(sample);
+  const unitWidth = sample.getBoundingClientRect().width || 900;
+  sample.remove();
+  const viewWidth = viewport ? viewport.clientWidth : window.innerWidth;
+  const copies = Math.max(1, Math.ceil((viewWidth + 48) / unitWidth));
+  const track = unit.repeat(copies);
+  el.innerHTML = '<span class="ticker-track">' + track + '</span>' +
+                 '<span class="ticker-track" aria-hidden="true">' + track + '</span>';
 }
 
 function setDuration(el) {
@@ -97,9 +121,24 @@ export function initTestUpdateTicker(supabaseClient) {
       /* ---------- KHÁCH: chữ cố định, không đụng DB ---------- */
       if (!session || !session.user) {
         if (container) container.style.display = "";
-        setTickerContent(el, GUEST_TEXT, true);
-        setDuration(el);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setDuration(el); });
+        function setGuest() {
+          setTickerContent(el, GUEST_TEXT, true);
+          setDuration(el);
+        }
+        setGuest();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { if (seq === initSeq) setGuest(); });
+        }
+        let guestResizeTimer = null;
+        function onGuestResize() {
+          window.clearTimeout(guestResizeTimer);
+          guestResizeTimer = window.setTimeout(setGuest, 250);
+        }
+        window.addEventListener("resize", onGuestResize);
+        activeDispose = function () {
+          window.clearTimeout(guestResizeTimer);
+          window.removeEventListener("resize", onGuestResize);
+        };
         return;
       }
 
@@ -121,6 +160,7 @@ export function initTestUpdateTicker(supabaseClient) {
         if (html) {
           setTickerContent(el, html, false);
         } else {
+          lastTickerHtml = "";
           el.innerHTML = "";
         }
         if (container) container.style.display = html ? "" : "none";
@@ -155,7 +195,11 @@ export function initTestUpdateTicker(supabaseClient) {
 
       function onResize() {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(setDurationSafe, 250);
+        resizeTimer = window.setTimeout(function () {
+          if (disposed) return;
+          if (lastTickerHtml) setTickerContent(el, lastTickerHtml, lastTickerAsText);
+          setDurationSafe();
+        }, 250);
       }
 
       function onFocus() { refresh(); }
