@@ -70,6 +70,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0}dt{col
 body.reduced *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.view{grid-template-columns:1fr}.preview{height:42dvh;padding:12px}}
+.doc b{overflow-wrap:anywhere}
+.grid .info{width:100%}
+a.box{color:inherit;text-decoration:none}
 </style></head><body>
 <div class="wrap">
 <div class="bar">
@@ -162,8 +165,12 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     const m = clean.match(/\.([a-z0-9]+)$/i);
     return m ? m[1].toUpperCase() : '';
   }
+  // Ưu tiên cột icon, không có mới đoán theo đuôi url rồi tên file
+  function docExt(doc) {
+    return String(doc.icon || extOf(doc.url) || extOf(doc.name)).trim().toUpperCase();
+  }
   function fileStyle(doc) {
-    const ext = extOf(doc.url || doc.name);
+    const ext = docExt(doc);
     const map = {
       PDF:  { icon: 'fa-solid fa-file-pdf', bg: EXT.PDF },
       DOC:  { icon: 'fa-solid fa-file-word', bg: EXT.DOC },
@@ -176,7 +183,16 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
       JPG:  { icon: 'fa-solid fa-file-image', bg: EXT.JPG },
       JPEG: { icon: 'fa-solid fa-file-image', bg: EXT.JPEG },
       TXT:  { icon: 'fa-solid fa-file-lines', bg: EXT.TXT },
-      ZIP:  { icon: 'fa-solid fa-file-zipper', bg: EXT.ZIP }
+      ZIP:  { icon: 'fa-solid fa-file-zipper', bg: EXT.ZIP },
+      MP4: { icon: 'fa-solid fa-file-video', bg: '#7c3aed' },
+      WEBM: { icon: 'fa-solid fa-file-video', bg: '#7c3aed' },
+      MOV: { icon: 'fa-solid fa-file-video', bg: '#7c3aed' },
+      MP3: { icon: 'fa-solid fa-file-audio', bg: '#0891b2' },
+      WAV: { icon: 'fa-solid fa-file-audio', bg: '#0891b2' },
+      GIF: { icon: 'fa-solid fa-file-image', bg: '#d97706' },
+      WEBP: { icon: 'fa-solid fa-file-image', bg: '#d97706' },
+      SVG: { icon: 'fa-solid fa-file-image', bg: '#d97706' },
+      RAR: { icon: 'fa-solid fa-file-zipper', bg: '#475569' }
     };
     return map[ext] || { icon: 'fa-solid fa-file', bg: '#64748b' };
   }
@@ -186,7 +202,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
     m = u.match(/[?&]id=([^&]+)/i);
     if (m && /drive\.google\.com/.test(u)) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
-    return u;
+    return ''; // link thư mục / không lấy được ID -> không nhúng
   }
   function buildEmbedUrl(doc) {
     const type = getType(doc);
@@ -217,7 +233,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
   function getType(doc) { return String((doc && doc.type) || '').trim().toLowerCase(); }
   function canEmbed(doc) {
     const type = getType(doc);
-    if (type === 'drive') return /drive\.google\.com/.test(doc.url);
+    if (type === 'drive') return !!toDrivePreview(doc.url);
     if (type === 'storage') return isHttp(doc.url);
     if (type === 'direct') {
       if (!isHttp(doc.url)) return true; // relative/local files may still be previewable by browser
@@ -313,9 +329,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     listEl.innerHTML = items.map(d => {
       const st = fileStyle(d);
       const c = categoryColor(d.category) || '#0891b2';
-      const ext = extOf(d.url || d.name) || 'FILE';
-      const icon = (st.icon || 'fa-solid fa-file').replace('fa-solid fa-file-', '');
-      const iconClass = ICON[ext] || icon || 'file';
+      const ext = docExt(d) || 'FILE';
       const src = SOURCE_LABEL[String(d.type||'').trim().toLowerCase()] || 'Khác';
       return `<article class="doc" style="--c:${escapeAttr(c)};--t:${escapeAttr(st.bg || '#64748b')}" data-id="${escapeAttr(String(d.id ?? ''))}">
         <button class="main" data-open="${escapeAttr(String(d.id ?? ''))}">
