@@ -2448,7 +2448,7 @@ if (chatBtnEl) {
             if (d && d.title) music.customName = d.title;
           } catch (e) {}
           updateMusicUI();
-          notifyMusic('?ang ph?t t? link c?a b?n: "' + (music.customName || "Nhạc tuỳ chỉnh") + '"', "success");
+          notifyMusic('Đang phát từ link của bạn: "' + (music.customName || "Nhạc tuỳ chỉnh") + '"', "success");
           setTimeout(function () {
             if (music.isCustom && !music.customName) {
               try {
@@ -2485,7 +2485,7 @@ if (chatBtnEl) {
       music.audio.play().then(function () {
         music.playing = true;
         updateMusicUI();
-        notifyMusic('?ang ph?t t? link c?a b?n: "' + music.customName + '"', "success");
+        notifyMusic('Đang phát từ link của bạn: "' + music.customName + '"', "success");
       }).catch(function () {
         music.playing = false;
         updateMusicUI();
@@ -2802,7 +2802,7 @@ if (chatBtnEl) {
       .then(function (res) {
         const role = res && res.data ? res.data.role : null;
         if (window.currentLearnHubUser) window.currentLearnHubUser.role = role;
-        // M?c ??nh hi?n c? hai; trang ??ch ?? c? ch?n theo vai tr?.
+        // Mặc định hiện cả hai; trang đích đã có chặn theo vai trò.
         const adminBtn = document.getElementById("ccNavAdmin");
         if (adminBtn) adminBtn.style.display = "";
         const teachBtn = document.getElementById("ccNavTeacher");

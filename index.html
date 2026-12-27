@@ -761,17 +761,20 @@ let greeting = "";
 let quote = "";
 
 if (hour >= 5 && hour < 11) {
-greeting = '<i class="fa-solid fa-sun" style="color:#f59e0b"></i> Chào buổi sáng,';
-quote = "Chúc bạn một ngày học tập năng suất!";
+  greeting = '<i class="fa-solid fa-sun" style="color:#f59e0b"></i> Chào buổi sáng,';
+  quote = "Khởi động nhẹ một đề cho tỉnh ngủ nào!";
 } else if (hour >= 11 && hour < 14) {
-greeting = '<i class="fa-solid fa-cloud-sun" style="color:#0ea5e9"></i> Nghỉ trưa thôi,';
-quote = "Nạp năng lượng để chiến đấu tiếp nhé!";
+  greeting = '<i class="fa-solid fa-cloud-sun" style="color:#0ea5e9"></i> Chào buổi trưa,';
+  quote = "Ăn no, chợp mắt chút rồi chiến tiếp nhé!";
 } else if (hour >= 14 && hour < 18) {
-greeting = '<i class="fa-solid fa-mug-hot" style="color:#f97316"></i> Chào buổi chiều,';
-quote = "Sắp hết ngày rồi, cố gắng lên nào!";
+  greeting = '<i class="fa-solid fa-mug-hot" style="color:#f97316"></i> Chào buổi chiều,';
+  quote = "Thêm một chút nữa là xong mục tiêu hôm nay!";
+} else if (hour >= 18 && hour < 22) {
+  greeting = '<i class="fa-solid fa-moon" style="color:#6366f1"></i> Chào buổi tối,';
+  quote = "Giờ vàng ôn bài, tập trung nào!";
 } else {
-greeting = '<i class="fa-solid fa-moon" style="color:#6366f1"></i> Chào buổi tối,';
-quote = "Đừng thức quá khuya, giữ sức khỏe nhé!";
+  greeting = '<i class="fa-solid fa-bed" style="color:#8b5cf6"></i> Khuya rồi đó,';
+  quote = "Ngủ đủ mới nhớ lâu, nghỉ sớm nhé!";
 }
 
 const greetingEl = document.getElementById("greetingText");
@@ -1484,12 +1487,12 @@ const onSuccess = typeof options.onSuccess === "function" ? options.onSuccess : 
 const onError = typeof options.onError === "function" ? options.onError : null;
 const user = currentSupabaseUser;
 
-// c?p nh?t offline + l�u timer (atomic tr�n DB)
+// cập nhật offline + lưu timer (atomic trên DB)
 if(user){
   await finalizeOnlineSession(user.id);
 }
 
-// d?ng t?t c? intervals & guards
+// dừng tất cả intervals & guards
 stopAccessGuards();
 if(activeInterval){
   clearInterval(activeInterval);
@@ -1508,7 +1511,7 @@ if(typeof authSlideTimer !== "undefined" && authSlideTimer){
   authSlideTimer = null;
 }
 
-// t?t realtime listener
+// tắt realtime listener
 if(usersChannel){
   supabase.removeChannel(usersChannel);
   usersChannel = null;
@@ -1519,7 +1522,7 @@ if(refreshOnlineListTimer){
 }
 onlineUsersMap.clear();
 
-// logout th?t -> v? trang ch? ? tr?ng th�i kh�ch
+// logout thật -> về trang chủ ở trạng thái khách
 try {
   await supabase.auth.signOut();
   logAppError({ source: "index", category: "auth", level: "info", code: "LOGOUT_OK", message: "Đăng xuất thành công", email: (user && user.email) || "" });
