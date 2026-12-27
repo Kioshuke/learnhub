@@ -2841,10 +2841,17 @@ if (chatBtnEl) {
 
   function updateInstallVisibility() {
     const btn = document.getElementById("ccNavInstall");
+    const tiles = btn ? btn.closest(".cc-tiles") : null;
     if (!btn) return;
-    if (isStandaloneDisplay()) { btn.style.display = "none"; return; }
+    if (isStandaloneDisplay()) {
+      btn.style.display = "none";
+      if (tiles) tiles.classList.toggle("install-hidden", true);
+      return;
+    }
     const canPrompt = !!window.__lhInstallPrompt;
-    btn.style.display = (canPrompt || isIosSafari()) ? "" : "none";
+    const show = !!(canPrompt || isIosSafari());
+    btn.style.display = show ? "" : "none";
+    if (tiles) tiles.classList.toggle("install-hidden", !show);
   }
 
   function doInstallApp() {
@@ -2877,9 +2884,8 @@ if (chatBtnEl) {
     });
     window.addEventListener("appinstalled", function () {
       window.__lhInstallPrompt = null;
-      const b = document.getElementById("ccNavInstall");
-      if (b) b.style.display = "none";
-      try { lhToast("LearnHub đã được cài lên thiết bị 🎉", { type: "success" }); } catch (e) {}
+      updateInstallVisibility();
+      try { lhToast("LearnHub đã được cài lên thiết bị.", { type: "success" }); } catch (e) {}
     });
     updateInstallVisibility();
   }
