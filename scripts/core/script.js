@@ -1,3 +1,11 @@
+// Tránh trình duyệt tự khôi phục vị trí cuộn khi reload (gây nhích xuống).
+try {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('load', function () {
+    if (!location.hash) window.scrollTo(0, 0);
+  }, { once: true });
+} catch (e) {}
+
 // --- Performance optimized script.js ---
 // (mọi logic realtime dùng window.supabaseClient)
 

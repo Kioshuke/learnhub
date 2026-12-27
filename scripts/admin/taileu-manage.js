@@ -375,8 +375,16 @@ export function mountTaiLieuManage(root, opts = {}) {
     sizeStatus.textContent = text || "";
     sizeStatus.className = "tml-size-status" + (cls ? " " + cls : "");
   }
+    function normType(docOrType, url) {
+    const raw = (typeof docOrType === 'object' && docOrType) ? docOrType.type : docOrType;
+    const t = String(raw || '').trim().toLowerCase();
+    if (t === 'drive' || t === 'direct' || t === 'storage') return t;
+    const u = (typeof docOrType === 'object' && docOrType) ? (docOrType.url || url) : url;
+    return detectType(u);
+  }
   function typeLabel(k) {
-    return SOURCE_LABEL[k] || "Khác";
+    const t = String(k || '').trim().toLowerCase();
+    return SOURCE_LABEL[t] || (t ? t : 'Liên kết');
   }
 
   function reflectUrl(value) {
@@ -597,7 +605,7 @@ export function mountTaiLieuManage(root, opts = {}) {
           (doc.description ? '<div class="tml-row-desc">' + esc(doc.description) + '</div>' : '') +
           '<div class="tml-row-chips">' +
             catChip(doc.category) +
-            '<span class="tml-chip tml-chip-type">' + typeLabel(doc.type) + '</span>' +
+            '<span class="tml-chip tml-chip-type">' + typeLabel(normType(doc)) + '</span>' +
             '<span class="tml-chip tml-chip-meta">' + esc(doc.size || "—") + '</span>' +
             '<span class="tml-chip tml-chip-meta">' + formatDate(doc.date) + '</span>' +
             '<span class="tml-chip tml-chip-meta">Bởi: ' + esc(doc.author || "—") + '</span>' +
