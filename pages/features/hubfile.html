@@ -78,6 +78,7 @@ body.reduced *{animation:none!important;transition:none!important}
 </div>
 <dialog id="dlg" aria-labelledby="dname"></dialog><div id="toast" role="status"></div>
 <script src="../../scripts/core/guest-login.js"></script>
+<script src="../../scripts/features/subjects-data.js"></script>
 
 <script type="module">
 import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
@@ -184,21 +185,24 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     return u;
   }
   function buildEmbedUrl(doc) {
-    if (doc.type === 'drive') return toDrivePreview(doc.url);
-    if (doc.type === 'direct') {
+    const type = normType(doc);
+    if (type === 'drive') return toDrivePreview(doc.url);
+    if (type === 'direct') {
       const ext = extOf(doc.url);
       if (ext === 'PDF') return doc.url;
       if (['DOC','DOCX','PPT','PPTX','XLS','XLSX'].includes(ext)) {
-        return 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(doc.url);
+        if (isHttp(doc.url)) return 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(doc.url);
+        return doc.url;
       }
       return doc.url;
     }
-    if (doc.type === 'storage') return doc.url;
+    if (type === 'storage') return doc.url;
     return '';
   }
   function buildDownloadUrl(doc) {
-    if (doc.type === 'storage') return doc.url;
-    if (doc.type !== 'drive') return doc.url;
+    const type = normType(doc);
+    if (type === 'storage') return doc.url;
+    if (type !== 'drive') return doc.url;
     let m = String(doc.url || '').match(/\/file\/d\/([^/]+)/);
     if (m) return 'https://drive.google.com/uc?export=download&id=' + m[1];
     m = String(doc.url || '').match(/[?&]id=([^&]+)/);
@@ -206,11 +210,28 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     return doc.url;
   }
   function isHttp(u) { return /^https?:\/\//i.test(u); }
+  function detectType(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/drive\.google\.com/i.test(u)) return 'drive';
+    if (/^\/\//.test(u)) return 'storage';
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) {
+      try { if (new URL(u).origin === location.origin) return 'direct'; } catch (e) {}
+      return 'storage';
+    }
+    return 'direct';
+  }
+  function normType(doc) {
+    const t = String((doc && doc.type) || '').trim().toLowerCase();
+    if (t === 'drive' || t === 'direct' || t === 'storage') return t;
+    return detectType(doc && doc.url);
+  }
   function canEmbed(doc) {
-    if (doc.type === 'drive') return /drive\.google\.com/.test(doc.url);
-    if (doc.type === 'storage') return isHttp(doc.url);
-    if (doc.type === 'direct') {
-      if (!isHttp(doc.url)) return false;
+    const type = normType(doc);
+    if (type === 'drive') return /drive\.google\.com/.test(doc.url);
+    if (type === 'storage') return isHttp(doc.url);
+    if (type === 'direct') {
+      if (!isHttp(doc.url)) return true; // relative/local files may still be previewable by browser
       const ext = extOf(doc.url);
       return ['PDF','DOC','DOCX','PPT','PPTX','XLS','XLSX','PNG','JPG','JPEG','TXT'].includes(ext);
     }
@@ -231,7 +252,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
       catColor: catColor || '',
       iconClass: st.icon,
       iconBg: st.bg,
-      sourceLabel: SOURCE_LABEL[doc.type] || 'Khác',
+      sourceLabel: SOURCE_LABEL[normType(doc)] || (normType(doc) === 'storage' ? 'Kho lưu trữ' : (normType(doc) === 'direct' ? 'File trực tiếp' : (normType(doc) === 'drive' ? 'Google Drive' : 'Liên kết'))),
       size: doc.size || '',
       date: doc.date || '',
       author: doc.author || '',
@@ -306,7 +327,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
       const ext = extOf(d.url || d.name) || 'FILE';
       const icon = (st.icon || 'fa-solid fa-file').replace('fa-solid fa-file-', '');
       const iconClass = ICON[ext] || icon || 'file';
-      const src = SOURCE_LABEL[d.type] || 'Khác';
+      const src = SOURCE_LABEL[normType(d)] || 'Liên kết';
       return `<article class="doc" style="--c:${escapeAttr(c)};--t:${escapeAttr(st.bg || '#64748b')}" data-id="${escapeAttr(String(d.id ?? ''))}">
         <button class="main" data-open="${escapeAttr(String(d.id ?? ''))}">
           <span class="ico" title="${escapeAttr(ext)}"><i class="${escapeAttr(st.icon)}" aria-hidden="true"></i></span>
@@ -348,7 +369,7 @@ import { supabase, logAppError } from "../../scripts/core/supabase-config.js";
     const embed = buildEmbedUrl(doc);
     const embeddable = !!(canEmbed(doc) && embed);
     const desc = doc.description || 'Chưa có mô tả.';
-    const src = SOURCE_LABEL[doc.type] || 'Khác';
+    const src = SOURCE_LABEL[normType(doc)] || 'Liên kết';
     const dl = buildDownloadUrl(doc);
     const openUrl = doc.url || '#';
 
