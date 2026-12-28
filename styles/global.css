@@ -5297,3 +5297,40 @@ body.dark-mode .nav-item.nav-flagged {
   color: #facc15 !important;
   border-color: rgba(234,179,8,.55) !important;
 }
+
+/* ============================================================================
+   CUSTOM SCROLLBAR RIÊNG CHO CONTROL CENTER (#userPopup .cc-scroll)
+   Chỉ đụng bên trong Control Center; web chính & các vùng đang ẩn giữ nguyên.
+   Ăn màu sáng/tối theo biến --cc-* có sẵn, mảnh + bo tròn.
+   ============================================================================ */
+#userPopup {
+  --cc-sb-track: transparent;
+  --cc-sb-thumb: rgba(148, 163, 184, 0.38);
+  --cc-sb-thumb-hover: var(--cc-accent);
+}
+body.dark-mode #userPopup {
+  --cc-sb-thumb: rgba(148, 163, 184, 0.32);
+  --cc-sb-thumb-hover: #60a5fa;
+}
+
+/* Firefox */
+#userPopup .cc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cc-sb-thumb) var(--cc-sb-track);
+}
+
+/* Chrome / Edge / Safari */
+#userPopup .cc-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+#userPopup .cc-scroll::-webkit-scrollbar-track {
+  background: var(--cc-sb-track);
+}
+#userPopup .cc-scroll::-webkit-scrollbar-thumb {
+  background: var(--cc-sb-thumb);
+  border-radius: 999px;
+}
+#userPopup .cc-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--cc-sb-thumb-hover);
+}

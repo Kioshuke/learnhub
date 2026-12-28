@@ -1758,8 +1758,11 @@ if(toggle){
             localStorage.setItem("darkMode", "off");
         }
         
-        // Gửi tín hiệu ngay lập tức sang iframe
-        sendDarkModeToIframe(isDark);
+        // Giãn đồng bộ iframe sang nhịp vẽ sau để không cộng thêm 8 lần tính toán CSS
+        // vào đúng frame đổi theme (đặc biệt khi bật Giảm chuyển động trên mobile).
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { sendDarkModeToIframe(isDark); });
+        });
     });
 }
 // Gán sự kiện click cho tất cả các nút trong Menu

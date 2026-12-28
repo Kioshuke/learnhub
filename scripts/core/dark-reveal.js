@@ -43,7 +43,14 @@
     "  .u219-reveal{transition:none}",
     "  .u219-reveal.is-clearing{transition:none}",
     "  ::view-transition-old(root),::view-transition-new(root){animation:none!important}",
-    "}"
+    "}",
+    /* Khi bật Giảm chuyển động: tắt transition đồng loạt đúng nhịp đổi theme
+       để điện thoại yếu chỉ vẽ 1 lần thay vì ép hàng trăm element transition 0.15s cùng lúc. */
+    "body.lh-theme-switch *,",
+    "body.lh-theme-switch *::before,",
+    "body.lh-theme-switch *::after{transition:none!important}",
+    "body.lh-theme-switch .header,",
+    "body.lh-theme-switch .ticker-text{animation-play-state:paused!important}"
   ].join("");
   document.head.appendChild(style);
 
@@ -52,14 +59,39 @@
   }
 
   function reducedMotion() {
-    return (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
-      document.body.classList.contains("cc-reduced");
+    var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    return !!(mq && mq.matches) || document.body.classList.contains("cc-reduced");
   }
 
   /* Gọi đúng handler cũ trong script.js để giữ localStorage, iframe sync và toast. */
   function applyTarget(toDark) {
     toggle.checked = toDark;
     toggle.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  /* Đổi theme tức thì nhưng chặn transition/animation nền trong đúng 1 nhịp vẽ,
+     tránh cú khựng (style recalc + paint đồng loạt) trên điện thoại khi bật
+     "Giảm chuyển động". */
+  function instantSwitch(toDark) {
+    if (busy) return;
+    busy = true;
+    document.body.classList.add("lh-theme-switch");
+
+    var release = function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.body.classList.remove("lh-theme-switch");
+          busy = false;
+        });
+      });
+    };
+
+    setTimeout(function () { applyTarget(toDark); release(); }, 0);
+    /* Phòng trường hợp tab bị ẩn / rAF không chạy thì class không bị kẹt */
+    setTimeout(function () {
+      document.body.classList.remove("lh-theme-switch");
+      busy = false;
+    }, 500);
   }
 
   function revealRadius(x, y) {
@@ -134,7 +166,7 @@
     if (reducedMotion()) {
       /* preventDefault() khiến trình duyệt hoàn tác checked của checkbox sau khi
          click chạy xong -> phải gán lại sau sự kiện, nếu không switch không gạt qua. */
-      setTimeout(function () { applyTarget(toDark); }, 0);
+      instantSwitch(toDark);
       return;
     }
 
