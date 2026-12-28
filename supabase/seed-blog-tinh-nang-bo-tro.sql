@@ -89,41 +89,41 @@ select
 <p>Giáo viên và Admin quản lý thư viện trong trang giáo viên: thêm, sửa, xoá tài liệu; hệ thống tự nhận diện loại file để chọn icon và hiển thị dung lượng phù hợp.</p>
 
 <h2>4. Hồ sơ học viên — biết mình đang ở đâu</h2>
-<p>Trang Hồ sơ không chỉ để đổi ảnh đại diện. Đây là nơi tổng hợp toàn bộ hoạt động học tập của bạn trong tuần và là điểm bắt đầu để tham gia lớp học.</p>
+<p>Trang Hồ sơ không chỉ để đổi ảnh đại diện. Đây là nơi tổng hợp hoạt động học tập tích lũy của bạn và là điểm bắt đầu để tham gia lớp học.</p>
 
 <h3>Thông tin cá nhân</h3>
 <ul>
   <li>Ảnh đại diện, tên hiển thị, châm ngôn học tập và vai trò (Học sinh, Giáo viên, Admin).</li>
   <li>Email, số điện thoại, ngày sinh, giới tính, trường học.</li>
-  <li><strong>Trạng thái hoạt động</strong> và tổng thời gian online trong tuần.</li>
+  <li><strong>Trạng thái hoạt động</strong> và tổng thời gian online trong tháng.</li>
   <li><strong>Các lớp đang tham gia</strong> — nhập <strong>mã mời</strong> do giáo viên cấp để vào lớp ngay.</li>
 </ul>
 
-<h3>Thống kê hiệu suất tuần</h3>
-<p>Bốn chỉ số được cập nhật theo tuần, giúp bạn thấy tiến bộ mà không cần tự ghi chép:</p>
+<h3>Thống kê hiệu suất cá nhân</h3>
+<p>Bốn chỉ số được tính tích lũy toàn thời gian, giúp bạn thấy tiến bộ mà không cần tự ghi chép:</p>
 <ul>
   <li><strong>Bài đã làm</strong> — số bài kiểm tra đã hoàn thành.</li>
-  <li><strong>Tổng điểm</strong> — tổng điểm tích lũy trong tuần.</li>
+  <li><strong>Tổng điểm</strong> — tổng điểm tích lũy từ các bài đã làm.</li>
   <li><strong>Điểm trung bình</strong> — mức ổn định của kết quả học tập.</li>
-  <li><strong>Điểm cao nhất</strong> — kỷ lục cá nhân trong tuần.</li>
+  <li><strong>Điểm cao nhất</strong> — kỷ lục cá nhân của bạn.</li>
 </ul>
 
 <h3>Kết nối và thiết lập tài khoản</h3>
 <ul>
   <li><strong>Danh sách người dùng</strong> — xem hồ sơ của các thành viên khác, ưu tiên người đang online.</li>
-  <li><strong>Bảng xếp hạng tuần</strong> thu nhỏ ngay trong trang, bấm mở rộng để xem đầy đủ.</li>
+  <li><strong>Bảng xếp hạng</strong> thu nhỏ ngay trong trang (điểm tích lũy &amp; online theo tháng), bấm mở rộng để xem đầy đủ.</li>
   <li><strong>Thiết lập tài khoản</strong>: đổi ảnh đại diện bằng URL, cập nhật châm ngôn, số điện thoại, trường học và đổi mật khẩu.</li>
   <li><strong>Xoá tài khoản</strong> — thao tác không thể hoàn tác; dữ liệu được xử lý xoá vĩnh viễn trong vòng 7 ngày.</li>
 </ul>
 <p>Hồ sơ hiển thị trong danh sách nội bộ của nền tảng, nên bạn chỉ nên điền những thông tin mình sẵn sàng chia sẻ với các thành viên khác.</p>
 
-<h2>5. Bảng xếp hạng — thi đua theo tuần</h2>
+<h2>5. Bảng xếp hạng — điểm tích lũy &amp; online theo tháng</h2>
 <p>Bảng xếp hạng có hai chế độ xem:</p>
 <ul>
-  <li><strong>Điểm số</strong> — xếp theo điểm, số bài thi và số video đã xem trong tuần; vinh danh Top 3 trên bục và hiển thị đầy đủ phần còn lại.</li>
-  <li><strong>Online</strong> — xếp theo thời gian học tập trực tuyến trong tuần, dành cho những bạn duy trì thói quen đều đặn.</li>
+  <li><strong>Điểm số</strong> — xếp theo điểm trung bình các bài đã làm (tích lũy toàn thời gian, không reset); nếu bằng điểm thì xét số bài làm. Vinh danh Top 3 trên bục và hiển thị đầy đủ phần còn lại.</li>
+  <li><strong>Online</strong> — xếp theo thời gian học tập trực tuyến trong tháng, tự làm mới vào đầu mỗi tháng (giờ Việt Nam).</li>
 </ul>
-<p>Bảng được làm mới theo tuần, nên ai cũng có cơ hội bắt đầu lại từ đầu. Vị trí của bạn được làm nổi bật để dễ tìm trong danh sách dài.</p>
+<p>Vị trí của bạn được làm nổi bật để dễ tìm trong danh sách dài.</p>
 
 <h2>6. Trung tâm trợ giúp và Góp ý</h2>
 <p>Khi có thắc mắc về cách dùng nền tảng, hãy mở <strong>Trung tâm trợ giúp</strong> — các câu hỏi thường gặp được chia theo nhóm và trình bày dạng mở/đóng để tra nhanh.</p>
@@ -141,7 +141,7 @@ select
   <li><strong>Vướng bài tập</strong> → mở Hubie, gửi ảnh đề và hỏi đúng chỗ chưa hiểu.</li>
   <li><strong>Cần tài liệu luyện thêm</strong> → vào Thư viện Tài liệu, tìm theo tên hoặc danh mục rồi xem trước.</li>
   <li><strong>Muốn nghe cách giải khác</strong> → đăng câu hỏi lên Forum, đính kèm đề bài và phần đã làm.</li>
-  <li><strong>Theo dõi kết quả</strong> → mở Hồ sơ xem thống kê tuần, rồi so vị trí của mình trên Bảng xếp hạng.</li>
+  <li><strong>Theo dõi kết quả</strong> → mở Hồ sơ xem thống kê tích lũy, rồi so vị trí của mình trên Bảng xếp hạng.</li>
   <li><strong>Có gì chưa ổn</strong> → tra Trung tâm trợ giúp trước, sau đó gửi Góp ý nếu vẫn cần hỗ trợ.</li>
 </ol>
 
@@ -154,7 +154,7 @@ select
 </ul>
 
 <h2>Khám phá ngay</h2>
-<p>Từ trang chủ LearnHub, bạn có thể mở nhanh Hubie ở góc màn hình, vào <a href="https://learnhubpf.pages.dev/?open=forum">Forum</a>, xem <a href="https://learnhubpf.pages.dev/?open=tai-lieu">Thư viện Tài liệu</a> hoặc mở <a href="https://learnhubpf.pages.dev/profile.html">Hồ sơ học viên</a>. Mỗi tính năng đều miễn phí và dùng chung một tài khoản.</p>
+<p>Từ trang chủ LearnHub, bạn có thể mở nhanh Hubie ở góc màn hình, vào <a href="https://learnhubpf.pages.dev/?open=forum">Forum</a>, xem <a href="https://learnhubpf.pages.dev/?open=tai-lieu">Thư viện Tài liệu</a> hoặc mở <a href="https://learnhubpf.pages.dev/pages/user/profile.html">Hồ sơ học viên</a>. Mỗi tính năng đều miễn phí và dùng chung một tài khoản.</p>
 
 <blockquote>Một nền tảng học tốt không chỉ có bài giảng và bài kiểm tra, mà còn có người để hỏi, tài liệu để tra và một nơi để nhìn lại mình đã tiến bộ đến đâu. LearnHub gom những điều đó lại để bạn chỉ cần tập trung vào việc học.</blockquote>
 

@@ -2835,7 +2835,7 @@ if (chatBtnEl) {
 
   function initVersion() {
     const el = document.getElementById("ccVersionText");
-    if (el) el.textContent = "© 2026 LearnHub Platform · Control Center v3.1";
+    if (el) el.textContent = "© 2026 LearnHub Platform · Control Center v3.2";
   }
 
   function isStandaloneDisplay() {

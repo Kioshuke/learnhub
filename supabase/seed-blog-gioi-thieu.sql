@@ -19,22 +19,22 @@ select
 
 <h2>Các tính năng chính</h2>
 <ul>
-  <li><strong>Phòng học</strong> — không gian học tập theo lớp, nơi thầy cô và học sinh tương tác, quản lý nội dung và hoạt động học tập.</li>
-  <li><strong>Tài liệu</strong> — thư viện tài liệu phong phú, giúp tra cứu và tải về nhanh chóng theo môn học, chủ đề.</li>
-  <li><strong>FlashCard</strong> — bộ thẻ ghi nhớ thông minh, hỗ trợ ôn tập từ vựng, công thức và kiến thức cần nhớ.</li>
-  <li><strong>Forum</strong> — diễn đàn để đặt câu hỏi, chia sẻ kinh nghiệm và trao đổi bài học cùng cộng đồng.</li>
-  <li><strong>Blog</strong> — nơi cập nhật tin tức, hướng dẫn học tập và các bài viết hữu ích.</li>
-  <li><strong>Lịch học</strong> và <strong>Leaderboard</strong> — theo dõi thời khóa biểu và thi đua học tập giữa các thành viên.</li>
+  <li><strong>LearnHub Test &amp; Phòng học</strong> — làm bài kiểm tra bấm giờ, chấm điểm tự động, ôn tập theo 8 nhóm môn kèm video bài giảng.</li>
+  <li><strong>Thư viện Tài liệu</strong> — tra cứu nhanh tài liệu, đề kiểm tra và bài giảng từ nhiều nguồn.</li>
+  <li><strong>Smart Flashcard</strong> — học từ vựng với 6 chế độ: lật thẻ, ghép đôi, quiz nhanh (Blast), điền từ, phòng thủ và giải ô chữ.</li>
+  <li><strong>LearnHub Forum &amp; Blog</strong> — hỏi đáp, thảo luận bài tập và cập nhật bài viết hướng dẫn học tập.</li>
+  <li><strong>Trợ lý ảo Hubie AI</strong> — giải đáp thắc mắc 24/7, kèm tab tra từ điển Anh - Việt.</li>
+  <li><strong>Lịch học &amp; Thi, Bảng xếp hạng, Hồ sơ học viên, Tạo mã QR</strong> — theo dõi lịch, thi đua điểm số/thời gian online, xem thống kê cá nhân và tạo mã QR cho link hoặc văn bản.</li>
 </ul>
 
 <h2>Dành cho ai?</h2>
-<p>LearnHub phù hợp cho học sinh phổ thông, sinh viên và cả thầy cô giáo. Bạn có thể tạo tài khoản để dùng đầy đủ tính năng, hoặc ghé thăm với tư cách khách để đọc tài liệu và các bài viết công khai.</p>
+<p>LearnHub phù hợp cho học sinh phổ thông, sinh viên và cả thầy cô giáo. Bạn có thể ghé thăm trang chủ và đọc Blog với tư cách khách; để dùng các tính năng học tập, cần đăng nhập bằng tài khoản được Admin cấp quyền.</p>
 
 <h2>Bắt đầu như thế nào?</h2>
 <ol>
-  <li><strong>Đăng ký tài khoản</strong> để lưu tiến trình và tham gia các lớp học.</li>
-  <li><strong>Khám phá Tài liệu và FlashCard</strong> để bổ sung kiến thức cho môn học của bạn.</li>
-  <li><strong>Tham gia Forum</strong> khi cần hỏi đáp, và theo dõi <strong>Blog</strong> để cập nhật điều mới.</li>
+  <li><strong>Đăng nhập vào hệ thống</strong> để lưu tiến trình và dùng đầy đủ tính năng.</li>
+  <li><strong>Khám phá Thư viện Tài liệu và Smart Flashcard</strong> để bổ sung kiến thức cho môn học của bạn.</li>
+  <li><strong>Tham gia Forum</strong> khi cần hỏi đáp, trò chuyện với <strong>Hubie AI</strong> và theo dõi <strong>Blog</strong> để cập nhật điều mới.</li>
 </ol>
 
 <blockquote>Học tập hiệu quả bắt đầu từ việc có đúng công cụ và đúng cộng đồng. LearnHub mong được đồng hành cùng bạn trên chặng đường đó.</blockquote>

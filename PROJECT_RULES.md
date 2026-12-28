@@ -1,11 +1,11 @@
 # LEARNHUB PLATFORM - AI CODING RULES
 
 ## 1. PROJECT ARCHITECTURE & TECH STACK
-- **Architecture**: Jamstack SPA (Vanilla JS + Cloudflare Workers + Supabase Backend). NO Node.js/Build tools/NPM/Frameworks (No React, Vue, Tailwind).
-- **Frontend**: Plain HTML5, CSS3, ES6+ Modular JS. FontAwesome v6.
+- **Architecture**: Jamstack SPA (Vanilla JS + Cloudflare Pages/Workers + Supabase Backend). Không dùng framework frontend (No React, Vue); Node.js/npm chỉ dùng để build Tailwind CSS ra file tĩnh (`npm run build`), không dùng Tailwind CDN lúc chạy.
+- **Frontend**: Plain HTML5, CSS3, ES6+ Modular JS. FontAwesome v6, Tailwind CSS build sẵn trong `styles/`.
 - **Backend/DB**: Supabase (PostgreSQL + RLS + PL/pgSQL RPCs). Authentication via Google OAuth/Email.
 - **Worker**: Cloudflare Worker proxy (`/worker/worker.js`) for OpenRouter/Gemini APIs.
-- **Subject Colors**: Centralized in `scripts/features/subjects-data.js` (7 rainbow colors + default).
+- **Subject Colors**: Centralized in `scripts/features/subjects-data.js` (8 môn: 7 sắc cầu vồng + màu riêng cho "Khác").
 
 ## 2. STRICT CODING CONSTRAINTS
 - **No Heavy Libraries**: Do NOT import npm packages via CDN unless explicitly asked.

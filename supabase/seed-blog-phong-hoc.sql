@@ -86,7 +86,7 @@ select
   <li>Sau khi nộp, popup kết quả hiển thị điểm số, số câu đúng và thống kê bài làm.</li>
   <li><strong>Xem đáp án</strong> phụ thuộc vào cấu hình của từng đề: luôn cho xem, chỉ cho xem khi đạt điểm tối đa, hoặc chặn hoàn toàn.</li>
   <li>Bạn có thể <strong>làm lại</strong> đề để cải thiện điểm; kết quả mới sẽ được ghi nhận.</li>
-  <li>Điểm và số bài đã làm được gửi về LearnHub, hiển thị trên <strong>Bảng xếp hạng tuần</strong> cùng số video đã xem.</li>
+  <li>Điểm và số bài đã làm được gửi về LearnHub, hiển thị trên <strong>Bảng xếp hạng điểm (điểm trung bình tích lũy)</strong> cùng <strong>Bảng xếp hạng thời gian online theo tháng</strong>.</li>
 </ul>
 
 <h2>Một buổi học 45 phút mẫu</h2>
