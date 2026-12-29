@@ -26,8 +26,8 @@
 - First show the **Bug Analysis Table**.
 - Then provide code snippets ONLY for edited functions/lines, explicitly tagged with exact relative file paths (e.g. `<!-- scripts/admin/blog-manage.js -->`).
 
-## 5. QUY T?C V?N B?N / TI?NG VI?T (B?T BU?C)
-- **C?M ghi n?i dung ti?ng Vi?t b?ng l?nh/command** (PowerShell/cmd/python one-liner) ?? s?a file. Khi s?a text ti?ng Vi?t ph?i d?ng c?ng c? edit/write tr?c ti?p ?? tr?nh l?i m? h?a/mojibake (ki?u `T???m ...`).
-- M?i file ngu?n ph?i l?u **UTF-8** (kh?ng BOM, tr? file ?? c? BOM s?n th? gi? nguy?n). Kh?ng d?ng `Set-Content`/`Out-File` m?c ??nh c?a PowerShell cho text c? d?u.
-- Tr??c khi s?a h?ng lo?t, ki?m tra encoding; sau khi s?a ph?i r? l?i kh?ng c?n k? t? l?i (`?`, chu?i mojibake `?`, `?`, `?`, `??` sai ng? c?nh).
-- Khi th?m text m?i v?o UI/comment, d?ng ti?ng Vi?t c? d?u chu?n, r? ngh?a.
+## 5. QUY TẮC VĂN BẢN / TIẾNG VIỆT (BẮT BUỘC)
+- **CẤM ghi nội dung tiếng Việt bằng lệnh/command** (PowerShell/cmd/python one-liner, heredoc, echo) để sửa file. Khi sửa text tiếng Việt phải dùng công cụ `edit`/`write` trực tiếp để tránh lỗi mã hóa/mojibake (kiểu `T???m ...`, `H? S? H?c Vi?n`).
+- Mọi file nguồn phải lưu **UTF-8** (không BOM, trừ file đã có BOM sẵn thì giữ nguyên). Không dùng `Set-Content`/`Out-File` mặc định của PowerShell cho text có dấu.
+- Trước khi sửa hàng loạt, kiểm tra encoding; sau khi sửa phải rà lại không còn ký tự lỗi (`�`, `?` thay chữ có dấu, hoặc chuỗi mojibake `Ã/Ä/Æ/á»` sai ngữ cảnh).
+- Khi thêm text mới vào UI/comment, dùng tiếng Việt có dấu chuẩn, rõ nghĩa.

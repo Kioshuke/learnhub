@@ -716,7 +716,7 @@ function showFrameLoader(text, frameId) {
     window.showLoader(type, text || undefined);
   }
   if (_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
-  // Failsafe d?i ch? cho tr??ng h?p treo b?t th??ng (kh?ng t? t?t s?m khi ?ang t?i th?t).
+  // Failsafe ??i ch? cho tr??ng h?p treo b?t th??ng (kh?ng t? t?t s?m khi ?ang t?i th?t).
   _frameLoaderSafety = setTimeout(hideFrameLoader, 30000);
 }
 
@@ -963,7 +963,7 @@ function showDeepLinkOverlay(on) {
       window.showLoader('test', 'Đang mở bài test...');
     }
     if (_frameLoaderSafety) clearTimeout(_frameLoaderSafety);
-    // Failsafe d?i ch?ng k?t loader n?u kh?ng nh?n ???c t?n hi?u ho?n t?t.
+    // Failsafe ??i ch?ng k?t loader n?u kh?ng nh?n ???c t?n hi?u ho?n t?t.
     _frameLoaderSafety = setTimeout(function () { showDeepLinkOverlay(false); }, 30000);
   } else {
     if (_frameLoaderSafety) { clearTimeout(_frameLoaderSafety); _frameLoaderSafety = null; }

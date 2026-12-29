@@ -380,7 +380,7 @@ document.getElementById("sendBroadcastBtn").addEventListener("click", async () =
       title: title||"Thông báo",
       message,
       type: tp?tp.value:"info",
-      duration_ms: Number(dp?dp.value:3000),
+      duration_ms: Number(dp ? dp.value : 3000),
       target_mode: tm,
       target_email: tm==="single"?te:"",
       active: true,
