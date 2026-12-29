@@ -259,7 +259,9 @@ window.scrollToQuestion = (index) => {
   const offset = (stickyActions?.getBoundingClientRect().height || 0) + 14;
   const top = card.getBoundingClientRect().top + window.scrollY - offset;
   window.scrollTo({ top, behavior: "smooth" });
-  if (window.innerWidth <= 1024) window.toggleSidebar();
+  const sidebar = document.getElementById("sidebarNav");
+  const isMobileTocOpen = window.innerWidth <= 1024 && sidebar && sidebar.classList.contains("is-open");
+  if (isMobileTocOpen) window.toggleSidebar();
 };
 window.toggleSidebar = () => {
   const sidebar = document.getElementById("sidebarNav");

@@ -549,9 +549,9 @@
         }
         @media (max-width: 1024px) {
           body.review-split-page.toc-open { overflow: hidden; }
-          body.review-split-page .sidebar {
+          body.review-split-page.toc-open .sidebar {
             overflow: hidden;
-            display: flex;
+            display: flex !important;
             flex-direction: column;
             max-height: min(66dvh, 560px);
           }
@@ -1843,7 +1843,9 @@ function reviewMode() {
     function scrollToQuestion(i) {
         const el = document.getElementById(`card-${i}`);
         window.scrollTo({ top: el.offsetTop - 100, behavior: 'smooth' });
-        if(window.innerWidth <= 1024) toggleSidebar();
+        const sidebar = document.getElementById('sidebarNav');
+        const isMobileTocOpen = window.innerWidth <= 1024 && sidebar && sidebar.style.display === 'block';
+        if (isMobileTocOpen) toggleSidebar();
     }
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }

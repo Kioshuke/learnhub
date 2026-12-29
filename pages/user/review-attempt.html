@@ -90,9 +90,9 @@
       }
       @media (max-width: 1024px) {
         body.review-split-page.toc-open { overflow: hidden; }
-        body.review-split-page #review-root .sidebar {
+        body.review-split-page.toc-open #review-root .sidebar {
           overflow: hidden;
-          display: flex;
+          display: flex !important;
           flex-direction: column;
           max-height: min(66dvh, 560px);
         }
@@ -179,7 +179,9 @@
       window.scrollTo({ top: Math.max(0, cardTop - clearance), behavior: 'smooth' });
     }
 
-    if (window.innerWidth <= 1024) toggleSidebar();
+    const sidebar = document.getElementById("sidebarNav");
+    const isMobileTocOpen = window.innerWidth <= 1024 && sidebar && sidebar.style.display === "block";
+    if (isMobileTocOpen) toggleSidebar();
   }
   function toggleSidebar() {
     const sidebar = document.getElementById("sidebarNav");
