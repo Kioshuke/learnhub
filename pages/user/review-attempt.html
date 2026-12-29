@@ -53,7 +53,20 @@
       .review-content { display: flex; flex-direction: column; gap: 25px; }
       .review-state { padding: 24px; border-radius: 14px; background: var(--card); color: var(--text-sub); text-align: center; font-weight: 700; }
       .at-notice { padding: 12px 14px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .85rem; font-weight: 600; }
-      @media (max-width: 1024px) { body { padding: 10px 5px; } .review-page-container { padding: 0; } .sidebar { position: fixed; top: 50%; } }
+      @media (max-width: 1024px) {
+        html, body { width:100%; max-width:100%; }
+        body { box-sizing:border-box; padding:8px 5px; }
+        .review-page-container, #review-root, .review-content, .main-layout, .quiz-section, .review-question-column, #quiz-container {
+          box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+        }
+        .review-page-container { padding:0; }
+        .review-question-column, #quiz-container { overflow-wrap:anywhere; }
+        #quiz-container img, #quiz-container video, #quiz-container iframe { max-width:100%; }
+        #quiz-container table { max-width:100%; table-layout:fixed; }
+        #quiz-container th, #quiz-container td { overflow-wrap:anywhere; }
+        #quiz-container .q-table-wrap { max-width:100%; overflow-x:auto; }
+        .sidebar { position:fixed; top:50%; }
+      }
 
       /* Giữ layout; chỉ điều chỉnh vùng cuộn của mục lục. */
       @media (min-width: 1025px) {
