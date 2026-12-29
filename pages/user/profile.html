@@ -80,11 +80,14 @@
         /* ===== HEADER (đồng bộ vibe web chính) ===== */
         .lh-header {
             position: relative;
-            min-height: 58px;
-            background: linear-gradient(110deg, #1746a2 0%, #2563eb 58%, #4f46e5 100%);
+            min-height: 60px;
+            background: #2563eb;
             border-radius: 0 0 14px 14px;
             box-shadow: 0 5px 16px rgba(2,12,27,0.13);
         }
+        .lh-header-inner { position:relative; min-height:60px; padding-top:0; padding-bottom:0; }
+        .lh-header-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; max-width:calc(100% - 180px); }
+        .lh-header-description { font-size:11px; line-height:1.25; color:rgba(255,255,255,.82); font-weight:500; }
         .lh-header-btn {
             display: inline-flex;
             align-items: center;
@@ -102,10 +105,12 @@
         }
         .lh-settings-btn:hover { background:rgba(255,255,255,.32); box-shadow:0 6px 16px rgba(15,23,42,.24); }
         @media (max-width: 639px) {
-            .lh-header { min-height: 50px; border-radius: 0 0 12px 12px; }
-            .lh-header-inner { min-height: 50px; padding-top: 0; padding-bottom: 0; gap: 8px; }
-            .lh-header-title { font-size: 14px; line-height: 1.15; }
-            .lh-header-logo { width: 26px; height: 26px; border-radius: 7px; }
+            .lh-header { min-height: 48px; border-radius: 0 0 10px 10px; }
+            .lh-header-inner { min-height: 48px; gap: 8px; }
+            .lh-header-center { max-width:calc(100% - 112px); gap:6px; }
+            .lh-header-title { font-size: 13px; line-height: 1.1; }
+            .lh-header-description { font-size:9px; line-height:1.15; }
+            .lh-header-logo { width: 23px; height: 23px; border-radius: 6px; }
             .lh-settings-btn { min-width: 36px; width: 36px; height: 34px; padding: 0; border-radius: 10px; }
         }
 
@@ -342,17 +347,17 @@
 <div class="w-full flex flex-col gap-3">
 
     <!-- HEADER (full-bleed s?t m?p tr?n) -->
-    <div class="lh-header lh-header-inner w-full grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 sm:py-2.5">
+    <div class="lh-header lh-header-inner w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 px-3 sm:px-5">
         <div class="flex items-center justify-start min-w-0">
             <button onclick="profileBack()" class="lh-header-btn text-sm font-semibold text-white/90 hover:text-white">
                 <i class="fas fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Quay lại</span>
             </button>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0 justify-center sm:justify-start">
+        <div class="lh-header-center flex items-center gap-2 sm:gap-3 min-w-0 justify-center">
             <img src="../../assets/images/favicon.png" alt="LearnHub" class="lh-header-logo w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-md bg-transparent object-contain shrink-0">
             <div class="min-w-0">
                 <h1 class="lh-header-title text-[15px] sm:text-xl font-extrabold text-white tracking-tight leading-tight truncate">Hồ Sơ Học Viên</h1>
-                <p class="hidden sm:block text-xs sm:text-sm text-white/75 font-medium truncate">LearnHub Platform · Hệ sinh thái học tập</p>
+                <p class="lh-header-description truncate">Thông tin cá nhân · Thống kê · Lịch sử học tập</p>
             </div>
         </div>
         <div class="flex items-center justify-end min-w-0">
