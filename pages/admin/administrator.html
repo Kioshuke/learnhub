@@ -84,6 +84,7 @@
     .sidebar-badge.visible{display:inline-flex}
     .sidebar-badge.on{background:var(--green)}
     .sidebar-badge.off{background:var(--red)}
+    .sidebar-badge.info{background:var(--blue)}
 
     .sidebar-footer{
       padding:10px 10px 14px;border-top:1px solid var(--sidebar-border);
@@ -644,9 +645,14 @@
       </button>
       <div class="sidebar-divider"></div>
       <div class="sidebar-label">Hệ thống</div>
+      <button class="sidebar-link" data-admin-tab="systemLogs" id="systemLogsSidebarLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        <span class="nav-text">Logs hệ thống</span>
+        <span class="sidebar-badge info" id="systemLogsBadge"></span>
+      </button>
       <button class="sidebar-link" data-admin-tab="errorLogs" id="errorLogsSidebarLink">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span class="nav-text">Logs hệ thống</span>
+        <span class="nav-text">Logs lỗi hệ thống</span>
         <span class="sidebar-badge" id="errorLogsBadge"></span>
       </button>
     </div>
@@ -886,12 +892,65 @@
       <div id="blogManageRoot"></div>
     </section>
 
+    <!-- SYSTEM LOGS (hoạt động bình thường) -->
+    <section class="panel tab-panel hidden" id="systemLogsTabPanel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Logs hệ thống</div>
+          <div class="panel-desc" style="margin-bottom:0">Hoạt động bình thường (đăng nhập, đăng ký, đặt lại mật khẩu...). Đánh dấu đã xem để theo dõi. Log quá 30 ngày (1 tháng) tự xóa.</div>
+        </div>
+      </div>
+      <div id="systemLogsStats" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"></div>
+      <div class="toolbar">
+        <input id="systemLogsSearchInput" class="input" type="search" placeholder="Tìm theo email, nguồn, mã, nội dung...">
+        <select id="systemLogsStatusSelect" class="select">
+          <option value="all">Mọi trạng thái</option>
+          <option value="open">Chưa xem</option>
+          <option value="fixed">Đã xem</option>
+        </select>
+        <select id="systemLogsCategorySelect" class="select">
+          <option value="all">Mọi loại</option>
+          <option value="ai">AI</option>
+          <option value="whitelist">Whitelist</option>
+          <option value="disabled">Khóa user</option>
+          <option value="feature">Tính năng</option>
+          <option value="auth">Xác thực</option>
+          <option value="test">Bài test</option>
+          <option value="ui">Giao diện</option>
+          <option value="load">Tải dữ liệu</option>
+          <option value="action">Thao tác</option>
+          <option value="reset">Đặt lại</option>
+          <option value="score">Điểm số</option>
+          <option value="online-time">Thời gian online</option>
+          <option value="dashboard">Bảng điều khiển</option>
+          <option value="location">Vị trí</option>
+        </select>
+        <button class="btn btn-soft" id="systemLogsRefreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Làm mới
+        </button>
+        <button class="btn btn-success" id="systemLogsMarkAllBtn" title="Đánh dấu tất cả log hệ thống là đã xem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M7 12l4 4 7-8"/><path d="M7 18h10M4 7V8M8 4h2"/></svg>
+          Đánh dấu đã xem
+        </button>
+        <div class="pagination" id="systemLogsPagination"></div>
+      </div>
+      <div class="sheet-wrap">
+        <div class="sheet-scroll">
+          <table class="sheet-table">
+            <thead><tr><th>Thời gian</th><th>Mức độ</th><th>Loại</th><th>User</th><th>Mã</th><th>Nội dung</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody id="systemLogsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ERROR LOGS -->
     <section class="panel tab-panel hidden" id="errorLogsTabPanel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">Logs hệ thống</div>
-          <div class="panel-desc" style="margin-bottom:0">Lỗi từ user và tính năng (whitelist, khóa user, AI, tải bài test). Log quá 30 ngày (1 tháng) tự xóa.</div>
+          <div class="panel-title">Logs lỗi hệ thống</div>
+          <div class="panel-desc" style="margin-bottom:0">Lỗi và cảnh báo từ user và tính năng (whitelist, khóa user, AI, tải bài test). Log quá 30 ngày (1 tháng) tự xóa.</div>
         </div>
       </div>
       <div id="errorLogsStats" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"></div>
@@ -901,7 +960,6 @@
           <option value="all">Mọi mức độ</option>
           <option value="warning">Cảnh báo</option>
           <option value="error">Nghiêm trọng</option>
-          <option value="info">Bình thường</option>
         </select>
         <select id="errorLogsStatusSelect" class="select">
           <option value="all">Mọi trạng thái</option>
@@ -977,7 +1035,7 @@
   </div>
 </div>
 
-<script type="module" src="../../scripts/admin/administrator.js?v=2"></script>
+<script type="module" src="../../scripts/admin/administrator.js?v=3"></script>
 <script src="/scripts/core/auto-log.js"></script>
 <script src="/scripts/core/header-location.js?v=3"></script>
 </body>

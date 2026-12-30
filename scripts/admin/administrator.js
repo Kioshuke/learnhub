@@ -75,6 +75,17 @@ const errorLogsCategorySelect = document.getElementById("errorLogsCategorySelect
 const errorLogsPagination = document.getElementById("errorLogsPagination");
 let errorLogsData = [];
 let errorLogsPage = 1;
+
+const systemLogsTabPanel = document.getElementById("systemLogsTabPanel");
+const systemLogsTableBody = document.getElementById("systemLogsTableBody");
+const systemLogsStats = document.getElementById("systemLogsStats");
+const systemLogsSearchInput = document.getElementById("systemLogsSearchInput");
+const systemLogsStatusSelect = document.getElementById("systemLogsStatusSelect");
+const systemLogsCategorySelect = document.getElementById("systemLogsCategorySelect");
+const systemLogsPagination = document.getElementById("systemLogsPagination");
+let systemLogsData = [];
+let systemLogsPage = 1;
+
 let errorLogsChannel = null;
 let dashboardRefreshTimer = null;
 
@@ -88,7 +99,8 @@ const pageTitles = {
   whitelist: ["Ngoài Whitelist", "On = mọi email đều vào; Off = chỉ email được cấp quyền (whitelist) mới vào."],
   schedule: ["Lịch học & thi", "Chỉnh lịch học và lịch thi hiển thị trên trang Phòng Học."],
   blog: ["Quản lý Blog", "Soạn và đăng bài viết cho trang Blog."],
-  errorLogs: ["Logs hệ thống", "Xem log từ user và tính năng, đánh dấu đã fix hoặc xóa."]
+  systemLogs: ["Logs hệ thống", "Xem hoạt động bình thường của user, đánh dấu đã xem hoặc xóa."],
+  errorLogs: ["Logs lỗi hệ thống", "Xem lỗi và cảnh báo từ user và tính năng, đánh dấu đã fix hoặc xóa."]
 };
 
 function switchAdminTab(tab) {
@@ -102,6 +114,7 @@ function switchAdminTab(tab) {
   whitelistTabPanel.classList.toggle("hidden", tab !== "whitelist");
   scheduleTabPanel.classList.toggle("hidden", tab !== "schedule");
   blogTabPanel.classList.toggle("hidden", tab !== "blog");
+  systemLogsTabPanel.classList.toggle("hidden", tab !== "systemLogs");
   errorLogsTabPanel.classList.toggle("hidden", tab !== "errorLogs");
   const t = pageTitles[tab] || ["", ""];
   pageTitle.textContent = t[0];
@@ -114,6 +127,7 @@ function switchAdminTab(tab) {
   if (tab === "rename") renderRenameList();
   if (tab === "schedule") loadScheduleForm();
   if (tab === "blog") loadBlogManage();
+  if (tab === "systemLogs") loadSystemLogs();
   if (tab === "errorLogs") loadErrorLogs();
   // close mobile sidebar
   document.querySelector('.sidebar').classList.remove('open');
@@ -1127,41 +1141,93 @@ document.getElementById("logoutAllBtn").addEventListener("click", async () => {
 const ERROR_LOG_PAGE_SIZE = 15;
 const ERROR_LOG_LEVELS = { error: ["Nghiêm trọng", "var(--red)"], warning: ["Cảnh báo", "var(--amber)"], info: ["Bình thường", "var(--blue)"] };
 const ERROR_LOG_CATS = { ai: "AI", whitelist: "Whitelist", disabled: "Khóa user", auth: "Xác thực", feature: "Tính năng", test: "Bài test", ui: "Giao diện", load: "Tải dữ liệu", action: "Thao tác", reset: "Đặt lại", score: "Điểm số", "online-time": "Thời gian online", dashboard: "Bảng điều khiển", location: "Vị trí" };
-let errorLogsLoaded = false;
-
-async function loadErrorLogs() {
-  if (!errorLogsLoaded) {
-    errorLogsLoaded = true;
-    try { await supabase.rpc("cleanup_error_logs", { p_days: 30 }); }
-    catch (e) { console.error("cleanup_error_logs:", e); }
-    subscribeErrorLogsRealtime();
+// Hai tab dùng chung 1 bảng error_logs và cơ chế status (open/fixed):
+// - Logs lỗi hệ thống (error | warning): "Còn lỗi" / "Đã fix"
+// - Logs hệ thống (info): "Chưa xem" / "Đã xem"
+const LOG_MODES = {
+  error: {
+    labelFixed: "Đã fix", labelOpen: "Còn lỗi",
+    noticeFixed: "Đã đánh dấu log đã fix.", noticeReopen: "Đã mở lại log.",
+    markAllTitle: "Đánh dấu tất cả log còn lỗi là đã fix",
+    markAllLabel: "Đọc tất cả",
+    markAllConfirm: n => `Đánh dấu ${n} log đang còn lỗi thành "Đã fix" một lượt?`,
+    markAllDone: n => `Đã đánh dấu ${n} log là đã fix.`,
+    markAllEmpty: "Không có log nào đang còn lỗi."
+  },
+  system: {
+    labelFixed: "Đã xem", labelOpen: "Chưa xem",
+    noticeFixed: "Đã đánh dấu log đã xem.", noticeReopen: "Đã đánh dấu log là chưa xem.",
+    markAllTitle: "Đánh dấu tất cả log hệ thống là đã xem",
+    markAllLabel: "Đánh dấu đã xem",
+    markAllConfirm: n => `Đánh dấu ${n} log chưa xem thành "Đã xem" một lượt?`,
+    markAllDone: n => `Đã đánh dấu ${n} log là đã xem.`,
+    markAllEmpty: "Không có log nào chưa xem."
   }
-  await fetchErrorLogs();
+};
+
+function logState(mode = "error") {
+  return mode === "system"
+    ? {
+        mode,
+        get data() { return systemLogsData; }, set data(v) { systemLogsData = v; },
+        get page() { return systemLogsPage; }, set page(v) { systemLogsPage = v; },
+        tableBody: systemLogsTableBody, stats: systemLogsStats,
+        searchInput: systemLogsSearchInput, levelSelect: null,
+        statusSelect: systemLogsStatusSelect, categorySelect: systemLogsCategorySelect,
+        pagination: systemLogsPagination, badge: document.getElementById("systemLogsBadge"),
+        fns: { view: "viewSystemLogDetail", toggle: "toggleSystemLogFixed", del: "deleteSystemLog", page: "goSystemLogsPage" }
+      }
+    : {
+        mode: "error",
+        get data() { return errorLogsData; }, set data(v) { errorLogsData = v; },
+        get page() { return errorLogsPage; }, set page(v) { errorLogsPage = v; },
+        tableBody: errorLogsTableBody, stats: errorLogsStats,
+        searchInput: errorLogsSearchInput, levelSelect: errorLogsLevelSelect,
+        statusSelect: errorLogsStatusSelect, categorySelect: errorLogsCategorySelect,
+        pagination: errorLogsPagination, badge: document.getElementById("errorLogsBadge"),
+        fns: { view: "viewErrorLogDetail", toggle: "toggleErrorLogFixed", del: "deleteErrorLog", page: "goErrorLogsPage" }
+      };
 }
 
-async function fetchErrorLogs(preservePage = false) {
-  errorLogsTableBody.innerHTML = `<tr><td colspan="8"><div class="empty">Đang tải log...</div></td></tr>`;
+let logsLoaded = false;
+
+async function loadLogsOnce() {
+  if (logsLoaded) return;
+  logsLoaded = true;
+  try { await supabase.rpc("cleanup_error_logs", { p_days: 30 }); }
+  catch (e) { console.error("cleanup_error_logs:", e); }
+  subscribeErrorLogsRealtime();
+}
+
+async function loadErrorLogs() { await loadLogsOnce(); await fetchLogs("error"); }
+async function loadSystemLogs() { await loadLogsOnce(); await fetchLogs("system"); }
+
+async function fetchLogs(mode = "error", preservePage = false) {
+  const cfg = logState(mode);
+  cfg.tableBody.innerHTML = `<tr><td colspan="8"><div class="empty">Đang tải log...</div></td></tr>`;
   try {
-    const { data, error } = await supabase
+    let q = supabase
       .from("error_logs")
       .select("id, created_at, url, email, source, category, level, code, message, detail, status, resolved_at, resolved_by")
-      .order("created_at", { ascending: false })
-      .limit(500);
+      .order("created_at", { ascending: false });
+    q = mode === "system" ? q.eq("level", "info") : q.in("level", ["error", "warning"]);
+    const { data, error } = await q.limit(500);
     if (error) throw error;
-    errorLogsData = data || [];
-    if (!preservePage) errorLogsPage = 1;
-    renderErrorLogs();
+    cfg.data = data || [];
+    if (!preservePage) cfg.page = 1;
+    renderLogs(cfg);
   } catch (e) {
     console.error(e); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((e && e.message) || e || "") });
-    errorLogsTableBody.innerHTML = `<tr><td colspan="8"><div class="empty">Không tải được log. Kiểm tra quyền admin hoặc bảng <b>error_logs</b> chưa được tạo trong Supabase (xem supabase/schema.sql).</div></td></tr>`;
-    renderErrorLogsStats([]);
+    cfg.tableBody.innerHTML = `<tr><td colspan="8"><div class="empty">Không tải được log. Kiểm tra quyền admin hoặc bảng <b>error_logs</b> chưa được tạo trong Supabase (xem supabase/schema.sql).</div></td></tr>`;
+    renderLogsStats(cfg);
   }
 }
 
-function filteredErrorLogs() {
-  const kw = normalizeEmail(errorLogsSearchInput.value);
-  const lv = errorLogsLevelSelect.value, st = errorLogsStatusSelect.value, ca = errorLogsCategorySelect.value;
-  return errorLogsData.filter(l => {
+function filteredLogs(cfg) {
+  const kw = normalizeEmail(cfg.searchInput.value);
+  const lv = cfg.levelSelect ? cfg.levelSelect.value : "all";
+  const st = cfg.statusSelect.value, ca = cfg.categorySelect.value;
+  return cfg.data.filter(l => {
     if (lv !== "all" && l.level !== lv) return false;
     if (st === "open" && l.status === "fixed") return false;
     if (st === "fixed" && l.status !== "fixed") return false;
@@ -1174,35 +1240,50 @@ function filteredErrorLogs() {
   });
 }
 
-function renderErrorLogsStats() {
-  const open = errorLogsData.filter(l => l.status !== "fixed").length;
-  const err = errorLogsData.filter(l => l.level === "error").length;
-  const warn = errorLogsData.filter(l => l.level === "warning").length;
-  const info = errorLogsData.filter(l => l.level === "info").length;
-  const card = (label, value, color) => `<div style="padding:10px 16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);min-width:110px"><div style="font-size:20px;font-weight:800;color:${color}">${value}</div><div style="font-size:10.5px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em">${label}</div></div>`;
-  errorLogsStats.innerHTML = card("Còn lỗi", open, "var(--red)") + card("Nghiêm trọng", err, "var(--red)") + card("Cảnh báo", warn, "var(--amber)") + card("Bình thường", info, "var(--blue)");
-  const badge = document.getElementById("errorLogsBadge");
-  if (badge) {
-    const total = errorLogsData.length;
-    badge.textContent = total;
-    badge.classList.toggle("visible", total > 0);
-    badge.classList.toggle("all-fixed", open === 0);
+function updateLogBadges(errTotal, errOpen, sysUnread) {
+  if (errTotal == null) {
+    errTotal = errorLogsData.length;
+    errOpen = errorLogsData.filter(l => l.status !== "fixed").length;
+  }
+  if (sysUnread == null) sysUnread = systemLogsData.filter(l => l.status !== "fixed").length;
+  const eb = document.getElementById("errorLogsBadge");
+  if (eb) {
+    eb.textContent = errTotal;
+    eb.classList.toggle("visible", errTotal > 0);
+    eb.classList.toggle("all-fixed", errOpen === 0);
+  }
+  const sb = document.getElementById("systemLogsBadge");
+  if (sb) {
+    sb.textContent = sysUnread;
+    sb.classList.toggle("visible", sysUnread > 0);
+    sb.classList.toggle("all-fixed", false);
   }
 }
 
-function renderErrorLogs() {
-  renderErrorLogsStats();
-  const filtered = filteredErrorLogs();
+function renderLogsStats(cfg) {
+  const open = cfg.data.filter(l => l.status !== "fixed").length;
+  const labels = LOG_MODES[cfg.mode];
+  const card = (label, value, color) => `<div style="padding:10px 16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);min-width:110px"><div style="font-size:20px;font-weight:800;color:${color}">${value}</div><div style="font-size:10.5px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em">${label}</div></div>`;
+  cfg.stats.innerHTML = cfg.mode === "system"
+    ? card(labels.labelOpen, open, "var(--blue)") + card(labels.labelFixed, cfg.data.length - open, "var(--green)") + card("Tổng", cfg.data.length, "var(--text-2)")
+    : card(labels.labelOpen, open, "var(--red)") + card("Nghiêm trọng", cfg.data.filter(l => l.level === "error").length, "var(--red)") + card("Cảnh báo", cfg.data.filter(l => l.level === "warning").length, "var(--amber)");
+  updateLogBadges();
+}
+
+function renderLogs(cfg) {
+  renderLogsStats(cfg);
+  const filtered = filteredLogs(cfg);
   const total = filtered.length, totalPages = Math.max(1, Math.ceil(total / ERROR_LOG_PAGE_SIZE));
-  if (errorLogsPage > totalPages) errorLogsPage = totalPages;
-  const start = (errorLogsPage - 1) * ERROR_LOG_PAGE_SIZE;
+  if (cfg.page > totalPages) cfg.page = totalPages;
+  const start = (cfg.page - 1) * ERROR_LOG_PAGE_SIZE;
   const paged = filtered.slice(start, start + ERROR_LOG_PAGE_SIZE);
+  const labels = LOG_MODES[cfg.mode];
   if (!paged.length) {
-    errorLogsTableBody.innerHTML = `<tr><td colspan="8"><div class="empty">${total ? "Trang này không có log." : "Chưa có log nào khớp bộ lọc."}</div></td></tr>`;
-    renderErrorLogsPagination(total, totalPages);
+    cfg.tableBody.innerHTML = `<tr><td colspan="8"><div class="empty">${total ? "Trang này không có log." : "Chưa có log nào khớp bộ lọc."}</div></td></tr>`;
+    renderLogsPagination(cfg, total, totalPages);
     return;
   }
-  errorLogsTableBody.innerHTML = paged.map(l => {
+  cfg.tableBody.innerHTML = paged.map(l => {
     const lv = ERROR_LOG_LEVELS[l.level] || ["—", "var(--text-3)"];
     const cat = ERROR_LOG_CATS[l.category] || escapeHtml(l.category || "—");
     const fixed = l.status === "fixed";
@@ -1215,51 +1296,58 @@ function renderErrorLogs() {
       <td><span class="mini-meta" style="white-space:nowrap">${cat}</span></td>
       <td><span class="mini-meta">${escapeHtml(l.email || "—")}</span></td>
       <td><code style="font-size:11px;white-space:nowrap">${escapeHtml(l.code || "—")}</code></td>
-      <td><div class="mini-meta" style="max-width:260px;cursor:pointer" onclick="viewErrorLogDetail('${sid}')" title="Bấm để xem nội dung đầy đủ"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--blue);text-decoration:underline;text-decoration-style:dotted">${escapeHtml(l.message || "—")}</div>${detailSnippet ? `<div style="color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px">${escapeHtml(detailSnippet)}</div>` : ""}</div></td>
-      <td style="white-space:nowrap">${fixed ? `<span class="chip green" style="min-width:58px;text-align:center;display:inline-block">Đã fix</span>` : `<span class="chip red" style="min-width:58px;text-align:center;display:inline-block">Còn lỗi</span>`}</td>
+      <td><div class="mini-meta" style="max-width:260px;cursor:pointer" onclick="${cfg.fns.view}('${sid}')" title="Bấm để xem nội dung đầy đủ"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--blue);text-decoration:underline;text-decoration-style:dotted">${escapeHtml(l.message || "—")}</div>${detailSnippet ? `<div style="color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px">${escapeHtml(detailSnippet)}</div>` : ""}</div></td>
+      <td style="white-space:nowrap">${fixed ? `<span class="chip green" style="min-width:58px;text-align:center;display:inline-block">${labels.labelFixed}</span>` : `<span class="chip ${cfg.mode === "system" ? "blue" : "red"}" style="min-width:58px;text-align:center;display:inline-block">${labels.labelOpen}</span>`}</td>
       <td><div class="row-actions">
-        <button class="btn ${fixed ? "btn-soft" : "btn-success"}" onclick="toggleErrorLogFixed('${sid}', ${fixed})" title="${fixed ? "Mở lại" : "Đánh dấu đã fix"}" style="padding:8px 10px">
+        <button class="btn ${fixed ? "btn-soft" : "btn-success"}" onclick="${cfg.fns.toggle}('${sid}', ${fixed})" title="${fixed ? (cfg.mode === "system" ? "Đánh dấu chưa xem" : "Mở lại") : (cfg.mode === "system" ? "Đánh dấu đã xem" : "Đánh dấu đã fix")}" style="padding:8px 10px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
-        <button class="btn btn-danger" onclick="deleteErrorLog('${sid}')" title="Xóa log" style="padding:8px 10px">
+        <button class="btn btn-danger" onclick="${cfg.fns.del}('${sid}')" title="Xóa log" style="padding:8px 10px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         </button>
       </div></td>
     </tr>`;
   }).join("");
-  renderErrorLogsPagination(total, totalPages);
+  renderLogsPagination(cfg, total, totalPages);
 }
 
-function renderErrorLogsPagination(total, totalPages) {
-  if (totalPages <= 1) { errorLogsPagination.innerHTML = `<div class="pagination-info">Tổng: ${total} log</div>`; return; }
-  const from = (errorLogsPage - 1) * ERROR_LOG_PAGE_SIZE + 1, to = Math.min(errorLogsPage * ERROR_LOG_PAGE_SIZE, total);
-  let btns = `<button class="page-btn" onclick="goErrorLogsPage(${errorLogsPage - 1})" ${errorLogsPage === 1 ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>`;
+function renderLogsPagination(cfg, total, totalPages) {
+  if (totalPages <= 1) { cfg.pagination.innerHTML = `<div class="pagination-info">Tổng: ${total} log</div>`; return; }
+  const from = (cfg.page - 1) * ERROR_LOG_PAGE_SIZE + 1, to = Math.min(cfg.page * ERROR_LOG_PAGE_SIZE, total);
+  const goto = cfg.fns.page;
+  let btns = `<button class="page-btn" onclick="${goto}(${cfg.page - 1})" ${cfg.page === 1 ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>`;
   const pages = [1];
-  if (errorLogsPage > 3) pages.push("...");
-  for (let p = Math.max(2, errorLogsPage - 1); p <= Math.min(totalPages - 1, errorLogsPage + 1); p++) pages.push(p);
-  if (errorLogsPage < totalPages - 2) pages.push("...");
+  if (cfg.page > 3) pages.push("...");
+  for (let p = Math.max(2, cfg.page - 1); p <= Math.min(totalPages - 1, cfg.page + 1); p++) pages.push(p);
+  if (cfg.page < totalPages - 2) pages.push("...");
   if (totalPages > 1) pages.push(totalPages);
   pages.forEach(p => {
     if (p === "...") btns += `<span class="page-ellipsis">...</span>`;
-    else btns += `<button class="page-btn${p === errorLogsPage ? " active" : ""}" onclick="goErrorLogsPage(${p})">${p}</button>`;
+    else btns += `<button class="page-btn${p === cfg.page ? " active" : ""}" onclick="${goto}(${p})">${p}</button>`;
   });
-  btns += `<button class="page-btn" onclick="goErrorLogsPage(${errorLogsPage + 1})" ${errorLogsPage === totalPages ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>`;
-  errorLogsPagination.innerHTML = `<div class="pagination-info">Hiển thị ${from}–${to} / ${total} log</div><div class="pagination-controls">${btns}</div>`;
+  btns += `<button class="page-btn" onclick="${goto}(${cfg.page + 1})" ${cfg.page === totalPages ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>`;
+  cfg.pagination.innerHTML = `<div class="pagination-info">Hiển thị ${from}–${to} / ${total} log</div><div class="pagination-controls">${btns}</div>`;
 }
-window.goErrorLogsPage = (p) => { errorLogsPage = p; renderErrorLogs(); };
 
-window.toggleErrorLogFixed = async (id, fixed) => {
+async function toggleLogFixed(mode, id, fixed) {
+  const cfg = logState(mode);
+  const labels = LOG_MODES[mode];
   const target = !fixed;
   const update = target
     ? { status: "fixed", resolved_by: adminEmail, resolved_at: new Date().toISOString() }
     : { status: "open", resolved_by: null, resolved_at: null };
   const { error } = await supabase.from("error_logs").update(update).eq("id", id);
   if (error) { console.error(error); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((error && error.message) || error || "") }); showNotice("Không cập nhật được log.", "error"); return; }
-  const item = errorLogsData.find(x => x.id === id);
+  const item = cfg.data.find(x => x.id === id);
   if (item) item.status = target ? "fixed" : "open";
-  renderErrorLogs();
-  showNotice(target ? "Đã đánh dấu log đã fix." : "Đã mở lại log.", "success");
-};
+  renderLogs(cfg);
+  showNotice(target ? labels.noticeFixed : labels.noticeReopen, "success");
+}
+
+window.goErrorLogsPage = p => { errorLogsPage = p; renderLogs(logState("error")); };
+window.goSystemLogsPage = p => { systemLogsPage = p; renderLogs(logState("system")); };
+window.toggleErrorLogFixed = (id, fixed) => toggleLogFixed("error", id, fixed);
+window.toggleSystemLogFixed = (id, fixed) => toggleLogFixed("system", id, fixed);
 
 let confirmDialogHandler = null;
 let confirmDialogCancelHandler = null;
@@ -1287,20 +1375,24 @@ function openConfirmDialog(title, message, onYes) {
   modal.classList.add("active");
 }
 
-window.deleteErrorLog = (id) => {
+function deleteLog(mode, id) {
+  const cfg = logState(mode);
   openConfirmDialog("Xóa log này?", "Log sẽ bị xóa vĩnh viễn và không thể khôi phục.", async () => {
     const { error } = await supabase.from("error_logs").delete().eq("id", id);
     if (error) { console.error(error); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((error && error.message) || error || "") }); showNotice("Xóa log thất bại.", "error"); return; }
-    errorLogsData = errorLogsData.filter(x => x.id !== id);
-    renderErrorLogs();
+    cfg.data = cfg.data.filter(x => x.id !== id);
+    renderLogs(cfg);
     showNotice("Đã xóa log.", "success");
   });
-};
+}
+window.deleteErrorLog = id => deleteLog("error", id);
+window.deleteSystemLog = id => deleteLog("system", id);
 
 let currentLogDetailText = "";
 
-function buildLogDetailText(l, lvl, fixed) {
+function buildLogDetailText(l, lvl, fixed, mode = "error") {
   const detail = (l.detail && typeof l.detail === "object") ? l.detail : {};
+  const labels = LOG_MODES[mode];
   const lines = [
     "[LearnHub] Chi tiết log",
     "ID: " + (l.id || "—"),
@@ -1310,7 +1402,7 @@ function buildLogDetailText(l, lvl, fixed) {
     "Nguồn: " + (l.source || "—"),
     "User: " + (l.email || "—"),
     "Mã lỗi: " + (l.code || "—"),
-    "Trạng thái: " + (fixed ? "Đã fix" : "Còn lỗi"),
+    "Trạng thái: " + (fixed ? labels.labelFixed : labels.labelOpen),
     "URL: " + (l.url || "—"),
     "Nội dung: " + (l.message || "—")
   ];
@@ -1359,15 +1451,17 @@ window.copyLogDetail = async function () {
   }
 };
 
-function viewErrorLogDetail(id) {
-  const l = errorLogsData.find(x => x.id === id);
+function viewLogDetail(mode, id) {
+  const cfg = logState(mode);
+  const l = cfg.data.find(x => x.id === id);
   if (!l) return;
   const detail = (l.detail && typeof l.detail === "object") ? l.detail : {};
   const lvl = ERROR_LOG_LEVELS[l.level] || ["—", "var(--text-3)"];
   const levelColor = lvl[1];
+  const labels = LOG_MODES[mode];
   const fixed = l.status === "fixed";
-  const statusColor = fixed ? "var(--green)" : "var(--red)";
-  currentLogDetailText = buildLogDetailText(l, lvl, fixed);
+  const statusColor = fixed ? "var(--green)" : (mode === "system" ? "var(--blue)" : "var(--red)");
+  currentLogDetailText = buildLogDetailText(l, lvl, fixed, mode);
 
   const head = document.getElementById("logDetailHead");
   head.style.background = `linear-gradient(135deg, ${levelColor} 0%, color-mix(in srgb, ${levelColor} 65%, #0f172a) 100%)`;
@@ -1382,7 +1476,7 @@ function viewErrorLogDetail(id) {
     cell("Nguồn", escapeHtml(l.source || "—")),
     cell("User", escapeHtml(l.email || "—")),
     cell("Mã lỗi", `<code style="font-size:12px;font-weight:700">${escapeHtml(l.code || "—")}</code>`),
-    cell("Trạng thái", `<span style="color:${statusColor};font-weight:800">${fixed ? "Đã fix" : "Còn lỗi"}</span>`),
+    cell("Trạng thái", `<span style="color:${statusColor};font-weight:800">${fixed ? labels.labelFixed : labels.labelOpen}</span>`),
     cell("URL", escapeHtml(l.url || "—"), "span2")
   ].join("");
 
@@ -1399,42 +1493,53 @@ function viewErrorLogDetail(id) {
 function closeLogDetail() {
   document.getElementById("logDetailModal").classList.remove("active");
 }
-window.viewErrorLogDetail = viewErrorLogDetail;
+window.viewErrorLogDetail = id => viewLogDetail("error", id);
+window.viewSystemLogDetail = id => viewLogDetail("system", id);
 window.closeLogDetail = closeLogDetail;
 document.getElementById("logDetailModal").addEventListener("click", (e) => {
   if (e.target === document.getElementById("logDetailModal")) closeLogDetail();
 });
 
+async function refreshLogBadgesFromDb() {
+  const [{ count: total }, { count: open }, { count: sysUnread }] = await Promise.all([
+    supabase.from("error_logs").select("id", { count: "exact", head: true }).in("level", ["error", "warning"]),
+    supabase.from("error_logs").select("id", { count: "exact", head: true }).in("level", ["error", "warning"]).neq("status", "fixed"),
+    supabase.from("error_logs").select("id", { count: "exact", head: true }).eq("level", "info").neq("status", "fixed")
+  ]);
+  updateLogBadges(total || 0, open || 0, sysUnread || 0);
+}
+
 function subscribeErrorLogsRealtime() {
   if (errorLogsChannel) return;
   errorLogsChannel = supabase.channel("error_logs_realtime")
     .on("postgres_changes", { event: "*", schema: "public", table: "error_logs" }, async () => {
-      if (!errorLogsTabPanel.classList.contains("hidden")) {
-        fetchErrorLogs(true);
+      const logTabOpen = !errorLogsTabPanel.classList.contains("hidden") || !systemLogsTabPanel.classList.contains("hidden");
+      if (logTabOpen) {
+        await Promise.all([fetchLogs("error", true), fetchLogs("system", true)]);
       } else {
-        const { count: total } = await supabase.from("error_logs").select("id", { count: "exact", head: true });
-        const { count: open } = await supabase.from("error_logs").select("id", { count: "exact", head: true }).neq("status", "fixed");
-        const badge = document.getElementById("errorLogsBadge");
-        if (badge) {
-          badge.textContent = total || 0;
-          badge.classList.toggle("visible", total > 0);
-          badge.classList.toggle("all-fixed", open === 0);
-        }
+        try { await refreshLogBadgesFromDb(); } catch (e) { console.error("refreshLogBadgesFromDb:", e); }
       }
     })
     .subscribe();
 }
 
-errorLogsSearchInput.addEventListener("input", () => { errorLogsPage = 1; renderErrorLogs(); });
-errorLogsLevelSelect.addEventListener("change", () => { errorLogsPage = 1; renderErrorLogs(); });
-errorLogsStatusSelect.addEventListener("change", () => { errorLogsPage = 1; renderErrorLogs(); });
-errorLogsCategorySelect.addEventListener("change", () => { errorLogsPage = 1; renderErrorLogs(); });
-document.getElementById("errorLogsRefreshBtn").addEventListener("click", () => fetchErrorLogs());
+errorLogsSearchInput.addEventListener("input", () => { errorLogsPage = 1; renderLogs(logState("error")); });
+errorLogsLevelSelect.addEventListener("change", () => { errorLogsPage = 1; renderLogs(logState("error")); });
+errorLogsStatusSelect.addEventListener("change", () => { errorLogsPage = 1; renderLogs(logState("error")); });
+errorLogsCategorySelect.addEventListener("change", () => { errorLogsPage = 1; renderLogs(logState("error")); });
+document.getElementById("errorLogsRefreshBtn").addEventListener("click", () => fetchLogs("error"));
 
-window.markAllErrorLogsFixed = () => {
-  const ids = errorLogsData.filter(l => l.status !== "fixed").map(l => l.id);
-  if (!ids.length) { showNotice("Không có log nào đang còn lỗi.", "info"); return; }
-  openConfirmDialog("Đọc tất cả log?", `Đánh dấu ${ids.length} log đang còn lỗi thành "Đã fix" một lượt?`, async () => {
+systemLogsSearchInput.addEventListener("input", () => { systemLogsPage = 1; renderLogs(logState("system")); });
+systemLogsStatusSelect.addEventListener("change", () => { systemLogsPage = 1; renderLogs(logState("system")); });
+systemLogsCategorySelect.addEventListener("change", () => { systemLogsPage = 1; renderLogs(logState("system")); });
+document.getElementById("systemLogsRefreshBtn").addEventListener("click", () => fetchLogs("system"));
+
+function markAllLogsFixed(mode = "error") {
+  const cfg = logState(mode);
+  const labels = LOG_MODES[mode];
+  const ids = cfg.data.filter(l => l.status !== "fixed").map(l => l.id);
+  if (!ids.length) { showNotice(labels.markAllEmpty, "info"); return; }
+  openConfirmDialog(mode === "system" ? "Đánh dấu đã xem tất cả?" : "Đọc tất cả log?", labels.markAllConfirm(ids.length), async () => {
     const now = new Date().toISOString();
     const { error } = await supabase
       .from("error_logs")
@@ -1442,12 +1547,15 @@ window.markAllErrorLogsFixed = () => {
       .in("id", ids)
       .eq("status", "open");
     if (error) { console.error(error); if (window.logAppError) window.logAppError({ source: "admin", category: "dashboard", level: "error", code: "ADMIN_OP_FAIL", message: String((error && error.message) || error || "") }); showNotice("Cập nhật log thất bại.", "error"); return; }
-    errorLogsData.forEach(l => { if (ids.includes(l.id) && l.status !== "fixed") { l.status = "fixed"; l.resolved_by = adminEmail; l.resolved_at = now; } });
-    renderErrorLogs();
-    showNotice(`Đã đánh dấu ${ids.length} log là đã fix.`, "success", "fa-check-double");
+    cfg.data.forEach(l => { if (ids.includes(l.id) && l.status !== "fixed") { l.status = "fixed"; l.resolved_by = adminEmail; l.resolved_at = now; } });
+    renderLogs(cfg);
+    showNotice(labels.markAllDone(ids.length), "success", "fa-check-double");
   });
-};
+}
+window.markAllErrorLogsFixed = () => markAllLogsFixed("error");
+window.markAllSystemLogsFixed = () => markAllLogsFixed("system");
 document.getElementById("errorLogsMarkAllBtn").addEventListener("click", markAllErrorLogsFixed);
+document.getElementById("systemLogsMarkAllBtn").addEventListener("click", markAllSystemLogsFixed);
 
 supabase.auth.onAuthStateChange(async (event, session) => {
   const user = session?.user ?? null;
@@ -1462,14 +1570,7 @@ supabase.auth.onAuthStateChange(async (event, session) => {
   loginView.style.display="none"; dashboardView.classList.remove("hidden"); dashboardView.style.display="flex";
   await refreshCollections();
   startDashboardRefresh();
-  const { count: total } = await supabase.from("error_logs").select("id", { count: "exact", head: true });
-  const { count: open } = await supabase.from("error_logs").select("id", { count: "exact", head: true }).neq("status", "fixed");
-  const badge = document.getElementById("errorLogsBadge");
-  if (badge) {
-    badge.textContent = total || 0;
-    badge.classList.toggle("visible", total > 0);
-    badge.classList.toggle("all-fixed", open === 0);
-  }
+  try { await refreshLogBadgesFromDb(); } catch (e) { console.error("refreshLogBadgesFromDb:", e); }
   const { data: maint } = await supabase.from("maintenance_settings").select("enabled").eq("id", true).maybeSingle();
   updateMaintenanceBadge(maint && maint.enabled);
   const { data: reg } = await supabase.from("registration_settings").select("enabled").eq("id", true).maybeSingle();
