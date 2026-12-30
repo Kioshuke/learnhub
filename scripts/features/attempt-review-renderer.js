@@ -175,7 +175,7 @@ function syncQuestionCorrect(snapshotQ, dbQ) {
     sSubs.forEach((s, i) => {
       let d = dSubs[i];
       if (!d || normText(d.text) !== normText(s.text)) {
-        d = dSubs.find(x => normText(x && x.text) === normText(s && s.text)) || d;
+        d = dSubs.find(x => normText(x && x.text) === normText(s && s.text)) || null;
       }
       if (d && (d.correct === 0 || d.correct === 1 || d.correct === true || d.correct === false)) {
         s.correct = (d.correct === true || d.correct === 1) ? 1 : 0;
@@ -193,7 +193,7 @@ function syncQuestionCorrect(snapshotQ, dbQ) {
     sSubs.forEach((s, i) => {
       let d = dSubs[i];
       if (!d || normText(d.question) !== normText(s.question)) {
-        d = dSubs.find(x => normText(x && x.question) === normText(s && s.question)) || d;
+        d = dSubs.find(x => normText(x && x.question) === normText(s && s.question)) || null;
       }
       if (!d) return;
       const idx = findCorrectIndexByText(s.answers, d.answers, d.correct);
@@ -290,22 +290,20 @@ export function syncAttemptWithCurrentTest(attempt, testData) {
   });
 
   const used = new Set();
-  const sameStructure = snapFlat.length === dbFlat.length && snapFlat.every((s, i) => s.type === dbFlat[i].type);
-  snapFlat.forEach((s, i) => {
+  snapFlat.forEach((s) => {
     let dbQ = null;
     const sig = questionSignature(s.q);
-    if (sig && bySig.has(sig)) dbQ = bySig.get(sig);
-    if (!dbQ && sameStructure) dbQ = dbFlat[i].q;
+    if (sig && bySig.has(sig) && !used.has(bySig.get(sig))) dbQ = bySig.get(sig);
     if (!dbQ) {
       const loose = looseQuestionSignature(s.q);
       const list = byLoose.get(loose) || [];
-      dbQ = list.find(x => !used.has(x)) || list[0] || null;
+      dbQ = list.find(x => !used.has(x)) || null;
     }
     if (dbQ) {
       used.add(dbQ);
       syncQuestionCorrect(s.q, dbQ);
-      // Đồng bộ nội dung câu hỏi đã sửa (không thêm/xóa câu), giữ nguyên lựa chọn HS và thứ tự snapshot.
-      const sameShape = sameStructure || looseQuestionSignature(s.q) === looseQuestionSignature(dbQ);
+      // Chỉ đồng bộ nội dung khi dbQ đúng là câu hỏi tương ứng (tránh ghép nhầm câu đã xáo trộn/đổi chỗ).
+      const sameShape = looseQuestionSignature(s.q) === looseQuestionSignature(dbQ);
       if (sameShape) {
         if (dbQ.question != null) s.q.question = dbQ.question;
         if (dbQ.title != null) s.q.title = dbQ.title;
@@ -316,8 +314,9 @@ export function syncAttemptWithCurrentTest(attempt, testData) {
           const sSubs = Array.isArray(s.q.subQuestions) ? s.q.subQuestions : [];
           const dSubs = Array.isArray(dbQ.subQuestions) ? dbQ.subQuestions : [];
           sSubs.forEach((ss, j) => {
-            let dd = dSubs[j];
-            if (!dd || normText(dd.question) !== normText(ss.question)) dd = dSubs.find(x => normText(x && x.question) === normText(ss && ss.question)) || dd;
+            const dd = dSubs[j] && normText(dSubs[j].question) === normText(ss.question)
+              ? dSubs[j]
+              : dSubs.find(x => normText(x && x.question) === normText(ss && ss.question));
             if (dd && dd.question != null) ss.question = dd.question;
           });
         }
@@ -325,8 +324,9 @@ export function syncAttemptWithCurrentTest(attempt, testData) {
           const sSubs = Array.isArray(s.q.subQuestions) ? s.q.subQuestions : [];
           const dSubs = Array.isArray(dbQ.subQuestions) ? dbQ.subQuestions : [];
           sSubs.forEach((ss, j) => {
-            let dd = dSubs[j];
-            if (!dd || normText(dd.text) !== normText(ss && ss.text)) dd = dSubs.find(x => normText(x && x.text) === normText(ss && ss.text)) || dd;
+            const dd = dSubs[j] && normText(dSubs[j].text) === normText(ss && ss.text)
+              ? dSubs[j]
+              : dSubs.find(x => normText(x && x.text) === normText(ss && ss.text));
             if (dd && dd.text != null) ss.text = dd.text;
           });
         }
