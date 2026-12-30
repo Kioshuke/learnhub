@@ -627,7 +627,7 @@ document.addEventListener('click',function(e){
 
 
 <script type="module">
-import { supabase, getMaintenance, subscribeMaintenance, emailAllowed, getUserRow, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSession, finalizeOnlineSession, finalizeOnlineSessionKeepalive, logAppError } from "./scripts/core/supabase-config.js";
+import { supabase, isLocalDev, getMaintenance, subscribeMaintenance, emailAllowed, getUserRow, onAuthChange, escapeHtml, escapeUrl, imageUrl, beginOnlineSession, finalizeOnlineSession, finalizeOnlineSessionKeepalive, logAppError } from "./scripts/core/supabase-config.js";
 import { insertTestAttempt, startTestAttempt, finalizeTestAttempt } from "./scripts/features/learnhub-stats.js";
 import { getPeriodKey } from "./scripts/features/week-math.js";
 import { isPasswordRecovery } from "./scripts/auth/reset-password.js";
@@ -670,13 +670,15 @@ async function sendHeartbeat(uid) {
 }
 
 // ================= MAINTENANCE MODE (realtime, đọc từ Supabase maintenance_settings) =================
-let maintenanceState = { enabled: false, message: "", initialized: false };
+let maintenanceState = { enabled: false, message: "", initialized: isLocalDev() };
 let previousMaintenanceEnabled = false;
 let maintenanceRedirecting = false;
 let maintenanceRealtimeSeen = false;
 
 // Chỉ redirect một lần, bất kể sự kiện đến từ getMaintenance / realtime / auth.
+// Localhost / Live Server luôn bỏ qua bảo trì.
 function redirectToMaintenance(){
+  if (isLocalDev()) return;
   if (maintenanceRedirecting) return;
   if (/maintenance\.html$/.test(location.pathname)) return;
   maintenanceRedirecting = true;
@@ -687,7 +689,7 @@ function redirectToMaintenance(){
 function handleMaintenanceTransition(newEnabled){
   // Only sign out when maintenance is newly enabled (transition false -> true)
   try {
-    if(newEnabled && !previousMaintenanceEnabled && currentSupabaseUser){
+    if(!isLocalDev() && newEnabled && !previousMaintenanceEnabled && currentSupabaseUser){
       console.trace("SIGN OUT (maintenance mode - transition)");
       finalizeOnlineSession(currentSupabaseUser.id);
       supabase.auth.signOut().catch(()=>{});
@@ -702,7 +704,7 @@ function applyMaintenanceUI(){
   const overlay = document.getElementById("maintenanceOverlay");
   if(!overlay) return;
 
-  const isMaintenanceActive = !maintenanceState.initialized || maintenanceState.enabled;
+  const isMaintenanceActive = isLocalDev() ? false : (!maintenanceState.initialized || maintenanceState.enabled);
 
   if(isMaintenanceActive){
     const statusEl = document.getElementById("maintenanceStatusText");
@@ -733,7 +735,7 @@ try {
     if (maintenanceState.enabled) redirectToMaintenance();
   }).catch(() => {});
 } catch (e) {
-  maintenanceState = { enabled: true, message: "", initialized: true };
+  maintenanceState = { enabled: !isLocalDev(), message: "", initialized: true };
   applyMaintenanceUI();
   console.warn("Không thể lắng nghe trạng thái bảo trì:", e);
 }
@@ -750,7 +752,7 @@ try {
     if (newEnabled) redirectToMaintenance();
   });
 } catch (e) {
-  maintenanceState = { enabled: true, message: "", initialized: true };
+  maintenanceState = { enabled: !isLocalDev(), message: "", initialized: true };
   applyMaintenanceUI();
   console.warn("Không thể lắng nghe trạng thái bảo trì:", e);
 }

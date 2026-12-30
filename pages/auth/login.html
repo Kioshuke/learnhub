@@ -1453,7 +1453,7 @@
 </div>
 
 <script type="module">
-import { supabase, getMaintenance, subscribeMaintenance, emailAllowed, isWhitelistEnabled, isRegistrationOpen, getUserRow, onAuthChange, finalizeSession, logAppError } from "../../scripts/core/supabase-config.js";
+import { supabase, isLocalDev, getMaintenance, subscribeMaintenance, emailAllowed, isWhitelistEnabled, isRegistrationOpen, getUserRow, onAuthChange, finalizeSession, logAppError } from "../../scripts/core/supabase-config.js";
 import { isPasswordRecovery } from "../../scripts/auth/reset-password.js";
 
 window.supabase = supabase;
@@ -1469,6 +1469,7 @@ let maintenanceRedirecting = false;
 let maintenanceRealtimeSeen = false;
 
 function redirectToMaintenance(){
+  if (isLocalDev()) return;
   if (maintenanceRedirecting) return;
   if (/maintenance\.html$/.test(location.pathname)) return;
   maintenanceRedirecting = true;

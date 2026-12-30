@@ -100,9 +100,18 @@ export function imageUrl(u) {
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : s;
 }
 
+// ---------- LOCAL DEV (chỉ localhost / Live Server trên máy dev) ----------
+// Bỏ qua bảo trì khi chạy local để tiện chỉnh sửa; KHÔNG áp dụng cho domain
+// live, IP LAN, điện thoại hay tunnel — những nơi đó vẫn hiện bảo trì bình thường.
+export function isLocalDev() {
+  const host = (typeof location !== "undefined" && location.hostname) || "";
+  return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(host);
+}
+
 // ---------- MAINTENANCE ----------
 
 export async function getMaintenance() {
+  if (isLocalDev()) return { enabled: false, message: "", ok: true };
   try {
     const { data, error } = await supabase
       .from("maintenance_settings")
@@ -123,6 +132,10 @@ export async function getMaintenance() {
 
 // Lắng nghe realtime trạng thái bảo trì. Trả về channel (có thể remove()).
 export function subscribeMaintenance(cb) {
+  if (isLocalDev()) {
+    // Local không nhận sự kiện bật bảo trì, cũng không gọi callback.
+    return { subscribe() { return this; }, unsubscribe() {}, remove() {} };
+  }
   const channel = supabase
     .channel("maintenance-settings")
     .on(

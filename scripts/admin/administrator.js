@@ -1214,6 +1214,7 @@ async function fetchLogs(mode = "error", preservePage = false) {
     const { data, error } = await q.limit(500);
     if (error) throw error;
     cfg.data = data || [];
+    logsLoadedFor[mode] = true;
     if (!preservePage) cfg.page = 1;
     renderLogs(cfg);
   } catch (e) {
@@ -1240,23 +1241,30 @@ function filteredLogs(cfg) {
   });
 }
 
-function updateLogBadges(errTotal, errOpen, sysUnread) {
-  if (errTotal == null) {
+// Badge 2 tab dùng chung một cơ chế: hiện TỔNG số log của tab, mờ đi khi
+// mọi log của tab đó đã được xử lý (Đã fix / Đã xem).
+const logsLoadedFor = { error: false, system: false };
+
+function updateLogBadges(errTotal, errOpen, sysTotal, sysOpen) {
+  const eb = document.getElementById("errorLogsBadge");
+  if (errTotal == null && logsLoadedFor.error) {
     errTotal = errorLogsData.length;
     errOpen = errorLogsData.filter(l => l.status !== "fixed").length;
   }
-  if (sysUnread == null) sysUnread = systemLogsData.filter(l => l.status !== "fixed").length;
-  const eb = document.getElementById("errorLogsBadge");
-  if (eb) {
+  if (eb && errTotal != null) {
     eb.textContent = errTotal;
     eb.classList.toggle("visible", errTotal > 0);
     eb.classList.toggle("all-fixed", errOpen === 0);
   }
   const sb = document.getElementById("systemLogsBadge");
-  if (sb) {
-    sb.textContent = sysUnread;
-    sb.classList.toggle("visible", sysUnread > 0);
-    sb.classList.toggle("all-fixed", false);
+  if (sysTotal == null && logsLoadedFor.system) {
+    sysTotal = systemLogsData.length;
+    sysOpen = systemLogsData.filter(l => l.status !== "fixed").length;
+  }
+  if (sb && sysTotal != null) {
+    sb.textContent = sysTotal;
+    sb.classList.toggle("visible", sysTotal > 0);
+    sb.classList.toggle("all-fixed", sysOpen === 0);
   }
 }
 
@@ -1501,12 +1509,13 @@ document.getElementById("logDetailModal").addEventListener("click", (e) => {
 });
 
 async function refreshLogBadgesFromDb() {
-  const [{ count: total }, { count: open }, { count: sysUnread }] = await Promise.all([
+  const [{ count: total }, { count: open }, { count: sysTotal }, { count: sysOpen }] = await Promise.all([
     supabase.from("error_logs").select("id", { count: "exact", head: true }).in("level", ["error", "warning"]),
     supabase.from("error_logs").select("id", { count: "exact", head: true }).in("level", ["error", "warning"]).neq("status", "fixed"),
+    supabase.from("error_logs").select("id", { count: "exact", head: true }).eq("level", "info"),
     supabase.from("error_logs").select("id", { count: "exact", head: true }).eq("level", "info").neq("status", "fixed")
   ]);
-  updateLogBadges(total || 0, open || 0, sysUnread || 0);
+  updateLogBadges(total || 0, open || 0, sysTotal || 0, sysOpen || 0);
 }
 
 function subscribeErrorLogsRealtime() {
