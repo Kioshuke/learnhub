@@ -298,7 +298,7 @@ window.addEventListener("message", function(ev){
     if(["phong-hoc","flash","forum","blog","tai-lieu"].indexOf(openTab) === -1) return;
     if(window.__lhGuest && openTab !== "blog"){
       window.location.href = "/pages/auth/login.html?redirect=" +
-        encodeURIComponent("/index.html?open=" + encodeURIComponent(openTab));
+        encodeURIComponent(window.location.origin + "/index.html?open=" + encodeURIComponent(openTab));
       return;
     }
     if(typeof show === "function") show(openTab);

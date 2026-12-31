@@ -2221,9 +2221,11 @@ window.googleLogin = async function() {
   if (maintenanceState.enabled) { redirectToMaintenance(); return; }
   processingLogin = true;
   try {
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    const redirectTo = window.location.origin + window.location.pathname + (redirect ? ("?redirect=" + encodeURIComponent(redirect)) : "");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname + (new URLSearchParams(window.location.search).get("redirect") ? ("?redirect=" + encodeURIComponent(new URLSearchParams(window.location.search).get("redirect"))) : "") }
+      options: { redirectTo }
     });
     if (error) throw error;
   } catch(error) {
@@ -2238,9 +2240,11 @@ window.facebookLogin = async function() {
   if (maintenanceState.enabled) { redirectToMaintenance(); return; }
   processingLogin = true;
   try {
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    const redirectTo = window.location.origin + window.location.pathname + (redirect ? ("?redirect=" + encodeURIComponent(redirect)) : "");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'facebook',
-      options: { redirectTo: window.location.origin + window.location.pathname + (new URLSearchParams(window.location.search).get("redirect") ? ("?redirect=" + encodeURIComponent(new URLSearchParams(window.location.search).get("redirect"))) : "") }
+      options: { redirectTo }
     });
     if (error) throw error;
   } catch(error) {
@@ -2255,9 +2259,11 @@ window.microsoftLogin = async function() {
   if (maintenanceState.enabled) { redirectToMaintenance(); return; }
   processingLogin = true;
   try {
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    const redirectTo = window.location.origin + window.location.pathname + (redirect ? ("?redirect=" + encodeURIComponent(redirect)) : "");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'azure',
-      options: { redirectTo: window.location.origin + window.location.pathname + (new URLSearchParams(window.location.search).get("redirect") ? ("?redirect=" + encodeURIComponent(new URLSearchParams(window.location.search).get("redirect"))) : "") }
+      options: { redirectTo }
     });
     if (error) throw error;
   } catch(error) {

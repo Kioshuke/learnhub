@@ -15,7 +15,7 @@
 
   // Nếu đích là trang con (flashcard/phòng học/forum/tài liệu/...), đổi sang mở
   // trong web chính (index.html?open=...) để sau khi đăng nhập không bị "nhảy"
-  // riêng qua trang con.
+  // riêng qua trang con mà mở trong shell web chính.
   function resolveGuestRedirect(target) {
     try {
       var u = new URL(target, window.location.origin);

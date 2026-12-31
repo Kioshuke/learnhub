@@ -1377,8 +1377,13 @@ function startExamTimer() {
     // Ghi mốc bắt đầu làm bài
     examStartTime = Date.now();
     lhSetTestInProgress(true);
-    // Ghi nhận lượt làm ngay khi bắt đầu (để thoát giữa chừng vẫn tính lượt).
-    lhStartAttempt().then((id) => { window.__lhAttemptId = id || null; });
+    // Chỉ ghi nhận/trừ lượt làm ngay khi bắt đầu đối với bài có giới hạn số lần làm.
+    // Bài không giới hạn: không tạo lượt làm trống trong DB; chỉ lưu khi nộp bài.
+    if (Number(examConfig.maxAttempts) > 0) {
+        lhStartAttempt().then((id) => { window.__lhAttemptId = id || null; });
+    } else {
+        window.__lhAttemptId = null;
+    }
 
     // ✅ Nút "Nộp bài" luôn phải hiện ra khi vào bài, bất kể đề có giới hạn
     // giờ làm hay không — không gắn chung điều kiện với đồng hồ đếm giờ.
