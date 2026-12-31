@@ -4,6 +4,21 @@
 <head>
 <script>document.documentElement.classList.add('js');</script>
 <meta charset="UTF-8">
+<script>
+(function () {
+  try {
+    var TET_END = new Date("2027-02-15T00:00:00+07:00");
+    if (Date.now() >= TET_END) return;
+    if (window.top !== window.self) return;
+    if (location.search || location.hash) return;
+    if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
+    if (sessionStorage.getItem("tetSeen")) return;
+    sessionStorage.setItem("tetSeen", "1");
+    sessionStorage.setItem("tetBack", location.href);
+    location.replace("chuc-mung-nam-moi-2027.html");
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="google-site-verification" content="88nc9yWnXtHsNJUDG1QdqBInqSmI4AmYW0Gz5-GOkiI" />
 <link rel="icon" href="assets/images/favicon.png" sizes="any">
