@@ -303,7 +303,9 @@ revoke execute on function public.teacher_set_test_complete(uuid, boolean) from 
 grant execute on function public.teacher_set_test_complete(uuid, boolean) to authenticated;
 
 -- ============ Hàm tính chữ ký cấu trúc đề (chỉ đếm số lượng, không phụ thuộc nội dung text) ============
--- Chặn thay đổi cấu trúc (thêm/bớt câu/section/đáp án/mệnh đề/ô trống) khi đề ĐÃ XUẤT BẢN.
+-- Chặn thay đổi cấu trúc (thêm/bớt câu/section/mệnh đề Đ-S/ô trống) khi đề ĐÃ XUẤT BẢN.
+-- Riêng trắc nghiệm (multiple): cho phép sửa số lượng phương án (để sửa lỗi parse/soạn),
+-- nhưng vẫn chặn thêm/bớt câu hoặc đổi loại câu.
 -- Không nhìn vào text → sửa nội dung câu hỏi/đáp án/điểm/đúng-sai vẫn pass.
 -- Mỗi section sinh 1 dòng "q=<số câu>;<danh sách loại_câu:slồ_mục_con>" rồi SẮP XẾP toàn bộ,
 -- nên ĐỔI CHỖ section/câu không làm đổi chữ ký (không tính là đổi cấu trúc).
@@ -317,7 +319,7 @@ as $$
   from (
     select
       case coalesce(q->>'type', '?')
-        when 'multiple'   then 'multiple:' || coalesce(jsonb_array_length(q->'answers'), 0)
+        when 'multiple'   then 'multiple'
         when 'true_false' then 'true_false:' || coalesce(jsonb_array_length(q->'subQuestions'), 0)
         when 'passage'    then 'passage:' || coalesce(jsonb_array_length(q->'subQuestions'), 0)
         when 'cloze'      then 'cloze:' || coalesce(jsonb_array_length(q->'blanks'), 0)
